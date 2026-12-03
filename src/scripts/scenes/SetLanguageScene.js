@@ -1,3 +1,4 @@
+import languageCatalog from '../../assets/texts/languages.json';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
 import { screenData, setEndpoints } from '../Utils';
 import { SCENE_NAMES } from '../constants';
@@ -9,7 +10,7 @@ export class SetLanguageScene extends CommonScene {
     }
 
     preload() {
-        for (const key of [TEXTURE_KEYS.UKR, TEXTURE_KEYS.ENG, TEXTURE_KEYS.COMMANDER, TEXTURE_KEYS.SKILL_PREVIEW_BG]) {
+        for (const key of [...languageCatalog.languages.map(language => language.id), TEXTURE_KEYS.COMMANDER, TEXTURE_KEYS.SKILL_PREVIEW_BG]) {
             this.load.image(key, './assets/sprites/' + key + '.png');
         }
         this.load.audio(SOUND_KEYS.CLICK, './assets/sounds/click.mp3');
@@ -43,9 +44,9 @@ export class SetLanguageScene extends CommonScene {
             return item;
         };
         root.add(this.add.rectangle(x, cy - 154 * u, 56 * u, 3 * u, 0xe2ba7e).setOrigin(0, 0.5));
-        label(x, cy - 123 * u, 'VOICE LANGUAGE', 19, '#f1d197', true).setLetterSpacing(3 * u);
-        label(x, cy - 75 * u, 'Мова озвучення', 46, '#fff3dc', true);
-        [[TEXTURE_KEYS.UKR, 'Українська'], [TEXTURE_KEYS.ENG, 'English']].forEach(([key, title], i) => {
+        label(x, cy - 123 * u, languageCatalog.languages.map(language => language.voiceHeading).slice(1).join(' · '), 19, '#f1d197', true).setLetterSpacing(3 * u);
+        label(x, cy - 75 * u, languageCatalog.languages[0].voiceHeading, 46, '#fff3dc', true);
+        languageCatalog.languages.forEach(({ id: key, name: title }, i) => {
             const y = cy + (6 + 88 * i) * u;
             const panel = this.add.rectangle(x, y, w, 72 * u, 0x152e30, 0.96).setOrigin(0, 0.5)
                 .setStrokeStyle(u, 0x698079).setInteractive({ useHandCursor: true });

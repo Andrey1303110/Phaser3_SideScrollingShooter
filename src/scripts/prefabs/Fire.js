@@ -39,12 +39,24 @@ export class Fire extends MovableObject {
             this.body.setSize(hit.realWidth, hit.realHeight, false)
                 .setOffset(this.displayOriginX - hit.realWidth / 2, this.displayOriginY - hit.realHeight / 2);
         }
-        const particles = skillShot
+        if (data.texture === TEXTURE_KEYS.FIRE && !skillShot) this.setVisible(false);
+        let particles = skillShot
             ? { ...data.particlesSetting, frame: 'impact', quantity: 2, followOffset: { x: -6, y: 0 },
                 speedX: { min: -95, max: -25 }, speedY: { min: -22, max: 22 },
                 scale: { start: 0.055, end: 0.008 }, lifespan: { min: 80, max: 200 },
                 tint: targets > 1 ? [0xffd062, 0xfff4c6] : [0xff722b, 0xffca57] }
             : data.particlesSetting;
+        if (data.texture === TEXTURE_KEYS.FIRE) {
+            // Particle emitters follow the projectile position, but do not inherit its scale.
+            const growth = data.scale / WEAPONS.FIRE.scale;
+            const { scale, speedX, speedY } = particles;
+            particles = {
+                ...particles,
+                scale: { start: scale.start * growth, end: scale.end * growth },
+                speedX: { min: speedX.min * growth, max: speedX.max * growth },
+                speedY: { min: speedY.min * growth, max: speedY.max * growth },
+            };
+        }
         if (data.texture !== TEXTURE_KEYS.ROCKET) {
             this._addParticles(particles, skillShot ? TEXTURE_KEYS.SKILL_FX : TEXTURE_KEYS.EXPLOSION_PARTICLE);
         }

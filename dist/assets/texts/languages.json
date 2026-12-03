@@ -1,0 +1,18 @@
+{
+    "languages": [
+        {
+            "id": "ukr",
+            "name": "Українська",
+            "short": "УКР",
+            "voiceHeading": "Мова озвучення",
+            "rotate": "Поверни пристрій горизонтально"
+        },
+        {
+            "id": "eng",
+            "name": "English",
+            "short": "ENG",
+            "voiceHeading": "VOICE LANGUAGE",
+            "rotate": "Rotate your device"
+        }
+    ]
+}

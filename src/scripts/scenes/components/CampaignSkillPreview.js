@@ -1,3 +1,4 @@
+import { getSceneTexts } from '../../Utils';
 import { FRAME_KEYS, TEXTURE_KEYS } from '../../identifiers';
 import { CAMPAIGN_SKILL_BALANCE } from '../../campaignSkills';
 import { WEAPONS } from '../../constants';
@@ -69,18 +70,18 @@ export function renderCampaignSkillPreview(scene, { x, y, width, height, skill, 
     const shards = isShield ? skillImage(scene, 'shatter') : null;
     const drain = isVampirism ? createLifeDrain(scene) : null;
     const xp = isExperience ? skillImage(scene, 'xp') : null;
-    const single = isVolley || isVampirism || isExperience ? scene.add.image(0, 0, TEXTURE_KEYS.FIRE) : null;
+    const single = isVolley || isVampirism || isExperience ? scene.add.zone(0, 0, 1, 1) : null;
+    const flameScale = scale * scene.model.fireWeapon.scale / WEAPONS.FIRE.scale;
     const trail = single ? scene.add.particles(0, 0, TEXTURE_KEYS.EXPLOSION_PARTICLE, {
         ...WEAPONS.FIRE.particlesSetting, emitting: false, lifespan: { min: 60, max: 180 },
-        speedX: { min: -scale * 0.32, max: 0 }, speedY: { min: -scale * 0.09, max: scale * 0.09 },
-        scale: { start: scale * 0.11 / scene.textures.getFrame(TEXTURE_KEYS.EXPLOSION_PARTICLE).width, end: 0 },
+        speedX: { min: -flameScale * 0.32, max: 0 }, speedY: { min: -flameScale * 0.09, max: flameScale * 0.09 },
+        scale: { start: flameScale * 0.11 / scene.textures.getFrame(TEXTURE_KEYS.EXPLOSION_PARTICLE).width, end: 0 },
     }) : null;
     if (single) {
         scene.children.moveBelow(trail, dragon);
         scene.children.moveBelow(single, dragon);
-        single.setScale(scale * 0.09 / single.width);
     }
-    const healLabel = scene.model.lang === TEXTURE_KEYS.UKR ? '+10\u00a0%' : '+10%';
+    const texts = getSceneTexts(scene, 'Skills');
     const fx = scene.add.graphics();
     const note = isExperience || isVampirism
         ? scene.add.text(px(0.72), py(0.36), '', uiText(15 * textScale, isExperience ? '#ffd58a' : '#96ffba')).setOrigin(0.5)
@@ -147,7 +148,7 @@ export function renderCampaignSkillPreview(scene, { x, y, width, height, skill, 
                 poseLifeDrain(drain, target.x, target.y, dragon.x, dragonY, dragonWidth * 1.18, paid ? (sub - hit) / 0.48 : -1);
             }
             if (isExperience) poseSkillPulse(xp, px(0.58), py(0.58), scale * 0.3, (sub - hit) / 0.48);
-            note.setVisible(paid).setText(isVampirism ? healLabel : '100 → 200 ' + xpLabel);
+            note.setVisible(paid).setText(isVampirism ? texts.HEAL_PREVIEW : texts.XP_PREVIEW.replace('{xp}', xpLabel));
         }
         fx.fillStyle(color, 0.78).fillRect(x, y + height - 2 * unit, width * time, 2 * unit);
     }

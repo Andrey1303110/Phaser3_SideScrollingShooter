@@ -1,3 +1,4 @@
+import languageCatalog from '../assets/texts/languages.json';
 import { STORAGE_KEYS, STORAGE_PREFIXES, TEXTURE_KEYS } from './identifiers';
 import { StorageService } from "./StorageService";
 import { CAMPAIGN_LEVELS, LEVEL_HI_SCORES_SEPARATOR, PLAYER, UPGRADE_MULTIPLIER, WEAPONS } from "./constants";
@@ -17,6 +18,7 @@ export class GameModel {
         }
 
         this.currentLevelScene = StorageService.get(STORAGE_KEYS.CURRENT_LEVEL_SCENE, 1, Number);
+        this.voicesMission = Math.max(1, Math.min(16, Math.floor(StorageService.get("voices.mission", 1, Number))));
         this.currentLevelPlayer = StorageService.get(STORAGE_KEYS.CURRENT_LEVEL_PLAYER, 1, Number);
         this.totalScore = StorageService.get(STORAGE_KEYS.TOTAL_SCORE, 0, Number);
         this._campaignExperienceBonus = StorageService.get(STORAGE_KEYS.CAMPAIGN_EXPERIENCE_BONUS, 0, Number);
@@ -55,7 +57,7 @@ export class GameModel {
         };
         
         this.lang = StorageService.get(STORAGE_KEYS.LANG, '', String);
-        if (![TEXTURE_KEYS.ENG, TEXTURE_KEYS.UKR].includes(this.lang)) this.lang = '';
+        if (!languageCatalog.languages.some(language => language.id === this.lang)) this.lang = '';
         this.soundEnabled = StorageService.get(STORAGE_KEYS.SOUND_ENABLED, true, value => value !== 'false');
         this.showFPS = StorageService.get(STORAGE_KEYS.SHOW_FPS, false, value => value === 'true');
         this.autoFireEnabled = StorageService.get(STORAGE_KEYS.AUTO_FIRE_ENABLED, false, value => value === 'true');
@@ -193,6 +195,21 @@ export class GameModel {
         StorageService.set(STORAGE_KEYS.CURRENT_LEVEL_SCENE, this.currentLevelScene);
     }
   
+    canFlyVoices(mission) {
+        return this.currentLevelScene > CAMPAIGN_LEVELS.length && Number.isInteger(mission)
+            && mission >= 1 && mission <= 15 && mission <= this.voicesMission;
+    }
+
+    finishVoices(mission, score, kills) {
+        const key = "voices.best." + mission;
+        StorageService.set(key + ".score", Math.max(score, StorageService.get(key + ".score", 0, Number)));
+        StorageService.set(key + ".kills", Math.max(kills, StorageService.get(key + ".kills", 0, Number)));
+        if (mission === this.voicesMission) {
+            this.voicesMission++;
+            StorageService.set("voices.mission", this.voicesMission);
+        }
+    }
+
     increaseSceneLevel() {
         this.currentLevelScene++;
         StorageService.set(STORAGE_KEYS.CURRENT_LEVEL_SCENE, this.currentLevelScene);

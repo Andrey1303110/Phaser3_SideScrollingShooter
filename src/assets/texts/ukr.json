@@ -1,5 +1,6 @@
 {
     "MainMenu": {
+        "GAME_TITLE": "INVADERS\nMUST DIE",
         "ACHIEVEMENTS": "Досягнення",
         "ACHIEVEMENTS_HINT": "Колекція льотних відзнак",
         "CAMPAIGN": "Кампанія",
@@ -173,6 +174,7 @@
         "BEST_KILLS": "Рекорд: збито {count} із {total}"
     },
     "GameScene": {
+        "FPS_VALUE": "FPS: {value}",
         "TOP_HIGH_SCORE": "Найкращий результат:",
         "FINAL_TEXT_WIN": "СЛАВА УКРАЇНІ!",
         "FINAL_TEXT_LOSE": "ГЕРОЇ НЕ ВМИРАЮТЬ",
@@ -188,6 +190,8 @@
         "BOTTOM_DESCRIPTION": "Кожне покращення змінює характеристику на {percent} %"
     },
     "Skills": {
+        "HEAL_PREVIEW": "+10 %",
+        "XP_PREVIEW": "100 → 200 {xp}",
         "STATS": "Характеристики",
         "TREE": "Дерево навичок",
         "AFTER_LEVEL": "Після перемоги в місії {level}",

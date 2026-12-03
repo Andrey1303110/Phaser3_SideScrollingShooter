@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.15.2
+- Minor fixes in code
+
 ## 1.15.1
 
 - Count enemy aircraft still to come or still in play. Keep aircraft shot down as the mission record.

@@ -42,13 +42,28 @@ export class Enemy extends MovableObject {
     }
 
     move(group) {
+        this._flightBounds = new Phaser.Geom.Rectangle();
+        this._updateFlightBounds();
+        const half = Math.min(this.displayHeight / 2, screenData.height / 2);
+        this.y = Phaser.Math.Clamp(this.y, screenData.top + half, screenData.bottom - half);
+        this.body.reset(this.x, this.y);
+        this.body.setBoundsRectangle(this._flightBounds).setCollideWorldBounds(true);
         if (this.flight) this.flight.start(group);
         else super.move();
+    }
+
+    _updateFlightBounds() {
+        // Leave room beyond both horizontal edges for entry and despawning.
+        const padding = screenData.width + this.displayWidth * 2;
+        const tiltMargin = Math.abs(Math.sin(this.rotation)) * this.displayWidth / 2;
+        this._flightBounds.setTo(screenData.left - padding, screenData.top + tiltMargin,
+            screenData.width + padding * 2, Math.max(this.displayHeight, screenData.height - tiltMargin * 2));
     }
 
     update(time, delta) {
         super.update();
         if (!this.active || !this._firesActivate) return;
+        this._updateFlightBounds();
         this._reactToFire(time);
         if (this.flight) this.flight.update(delta);
         else if (this._altitudeChange) this._updateStrategicAltitude(time);

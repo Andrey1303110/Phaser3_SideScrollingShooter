@@ -1,5 +1,6 @@
+import languageCatalog from '../../assets/texts/languages.json';
 import { refreshDragonAppearance } from '../dragonAppearance';
-import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
+import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXT_KEYS } from '../identifiers';
 import { CommonScene } from './CommonScene';
 import { SCENE_NAMES } from '../constants';
 import { screenData, setEndpoints } from '../Utils';
@@ -66,10 +67,10 @@ export class SettingsScene extends CommonScene {
                 this._render();
             });
         this._languageButtons = {};
-        for (const [index, lang] of [TEXTURE_KEYS.UKR, TEXTURE_KEYS.ENG].entries()) {
-            const buttonWidth = (columnWidth - 8 * u) / 2;
-            this._languageButtons[lang] = this._button(controlX + (index ? 1 : -1) * (buttonWidth + 8 * u) / 2,
-                rowY(2) + 40 * u, buttonWidth, lang === TEXTURE_KEYS.UKR ? 'УКР' : TEXT_KEYS.ENG,
+        for (const [index, { id: lang, short }] of languageCatalog.languages.entries()) {
+            const buttonWidth = (columnWidth - (languageCatalog.languages.length - 1) * 8 * u) / languageCatalog.languages.length;
+            this._languageButtons[lang] = this._button(controlX + (index - (languageCatalog.languages.length - 1) / 2) * (buttonWidth + 8 * u),
+                rowY(2) + 40 * u, buttonWidth, short,
                 () => this._changeLanguage(lang), this.model.lang === lang ? 0x367c4b : 0x526b70);
         }
         this.add.text(columnX[1], rowY(0), this._getText(TEXT_KEYS.AUTO_FIRE), uiText(UI.type.body));

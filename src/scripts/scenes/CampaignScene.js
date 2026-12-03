@@ -10,6 +10,27 @@ import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS } from '../campaignSki
 import { UI, createButton, createBackArrow } from '../ui';
 import { CampaignMap } from './components/CampaignMap';
 
+const VOICES_EN = ['First signal', 'Louder', 'The listener', 'Night shift', 'Call sign', 'Letters', 'Echo', 'The choir', 'Two voices', 'Open line', 'Silence', 'On air', 'The answer', 'Morning', 'Home'];
+const VOICES_UK = ['Перший сигнал', 'Гучніше', 'Слухач', 'Нічна зміна', 'Позивний', 'Листи', 'Відлуння', 'Хор', 'Два голоси', 'Відкрита лінія', 'Тиша', 'В ефірі', 'Відповідь', 'Ранок', 'Додому'];
+
+// Cities identify the origin of civilian broadcasts.
+const BROADCASTS = [
+    ['Казань', 'Kazan', 'Оксана', 'Хтось читає прогноз погоди на старій частоті. Чуєте голос?', 'Someone is reading the weather on the old frequency. Can you hear her?'],
+    ['Самара', 'Samara', 'Вера', 'Соседка позвонила. Говорит, у меня микрофон тихий. Я прибавила.', 'My neighbour called. Said my microphone was too quiet. I turned it up.'],
+    ['Уфа', 'Ufa', 'Вера', 'Первое письмо от слушателя. Он спрашивает, можно ли передать привет сестре.', 'Our first listener wrote in. He wants to say hello to his sister.'],
+    ['Перм', 'Perm', 'Оксана', 'Третя ночі. Хтось лишив мікрофон біля вікна. Чути дощ.', 'Three in the morning. Someone left a microphone by a window. Listen to the rain.'],
+    ['Томськ', 'Tomsk', 'Вера', 'Нас узнали по скрипу стула. Придётся оставить его в студии.', 'They recognised the squeak of my chair. I suppose it stays in the studio.'],
+    ['Омськ', 'Omsk', 'Вера', 'Сегодня пришло столько писем, что прогноз погоды подождёт.', 'So many letters today. The weather forecast will have to wait.'],
+    ['Тула', 'Tula', 'Оксана', 'Чуєте відлуння? Це інша студія повторює слова Віри.', 'Hear the echo? Another studio is repeating Vera’s words.'],
+    ['Псков', 'Pskov', 'Вера', 'Дети записали песню на один телефон. Слышно даже того, кто забыл слова.', 'The children recorded a song on one phone. You can even hear the one who forgot the words.'],
+    ['Твер', 'Tver', 'Вера', 'Папа впервые услышал мой эфир. Сказал: узнаю голос, когда ты волнуешься.', 'Dad heard my show for the first time. Said he always knows when I’m nervous.'],
+    ['Іркутськ', 'Irkutsk', 'Оксана', 'Лінія відкрита. Дамо людям договорити, скільки б часу це не зайняло.', 'The line is open. Let them finish, however long it takes.'],
+    ['Кіров', 'Kirov', 'Вера', 'Государственная станция замолчала посреди фразы. У нас всё ещё горит лампа эфира.', 'The state station fell silent halfway through a sentence. Our studio light is still on.'],
+    ['Вологда', 'Vologda', 'Вера', 'Ведущий впервые назвал своё настоящее имя. Я записала, чтобы он мог потом послушать.', 'The presenter gave his real name for the first time. I recorded it for him.'],
+    ['Рязань', 'Ryazan', 'Оксана', 'Усі говорять одночасно. Зачекайте. Хтось читає повідомлення про відставку уряду.', 'Everyone is talking at once. Wait. Someone is reading the government’s resignation.'],
+    ['Ярославль', 'Yaroslavl', 'Вера', 'Утренний выпуск составили сами слушатели. Первой новостью стало открытие школы.', 'The listeners wrote the morning bulletin. Their first story was a school reopening.'],
+    ['Москва', 'Moscow', 'Бондаренко', 'Оксано, запиши цей ефір. Хочу колись послухати його вдома.', 'Oksana, record this broadcast. One day I want to listen to it at home.'],
+];
 const CASUALTIES = {
     jet: TEXT_KEYS.TOTAL_CASUALTIES_JEST,
     helicopter: TEXT_KEYS.TOTAL_CASUALTIES_HELICOPTERS,
@@ -22,7 +43,8 @@ export class CampaignScene extends CommonScene {
         super(SCENE_NAMES.CAMPAIGN);
     }
 
-    init() {
+    init(data) {
+        this._returnToVoices = !!data?.voices;
         super.init();
         this._skillTexts = getSceneTexts(this, 'Skills');
         this._selected = CAMPAIGN_LEVELS[Math.min(this.model.currentLevelScene, CAMPAIGN_LEVELS.length) - 1];
@@ -49,7 +71,8 @@ export class CampaignScene extends CommonScene {
         };
         this.scale.on(LIFECYCLE_EVENTS.RESIZE, resize);
         this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, () => this.scale.off(LIFECYCLE_EVENTS.RESIZE, resize));
-        if (this._showIntro) this._playBriefing(0);
+        if (this._returnToVoices) this._openVoices();
+        else if (this._showIntro) this._playBriefing(0);
         else if (newMission) this._playBriefing(this._selected.index);
     }
 
@@ -134,9 +157,39 @@ export class CampaignScene extends CommonScene {
             100 * u, 44 * u, this._getText(TEXT_KEYS.REPORT), () => this._openReport());
     }
 
+    _openVoices(mission = Math.min(15, this.model.voicesMission)) {
+        const uk = this.model.lang === 'ukr';
+        const frame = this._modalFrame(uk ? 'Голоси в ефірі' : 'Voices on Air', Math.min(292 * this._unit, screenData.height - 8 * this._unit));
+        const u = this._unit;
+        const center = frame.left + frame.width / 2;
+        const [cityUk, cityEn, speaker, localLine, englishLine] = BROADCASTS[mission - 1];
+        const title = (uk ? VOICES_UK : VOICES_EN)[mission - 1];
+        this._text(center, frame.top + 66 * u, mission + '/15 · ' + (uk ? cityUk : cityEn) + ' · ' + title, 18, '#f2ead8', frame.root).setOrigin(0.5);
+        const voice = uk ? speaker : ({ 'Оксана': 'Oksana', 'Вера': 'Vera', 'Бондаренко': 'Bondarenko' })[speaker];
+        const line = uk ? localLine : englishLine;
+        this._text(frame.left + 16 * u, frame.top + 85 * u, voice + ' · ' + line, 14, '#e3e7de', frame.root)
+            .setWordWrapWidth(frame.width - 32 * u);
+        const playable = this.model.canFlyVoices(mission);
+        const caption = playable ? (uk ? 'Почати виліт' : 'Start sortie') : (uk ? 'Заблоковано' : 'Locked');
+        this._button(frame.root, center, frame.top + Math.min(244 * u, screenData.height - 58 * u), frame.width - 120 * u, 44 * u, caption, () => {
+            if (!this.model.canFlyVoices(mission)) return;
+            const level = CAMPAIGN_LEVELS[Math.min(14, 7 + Math.floor(mission / 2))];
+            this._gameStart({ ...level, voices: mission, enemies: level.enemies + mission });
+        }, playable, true);
+        this._button(frame.root, frame.left + 26 * u, frame.top + Math.min(244 * u, screenData.height - 58 * u), 44 * u, 44 * u, '‹',
+            () => this._openVoices(mission - 1), mission > 1);
+        this._button(frame.root, frame.left + frame.width - 26 * u, frame.top + Math.min(244 * u, screenData.height - 58 * u), 44 * u, 44 * u, '›',
+            () => this._openVoices(mission + 1), mission < 15);
+    }
+
     _createLegend() {
         const u = this._unit;
         const y = screenData.bottom - 24 * u;
+        if (this.model.currentLevelScene > CAMPAIGN_LEVELS.length) {
+            this._button(this._ui, this._mapView.x + this._mapView.width / 2, y, 210 * u, 40 * u,
+                this.model.lang === 'ukr' ? 'Голоси в ефірі' : 'Voices on Air', () => this._openVoices());
+            return;
+        }
         const items = [
             [TEXT_KEYS.LIBERATED, 0x8fbb95], [TEXT_KEYS.CURRENT, 0xe5ba70], [TEXT_KEYS.LOCKED, 0x718c90],
         ];

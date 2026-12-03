@@ -90,7 +90,7 @@ export class GameTypeSelect extends CommonScene {
         const tagline = this.add.text(left + 30 * u, top, this._getText(TEXT_KEYS.TAGLINE), {
             fontFamily: 'Arial', fontSize: UI.type.caption * u, fontStyle: 'bold', color: '#dfbe87', wordWrap: { width: width - 30 * u },
         });
-        const title = this.add.text(left - 2 * u, tagline.getBounds().bottom + 12 * u, 'INVADERS\nMUST DIE', {
+        const title = this.add.text(left - 2 * u, tagline.getBounds().bottom + 12 * u, this._getText('GAME_TITLE'), {
             fontFamily: 'Arial', fontSize: Math.min(44 * u, width * 0.145),
             fontStyle: 'bold', color: '#f6edda', lineSpacing: -2 * u,
         });

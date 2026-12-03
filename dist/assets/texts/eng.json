@@ -1,5 +1,6 @@
 {
     "MainMenu": {
+        "GAME_TITLE": "INVADERS\nMUST DIE",
         "ACHIEVEMENTS": "Achievements",
         "ACHIEVEMENTS_HINT": "Your collection of flight patches",
         "CAMPAIGN": "CAMPAIGN",
@@ -173,6 +174,7 @@
         "BEST_KILLS": "Best: {count}/{total} aircraft downed"
     },
     "GameScene": {
+        "FPS_VALUE": "FPS: {value}",
         "TOP_HIGH_SCORE": "High score:",
         "FINAL_TEXT_WIN": "GLORY TO UKRAINE!",
         "FINAL_TEXT_LOSE": "HEROES DON'T DIE!",
@@ -188,6 +190,8 @@
         "BOTTOM_DESCRIPTION": "Each upgrade improves its stat by {percent}%"
     },
     "Skills": {
+        "HEAL_PREVIEW": "+10%",
+        "XP_PREVIEW": "100 → 200 {xp}",
         "STATS": "Stats",
         "TREE": "Skill tree",
         "AFTER_LEVEL": "After victory in mission {level}",

@@ -19,8 +19,9 @@ export class DialogBoxController {
     /**
      * @param {number} level 
      */
-    async flowShow(level) {
-        this._setData(level);
+    async flowShow(level, lines) {
+        if (lines) this._data = lines;
+        else this._setData(level);
 
         if (!this._data) {
             return;

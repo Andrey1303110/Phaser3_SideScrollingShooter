@@ -42,6 +42,10 @@ export class GameScene extends CommonScene {
     }
 
     create(data) {
+        if (data?.voices && !this.model.canFlyVoices(data.voices)) {
+            this.scene.start(SCENE_NAMES.CAMPAIGN);
+            return;
+        }
         this.cursors = this.input.keyboard.createCursorKeys();
 
         this._createBg(data);
@@ -297,7 +301,7 @@ export class GameScene extends CommonScene {
         if (!this.info.isUnlim) {
             if (aircraft) {
                 this._aircraftShotDown++;
-                this.model.recordMissionKills(this._currentLevelScene, this._aircraftShotDown);
+                if (!this.info.voices) this.model.recordMissionKills(this._currentLevelScene, this._aircraftShotDown);
             }
             let casualtiesName = target.texture.key;
             if (casualtiesName === ENEMIES.STRATEGIC_JET.texture) casualtiesName = ENEMIES.JET.texture;
@@ -476,6 +480,10 @@ export class GameScene extends CommonScene {
         }
         label.text = this._getText(TEXT_KEYS.FINAL_TEXT_WIN);
 
+        if (this.info.voices) {
+            this.model.finishVoices(this.info.voices, this._currentScore, this._aircraftShotDown);
+            return;
+        }
         this.model.achievements.recordVictory(this._player.currentHealth, this._player.maxHealth);
         if (this.model.getLevelHiScore(this._currentLevelScene) < this._currentScore) {
             const hiScores = this.model.hiScores.split(LEVEL_HI_SCORES_SEPARATOR);
@@ -517,7 +525,7 @@ export class GameScene extends CommonScene {
             this.scene.start(SCENE_NAMES.UPGRADE, { showSkills: true, fromCampaign: true });
             return;
         }
-        this.scene.start(this.info?.isUnlim ? SCENE_NAMES.MAIN_MENU : SCENE_NAMES.CAMPAIGN);
+        this.scene.start(this.info?.isUnlim ? SCENE_NAMES.MAIN_MENU : SCENE_NAMES.CAMPAIGN, { voices: !!this.info.voices });
     }
 
     _createPauseButton() {

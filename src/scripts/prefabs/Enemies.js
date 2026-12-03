@@ -25,7 +25,17 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         if (this.stopped) return;
         const maxGroup = this.scene.info.isUnlim ? 1 : Math.ceil(this.scene.info.index / 3);
         const count = Phaser.Math.Between(1, Math.min(maxGroup, this.countMax - this.createdCount));
-        for (let lane = 0; lane < count; lane++) this.createEnemy(lane, count);
+        this._spawnGroupMember(0, count);
+    }
+
+    _spawnGroupMember(lane, count) {
+        if (this.stopped) return;
+        this.createEnemy(lane, count);
+        if (lane + 1 < count && this.createdCount < this.countMax) {
+            const gap = Phaser.Math.Between(TIMING.ENEMIES.GROUP_GAP_MIN_MS, TIMING.ENEMIES.GROUP_GAP_MAX_MS);
+            this.timer = this.scene.time.delayedCall(gap, () => this._spawnGroupMember(lane + 1, count));
+            return;
+        }
         if (this.createdCount >= this.countMax) {
             this.stopTimer();
             return;
