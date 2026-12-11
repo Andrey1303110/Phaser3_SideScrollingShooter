@@ -128,25 +128,47 @@ export function drawLightning(graphics, { points, radius = 0, highGraphics, prog
     const colors = radius ? STORM_COLORS : CHAIN_COLORS;
     const [origin] = points;
     if (radius) {
-        const outward = 1 - (1 - clamp(progress / 0.58)) ** 2;
-        const opacity = (1 - progress) ** 2;
-        graphics.fillStyle(colors.glow, 0.12 * opacity).fillCircle(origin.x, origin.y, radius * outward);
-        graphics.lineStyle(13 * scale, colors.glow, 0.32 * opacity).strokeCircle(origin.x, origin.y, radius * outward);
-        graphics.lineStyle(3 * scale, colors.arc, 0.94 * opacity).strokeCircle(origin.x, origin.y, radius * outward);
-        graphics.lineStyle(scale, colors.core, 0.85 * opacity).strokeCircle(origin.x, origin.y, radius * outward * 0.92);
-        if (highGraphics) {
-            drawLightningSparks(graphics, origin, colors, progress, radius * 0.9, 18, scale);
-        }
+        drawStormPulse(graphics, origin, radius, progress, scale, highGraphics);
+    } else if (progress < 0.65) {
+        drawLightningImpact(graphics, origin, colors, progress / 0.65, scale, highGraphics);
     }
     for (let index = 1; index < points.length; index++) {
         const from = radius ? origin : points[index - 1];
         const to = points[index];
         const delay = radius ? 0.17 * Math.hypot(to.x - from.x, to.y - from.y) / radius
             : (index - 1) * Math.min(0.12, 0.42 / (points.length - 1));
-        const age = (progress - delay) / 0.56;
+        const age = (progress - delay) / 0.64;
         if (age >= 0 && age < 1) {
             drawLightningArc(graphics, from, to, colors, age, index, scale, highGraphics);
         }
+    }
+}
+
+function drawStormPulse(graphics, origin, radius, progress, scale, highGraphics) {
+    const { x, y } = origin;
+    const colors = STORM_COLORS;
+    const wave = radius * (0.08 + 0.92 * (1 - (1 - clamp(progress / 0.7)) ** 2));
+    const opacity = 1 - progress ** 1.4;
+    graphics.fillStyle(colors.glow, 0.15 * opacity).fillCircle(x, y, wave);
+    graphics.lineStyle(20 * scale, colors.glow, 0.48 * opacity).strokeCircle(x, y, wave);
+    graphics.lineStyle(8 * scale, colors.arc, 0.92 * opacity).strokeCircle(x, y, wave);
+    graphics.lineStyle(3 * scale, colors.core, opacity).strokeCircle(x, y, wave);
+    graphics.lineStyle(2 * scale, colors.arc, 0.8 * opacity).strokeCircle(x, y, wave * 0.84);
+    if (progress < 0.5) {
+        drawLightningImpact(graphics, origin, colors, progress * 2, scale * 2.3, highGraphics);
+    }
+    const streaks = highGraphics ? 9 : 6;
+    for (let index = 0; index < streaks; index++) {
+        const angle = index * Math.PI * 2 / streaks + progress * 0.55;
+        const inner = wave * (0.32 + index % 3 * 0.12);
+        const points = [
+            { x: x + Math.cos(angle) * inner, y: y + Math.sin(angle) * inner },
+            { x: x + Math.cos(angle + 0.13) * wave * 0.72, y: y + Math.sin(angle + 0.13) * wave * 0.72 },
+            { x: x + Math.cos(angle - 0.07) * wave * 0.86, y: y + Math.sin(angle - 0.07) * wave * 0.86 },
+            { x: x + Math.cos(angle + 0.04) * wave, y: y + Math.sin(angle + 0.04) * wave },
+        ];
+        graphics.lineStyle(9 * scale, colors.glow, 0.5 * opacity).strokePoints(points, false);
+        graphics.lineStyle(3 * scale, colors.core, 0.9 * opacity).strokePoints(points, false);
     }
 }
 
@@ -154,8 +176,8 @@ function drawLightningArc(graphics, from, to, colors, age, seed, scale, highGrap
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const length = Math.hypot(dx, dy);
-    const reveal = clamp(age * 6);
-    const fade = (1 - age) ** 1.5;
+    const reveal = clamp(age * 8);
+    const fade = 1 - age ** 1.3;
     const segments = Math.max(2, Math.min(9, Math.ceil(length / (14 * scale))));
     const points = [from];
     for (let step = 1; step < segments; step++) {
@@ -165,9 +187,9 @@ function drawLightningArc(graphics, from, to, colors, age, seed, scale, highGrap
         points.push({ x: from.x + dx * along - dy * offset, y: from.y + dy * along + dx * offset });
     }
     points.push({ x: from.x + dx * reveal, y: from.y + dy * reveal });
-    graphics.lineStyle(14 * scale, colors.glow, fade * 0.2).strokePoints(points, false);
-    graphics.lineStyle(6 * scale, colors.arc, fade * 0.56).strokePoints(points, false);
-    graphics.lineStyle(2 * scale, colors.core, fade).strokePoints(points, false);
+    graphics.lineStyle(19 * scale, colors.glow, fade * 0.38).strokePoints(points, false);
+    graphics.lineStyle(8 * scale, colors.arc, fade * 0.85).strokePoints(points, false);
+    graphics.lineStyle(3 * scale, colors.core, fade).strokePoints(points, false);
     if (highGraphics && length > 24 * scale) {
         const fork = points[Math.floor(points.length / 2)];
         const side = seed % 2 ? 1 : -1;
@@ -177,12 +199,17 @@ function drawLightningArc(graphics, from, to, colors, age, seed, scale, highGrap
         ], false);
     }
     if (reveal === 1) {
-        const impactAge = (age - 1 / 6) * 1.2;
-        graphics.fillStyle(colors.glow, fade * 0.38).fillCircle(to.x, to.y, (8 + age * 10) * scale);
-        graphics.fillStyle(colors.core, fade).fillCircle(to.x, to.y, (5 - impactAge * 4) * scale);
-        graphics.lineStyle(2 * scale, colors.arc, fade * 0.88).strokeCircle(to.x, to.y, (4 + impactAge * 20) * scale);
-        drawLightningSparks(graphics, to, colors, impactAge, 36 * scale, highGraphics ? 11 : 4, scale);
+        drawLightningImpact(graphics, to, colors, (age - 0.125) / 0.875, scale, highGraphics);
     }
+}
+
+function drawLightningImpact(graphics, origin, colors, progress, scale, highGraphics) {
+    const { x, y } = origin;
+    const fade = 1 - progress;
+    graphics.fillStyle(colors.glow, fade * 0.48).fillCircle(x, y, (14 + progress * 14) * scale);
+    graphics.fillStyle(colors.core, fade).fillCircle(x, y, (9 - progress * 6) * scale);
+    graphics.lineStyle(3 * scale, colors.arc, fade).strokeCircle(x, y, (10 + progress * 22) * scale);
+    drawLightningSparks(graphics, origin, colors, progress, 40 * scale, highGraphics ? 11 : 5, scale);
 }
 
 function drawLightningSparks(graphics, origin, colors, age, reach, count, scale) {
@@ -201,7 +228,7 @@ function drawLightningSparks(graphics, origin, colors, age, reach, count, scale)
 export function playLightning(scene, { points, radius, highGraphics, depth }) {
     const positions = points.map(({ x, y }) => ({ x, y }));
     const graphics = scene.add.graphics().setDepth(depth);
-    const duration = radius ? 520 : 360 + Math.min(200, (positions.length - 2) * 40);
+    const duration = radius ? 760 : 500 + Math.min(200, Math.max(0, positions.length - 2) * 45);
     return playEffect(scene, graphics, duration, progress => {
         drawLightning(graphics.clear(), { points: positions, radius, highGraphics, progress });
     });

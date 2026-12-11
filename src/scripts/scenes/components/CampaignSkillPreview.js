@@ -211,7 +211,7 @@ function setupLightning(scene, preview, { skill, height }) {
     const graphics = scene.add.graphics();
 
     return { graphics, animate(time) {
-        const age = (time - 0.47) / 0.48;
+        const age = (time - 0.47) / 0.52;
         targets.forEach((point, index) => {
             const delay = storm ? 0.18 : index === 0 ? 0 : (index - 1) * 0.12 + 0.1;
             sprites[index].setVisible(age < delay);

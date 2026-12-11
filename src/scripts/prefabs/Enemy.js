@@ -100,8 +100,27 @@ export class Enemy extends MovableObject {
         else if (this._altitudeChange) {
             this._updateStrategicAltitude(time);
         }
-        else if (time >= this._dodgeEnds && this.body.velocity.y !== 0) {
-            this.body.setVelocity(this.velocity, 0);
+        else if (time >= this._dodgeEnds) {
+            if (this.body.velocity.y !== 0) {
+                this.body.setVelocity(this.velocity, 0);
+            }
+            if (this.texture.key === ENEMIES.JET.texture) {
+                this._tryAttackClimb(time);
+            }
+        }
+    }
+
+    _tryAttackClimb(time) {
+        const { player } = this.scene;
+        if (time < this._nextClimbCheck || !player.active || this.x > screenData.right
+            || this.x - player.x < this.displayWidth / 2 || this.y - player.y < 24) {
+            return;
+        }
+        this._nextClimbCheck = time + Phaser.Math.Between(600, 950);
+        if (Phaser.Math.Between(1, 100) <= 80) {
+            // These missiles dip after launch, so aim to reach slightly above the player.
+            const top = screenData.top + this.body.halfHeight;
+            this._evade(Math.max(top, player.y - 40, this.y - 155), time);
         }
     }
 
@@ -220,6 +239,7 @@ export class Enemy extends MovableObject {
         const { fires } = data;
 
         this._nextThreatCheck = 0;
+        this._nextClimbCheck = 0;
         this._dodgeEnds = 0;
         this._firesActivate = true;
         this.fires = fires;

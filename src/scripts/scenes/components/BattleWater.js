@@ -73,6 +73,44 @@ function drawFountain(graphics, x, y, time) {
 }
 
 export class BattleWater {
+    static prepareTexture(scene, texture, cityTexture) {
+        const waterline = WATERLINE[texture];
+        if (waterline === undefined) {
+            return cityTexture;
+        }
+
+        const key = cityTexture + '-clear-water';
+        const source = scene.textures.get(cityTexture).getSourceImage();
+        const { width, height } = source;
+        const water = scene.textures.createCanvas(key, width, height);
+        const context = water.getContext();
+        context.drawImage(source, 0, 0);
+
+        // Tone down the painted veil around the shore while retaining the brightest reflections.
+        const start = waterline - Math.round(height * 0.095);
+        const peakStart = waterline - Math.round(height * 0.025);
+        const peakEnd = waterline + Math.round(height * 0.022);
+        const end = waterline + Math.round(height * 0.21);
+        const band = context.getImageData(0, start, width, end - start);
+        const { data } = band;
+        for (let y = start; y < end; y++) {
+            const blend = Math.min(1, (y - start) / (peakStart - start), (end - y) / (end - peakEnd));
+            const shade = 0.53 * blend * blend * (3 - 2 * blend);
+            const rowEnd = (y - start + 1) * width * 4;
+            for (let i = rowEnd - width * 4; i < rowEnd; i += 4) {
+                const light = (0.21 * data[i] + 0.72 * data[i + 1] + 0.07 * data[i + 2]) / 255;
+                const tone = 1 - shade * (1 - light ** 2);
+                data[i] *= tone;
+                data[i + 1] *= tone;
+                data[i + 2] *= tone;
+            }
+        }
+        context.putImageData(band, 0, start);
+        water.refresh();
+        scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.textures.remove(key));
+        return key;
+    }
+
     static create(scene, texture, city, animateReflections) {
         const waterline = WATERLINE[texture];
         return waterline === undefined ? null : new BattleWater(scene, texture, city, waterline, animateReflections);
@@ -130,12 +168,12 @@ export class BattleWater {
         const copies = Math.ceil(visibleWidth / tileWidth) + 1;
         const scale = city.tileScaleX;
         for (const { frame, y, blend, images } of this.reflections) {
-            const offset = blend * (Math.sin(time * 2.2 - y * 0.27) * 2.4
-                + Math.sin(time * 0.95 + y * 0.13) * 2.1);
+            const offset = blend * (Math.sin(time * 2.2 - y * 0.27) * 1.7
+                + Math.sin(time * 0.95 + y * 0.13) * 1.5);
             const startX = Phaser.Math.Wrap(offset - city.tilePositionX, -tileWidth, 0);
             while (images.length < copies) {
                 images.push(scene.add.image(0, 0, city.displayTexture.key, frame)
-                    .setOrigin(0).setDepth(-3.1).setAlpha(blend));
+                    .setOrigin(0).setDepth(-3.1).setAlpha(blend * 0.6));
             }
             images.forEach((image, index) => {
                 image.setVisible(index < copies).setScale(scale)
@@ -160,7 +198,7 @@ export class BattleWater {
                 if (crestX < -length || crestX > visibleWidth + length) continue;
                 const gleam = (1 + Math.sin(wave)) * 0.5;
                 const crestY = y + Math.sin(wave) * 1.4;
-                graphics.fillStyle(0xc3e9ff, 0.20 * gleam * gleam);
+                graphics.fillStyle(0xc3e9ff, 0.24 * gleam * gleam);
                 graphics.fillEllipse(crestX, crestY, length * (0.65 + gleam * 0.5), thickness, 8);
             }
             if (this.fountain) {

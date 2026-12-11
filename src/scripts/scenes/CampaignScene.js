@@ -334,12 +334,6 @@ export class CampaignScene extends CommonScene {
     }
 
     _createLegend() {
-        if (this.model.currentLevelScene > CAMPAIGN_LEVELS.length) {
-            const { x, width } = this._mapView;
-            const buttonWidth = Math.min(300, width * 0.48);
-            this._button(this._ui, x + width - buttonWidth / 2, screenData.bottom - 54, buttonWidth, 54,
-                this._voices.CONTINUE, () => this._switchMap(true));
-        }
         const x = this._mapView.x + 18;
         const y = screenData.bottom - 104;
         const current = this.add.container(x, y + 36).setScale(0.56);
@@ -350,9 +344,16 @@ export class CampaignScene extends CommonScene {
             current,
             this.add.circle(x, y + 72, 7, 0x29464c).setStrokeStyle(1.5, 0x63848b),
         ]);
-        [TEXT_KEYS.LIBERATED, TEXT_KEYS.CURRENT, TEXT_KEYS.LOCKED].forEach((key, index) => {
-            this._text(x + 24, y + index * 36, this._getText(key), 24, '#c1d1c9').setOrigin(0, 0.5);
-        });
+        const labels = [TEXT_KEYS.LIBERATED, TEXT_KEYS.CURRENT, TEXT_KEYS.LOCKED].map((key, index) =>
+            this._text(x + 24, y + index * 36, this._getText(key), 24, '#c1d1c9').setOrigin(0, 0.5));
+        if (!this._voicesMap && this.model.currentLevelScene > CAMPAIGN_LEVELS.length) {
+            const legendRight = Math.max(...labels.map(label => label.x + label.width));
+            const { report } = this._layout;
+            const width = Math.min(report.maxWidth, screenData.width * report.widthRatio,
+                this._panel.x - legendRight - 2 * UI.gap);
+            this._button(this._ui, (legendRight + this._panel.x) / 2, y + 36, width, report.height,
+                this._voices.CONTINUE, () => this._switchMap(true), { wrap: report.wrap, fontSize: report.fontSize });
+        }
     }
 
     _renderPanel(mission, parent = this._ui) {

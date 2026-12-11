@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.3
+
+- Reduce haze over city waterfronts so reflections and moving ripples are clearer.
+- Brighten Chain Lightning and give Storm Pulse a more visible expanding wave. Update both skill previews.
+- Match the Operation Daybreak button to the campaign header buttons, center it between the map legend and mission card, and remove its arrow.
+- Make fighters more likely to climb into missile firing position when the dragon is above them.
+- Give FPV drones a gradual dash, limited steering toward the dragon, and a higher motor pitch that rises as they accelerate.
+
 ## 2.1.2
 
 - Add dragon defense as a workshop stat. It starts at 100%, increases by 3% per upgrade, and reduces incoming damage. Existing saves carry their fourth stat’s level over to defense.

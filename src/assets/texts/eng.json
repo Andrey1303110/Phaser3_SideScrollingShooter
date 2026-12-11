@@ -435,7 +435,7 @@
                 "title": "Daybreak"
             }
         ],
-        "CONTINUE": "Operation Daybreak →",
+        "CONTINUE": "Operation Daybreak",
         "EPISODE_TITLE": "{city} · {title}",
         "COMPLETE": "Operation complete · raid disrupted",
         "REPLAY_FINALE": "Homecoming"

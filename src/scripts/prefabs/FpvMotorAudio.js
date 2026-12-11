@@ -10,6 +10,7 @@ export class FpvMotorAudio {
         this.sound = scene.sound.add(SOUND_KEYS.FPV_MOTOR, { loop: true, volume: 0 });
         this.paused = false;
         this.volume = 0;
+        this.rate = 1.4;
         this.onPause = () => {
             this.paused = true;
             this.sound.pause();
@@ -37,17 +38,19 @@ export class FpvMotorAudio {
         const nearest = drones.reduce((a, b) => Math.abs(a.x - player.x) < Math.abs(b.x - player.x) ? a : b);
         const proximity = 1 - Math.min(1, Math.abs(nearest.x - player.x) / screenData.width);
         const targetVolume = Math.min(0.24, 0.09 + proximity * 0.12 + (drones.length - 1) * 0.015);
-        const rate = nearest.flight.state === 'dash' ? 1.33 * 1.3 : 1.15;
+        const targetRate = 1.4 + nearest.flight.dashPower * 0.55;
         if (this.sound.isPaused) {
             this.sound.resume();
         }
         if (!this.sound.isPlaying) {
-            this.sound.play({ loop: true, volume: targetVolume, rate });
+            this.rate = targetRate;
+            this.sound.play({ loop: true, volume: targetVolume, rate: this.rate });
         }
         const blend = 1 - Math.exp(-delta / 100);
         this.volume += (targetVolume - this.volume) * blend;
+        this.rate += (targetRate - this.rate) * blend;
         this.sound.setVolume(this.volume);
-        this.sound.setRate(rate);
+        this.sound.setRate(this.rate);
         this.sound.setPan?.(Math.max(-0.8, Math.min(0.8, (nearest.x - (screenData.left + screenData.right) / 2) / (screenData.width / 2))));
     }
     destroy() {

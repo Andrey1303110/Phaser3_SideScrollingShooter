@@ -407,7 +407,7 @@ export class GameScene extends CommonScene {
             const source = sources.reduce((nearest, target) => !nearest || distance(target) < distance(nearest) ? target : nearest, null);
             if (source) {
                 const chain = selectLightningChain(source, aircraft.filter(target => !directHits.has(target) && !electricHits.has(target)));
-                if (chain.length) {
+                if (struck.length || chain.length) {
                     showLightning([source, ...chain]);
                     chain.forEach(target => electricHits.add(target));
                 }

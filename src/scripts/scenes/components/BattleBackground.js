@@ -63,10 +63,11 @@ export class BattleBackground {
         const city = cityTexture ?? resourceKey.background(isUnlim ? level : difficultyLevel);
         this.speed = velocity;
         this.cityLife = new BattleCity(scene, city, atmosphere.sky);
+        const cityLayer = BattleWater.prepareTexture(scene, city, this.cityLife.texture);
         this.sky = scene.add.image(0, 0, atmosphere.sky).setOrigin(0).setDepth(-7);
         this.layers = [
             [atmosphere.clouds, 0.45, -5],
-            [this.cityLife.texture, 1, -4],
+            [cityLayer, 1, -4],
             [TEXTURE_KEYS.TREES_MID, 1.5, -2],
             [TEXTURE_KEYS.TREES_NEAR, 2.2, -1],
         ].map(([texture, speedMultiplier, depth]) => {
