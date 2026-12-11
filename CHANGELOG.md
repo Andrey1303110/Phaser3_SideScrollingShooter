@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.1
+
+- Apply fixed collision damage to the dragon. Helicopters deal 80 damage, fighters deal 105, and strategic aircraft deal 125.
+- Enlarge the workshop upgrade hint and achievement notifications. Center notifications in the column left of the upgrade cards and list all active skills under the dragon.
+- Stop the previous wing sound when switching workshop tabs.
+- Place the intro replay next to the campaign report and unlock it after the opening dialogue sequence.
+- Redesign dialogue panels with larger speaker names and roles, portraits that extend beyond their frames, full-width subtitles, and a next button in the upper-right corner.
+- Boost Marta's original Daybreak voice recordings during playback. Lower background music to 2.5% during dialogue and restore its previous volume afterward.
+
 ## 2.0.0
 
 - Add Operation Daybreak, a 15-mission expansion unlocked after the main campaign, with a separate map, progression, and mission records.

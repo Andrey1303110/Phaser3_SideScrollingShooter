@@ -20,6 +20,7 @@ const CASUALTIES = {
     rocket: TEXT_KEYS.TOTAL_CASUALTIES_ROCKETS,
     missile: TEXT_KEYS.TOTAL_CASUALTIES_MISSILES,
 };
+const DIALOGUE_MUSIC_VOLUME = 0.025;
 
 export class CampaignScene extends CommonScene {
     constructor() {
@@ -42,7 +43,6 @@ export class CampaignScene extends CommonScene {
         this._skillTexts = getSceneTexts(this, 'Skills');
         this._selected = CAMPAIGN_LEVELS[Math.min(this.model.currentLevelScene, CAMPAIGN_LEVELS.length) - 1];
         this._lastBriefingLevel = null;
-        this._showIntro = this.model.currentLevelScene === 1 && this.model.totalScore === 0;
         this._busy = false;
         this._needsLayout = false;
         this._celebrate = this._lastProgress !== undefined && this.model.currentLevelScene > this._lastProgress;
@@ -54,9 +54,9 @@ export class CampaignScene extends CommonScene {
         const newMission = this._celebrate && this.model.currentLevelScene <= CAMPAIGN_LEVELS.length;
         this._render();
         this._dialogBoxController = new DialogBoxController(this);
-        const music = this.model.currentLevelScene > CAMPAIGN_LEVELS.length
+        this._music = this.model.currentLevelScene > CAMPAIGN_LEVELS.length
             ? this.sounds.campaign_complete_song : this.sounds.map_theme;
-        music.play({ loop: true, volume: 0.15 });
+        this._music.play({ loop: true, volume: 0.15 });
         this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, () => this._onResize()));
         this._showOpeningStory(newMission);
     }
@@ -87,7 +87,7 @@ export class CampaignScene extends CommonScene {
             this._openVoices(this._returnEpisode);
         } else if (this._voicesMap) {
             this._showUnseenEpisode();
-        } else if (this._showIntro) {
+        } else if (!this.model.campaignIntroSeen) {
             this._playBriefing(0);
         } else if (newMission) {
             this._playBriefing(this._selected.index);
@@ -193,23 +193,34 @@ export class CampaignScene extends CommonScene {
         const completed = Math.min(this.model.currentLevelScene - 1, CAMPAIGN_LEVELS.length);
         this._text(left + 101, top + 53,
             this._getText(TEXT_KEYS.PROGRESS).replace('{done}', completed).replace('{total}', CAMPAIGN_LEVELS.length), 12, '#a3b9aa');
-        const center = screenData.width / 2;
-        const wallet = this._text(center + 18, top + 38,
+        const buttonWidth = Math.min(156, screenData.width * 0.18);
+        const buttonHeight = 72;
+        const buttonGap = 12;
+        const reportX = this._panel.x + this._panel.width - buttonWidth / 2;
+        const introX = reportX - buttonWidth - buttonGap;
+        const actionsLeft = introX - buttonWidth / 2;
+        const wallet = this._text(0, top + 38,
             String(this.model.money), 47, '#efd99f').setOrigin(0, 0.5);
+        const center = Math.min(screenData.width / 2, actionsLeft - 28 - wallet.width / 2);
         const ruby = createCrystal(this, center - 12 - wallet.width / 2, top + 38, 58);
         wallet.setX(center + 18 - wallet.width / 2);
         this._ui.add(ruby);
         this.tweens.add({ targets: ruby, y: ruby.y - 3, duration: 900, ease: 'Sine.InOut', yoyo: true, repeat: -1 });
-        this._introButton = this.model.currentLevelScene === 1 ? this._button(this._ui, this._mapView.x + 68, this._mapView.y + 28,
-            130, 44, this._getText(TEXT_KEYS.INTRO_BRIEFING), () => this._playBriefing(0)) : null;
-        this._reportButton = this._button(this._ui, this._panel.x + this._panel.width - 78, top + 51,
-            156, 72, this._getText(TEXT_KEYS.REPORT), () => this._openReport());
+        this._introButton = this._button(this._ui, introX, top + 51, buttonWidth, buttonHeight,
+            this._getText(TEXT_KEYS.INTRO_BRIEFING), () => this._playBriefing(0), this.model.campaignIntroSeen);
+        this._introButton.root.setVisible(this.model.campaignIntroSeen);
+        this._reportButton = this._button(this._ui, reportX, top + 51, buttonWidth, buttonHeight,
+            this._getText(TEXT_KEYS.REPORT), () => this._openReport());
     }
 
     async _revealVoices() {
         this._busy = true;
-        await this._dialogBoxController.flowShow('epilogue');
+        const shown = await this._showStory('epilogue');
         if (!this.sys.isActive()) {
+            return;
+        }
+        if (!shown) {
+            this._finishBriefing();
             return;
         }
         this.model.voices.markEpilogueSeen();
@@ -536,6 +547,11 @@ export class CampaignScene extends CommonScene {
         if (shown && index > 0) {
             this._lastBriefingLevel = key;
         }
+        if (shown && index === 0) {
+            this.model.markCampaignIntroSeen();
+            this._introButton.root.setVisible(true);
+            this._introButton.setEnabled(true);
+        }
         this._finishBriefing();
         if (dlc) {
             this._openVoices(index, false);
@@ -545,12 +561,18 @@ export class CampaignScene extends CommonScene {
     }
 
     async _showStory(id) {
+        const music = this._music;
+        const volume = music.volume;
+        music.setVolume(Math.min(volume, DIALOGUE_MUSIC_VOLUME));
         try {
-            await this._dialogBoxController.flowShow(id);
-            return true;
+            return await this._dialogBoxController.flowShow(id);
         } catch (error) {
             console.error('Could not show dialogue', id, error);
             return false;
+        } finally {
+            if (this.sys.isActive() && this._music === music) {
+                music.setVolume(volume);
+            }
         }
     }
 

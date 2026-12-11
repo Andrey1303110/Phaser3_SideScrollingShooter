@@ -6,7 +6,7 @@ import { ANIMATION_KEYS, FRAME_KEYS, LIFECYCLE_EVENTS, STORAGE_KEYS, SOUND_KEYS,
 import { FIRE_WEAPON_DEFAULT_SCALE, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
 import { CommonScene } from './CommonScene';
 import { delayInMSec, getSceneTexts, screenData } from '../Utils';
-import { UI, uiText, createButton } from '../ui';
+import { UI, createButton } from '../ui';
 import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS } from '../campaignSkills';
 import { coverSkillArt } from './components/CampaignSkillPreview';
 import { CampaignSkillTree } from './components/CampaignSkillTree';
@@ -57,8 +57,10 @@ export class UpgradeScene extends CommonScene {
     }
 
     _render() {
+        this.sounds.wings.stop();
         this.tweens.killAll();
         this.children.removeAll(true);
+        this.achievementNoticeSlot = null;
         if (this._showSkills) {
             coverSkillArt(this, screenData.left, screenData.top, screenData.width, screenData.height).setTint(0xb4bdab);
         } else {
@@ -135,7 +137,7 @@ export class UpgradeScene extends CommonScene {
         const left = screenData.left + screenData.width * 0.37;
         const width = screenData.right - left - 16 * u;
         const gap = (compact ? 4 : 8) * u;
-        const bottomSpace = (compact ? 12 : 44) * u;
+        const bottomSpace = (compact ? 37 : 49) * u;
         const height = (screenData.bottom - top - bottomSpace - gap * 3) / 4;
         const iconSize = Math.min(44 * u, height * 0.62);
         const textX = left + 16 * u + iconSize + 10 * u;
@@ -146,10 +148,10 @@ export class UpgradeScene extends CommonScene {
         this._upgradeEffects = {};
         const layout = { top, left, width, height, gap, iconSize, textX, buttonWidth, buttonHeight };
         Object.entries(STATS).forEach(([key, title], index) => this._renderStatRow(key, title, index, layout));
+        this.achievementNoticeSlot = { left: screenData.left + 12 * u, right: left - 12 * u,
+            bottom: screenData.bottom - bottomSpace };
         this._renderDragonPreview(top, left, height * 4 + gap * 3);
-        if (!compact) {
-            this._renderUpgradeHint();
-        }
+        this._renderUpgradeHint();
         this._refresh();
     }
 
@@ -218,19 +220,25 @@ export class UpgradeScene extends CommonScene {
         const u = this._unit;
         const areaWidth = left - screenData.left - 32 * u;
         const x = screenData.left + 16 * u + areaWidth / 2;
-        const y = top + statsHeight * 0.36;
+        const y = top + statsHeight * 0.25;
         if (!this.anims.exists(ANIMATION_KEYS.MENU_FLY)) {
             this.anims.create({ key: ANIMATION_KEYS.MENU_FLY, frames: this.anims.generateFrameNames(TEXTURE_KEYS.DRAGON,
                 { prefix: TEXTURE_KEYS.DRAGON, start: 1, end: 12 }), frameRate: TIMING.UPGRADE_SCENE.RENDER_FRAME_RATE_FPS, repeat: -1 });
         }
         this._player = this.add.sprite(x, y, TEXTURE_KEYS.DRAGON, FRAME_KEYS.DRAGON1)
             .play(ANIMATION_KEYS.MENU_FLY);
-        this._dragonBaseScale = Math.min(306, areaWidth, statsHeight * 0.83) / this._player.width;
+        this._dragonBaseScale = Math.min(306 / this._player.width, areaWidth / this._player.width,
+            statsHeight * 0.42 / this._player.height);
         this._player.setScale(this._dragonBaseScale * dragonGrowthScale(this.model.dragonAge));
         syncPreviewFlight(this._player, y, 7 * u, this.sounds.wings);
         const summary = this._getSkillSummary();
         if (summary) {
-            this._style.label(x, top + statsHeight * 0.83, summary, areaWidth, UI.colors.accent);
+            const label = this.add.text(x, top + statsHeight * 0.5, summary, {
+                ...this._style.text(17, UI.colors.accent), lineSpacing: 3,
+                wordWrap: { width: areaWidth, useAdvancedWrap: true },
+            }).setOrigin(0.5, 0);
+            const availableHeight = Math.max(1, statsHeight * 0.5 - 108);
+            label.setScale(Math.min(1, availableHeight / label.height));
         }
     }
 
@@ -245,17 +253,15 @@ export class UpgradeScene extends CommonScene {
             return '';
         }
 
-        const latest = texts[branch.skills[tier - 1]];
-        const next = tier < CAMPAIGN_SKILL_MISSIONS.length ? branch.skills[tier] : null;
-        return next ? latest + '\n' + texts.NEXT.replace('{skill}', texts[next]).replace('{level}', CAMPAIGN_SKILL_MISSIONS[tier])
-            : latest + ' · ' + texts.ACTIVE;
+        const active = branch.skills.slice(0, tier).map(skill => '• ' + texts[skill]);
+        return [texts.ACTIVE + ':', ...active].join('\n');
     }
 
     _renderUpgradeHint() {
         const u = this._unit;
         this.add.text((screenData.left + screenData.right) / 2, screenData.bottom - 16 * u,
             this._getText(TEXT_KEYS.BOTTOM_DESCRIPTION).replace('{percent}', Math.round(UPGRADE_MULTIPLIER * 100)),
-            { ...uiText(UI.type.caption, UI.colors.muted), align: 'center',
+            { ...this._style.text(UI.type.caption, UI.colors.muted), align: 'center',
                 wordWrap: { width: screenData.width - 32 * u } }).setOrigin(0.5, 1);
     }
 

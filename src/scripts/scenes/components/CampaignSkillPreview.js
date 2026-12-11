@@ -54,7 +54,7 @@ export function renderCampaignSkillPreview(scene, { x, y, width, height, skill, 
     function render() {
         const { time } = state;
         const frame = Math.floor(time * 48) % 12;
-        if (frame === 3 && previousFrame !== frame) {
+        if (frame === 3 && previousFrame !== frame && dragon.active && !scene.sounds.wings.isPlaying) {
             scene.sounds.wings.play({ volume: 0.06 });
         }
         previousFrame = frame;

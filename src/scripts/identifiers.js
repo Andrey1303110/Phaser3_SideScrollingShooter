@@ -182,6 +182,7 @@ export const STORAGE_KEYS = Object.freeze({
     ACHIEVEMENTS: "achievements.v1",
     AUTO_FIRE_ENABLED: "autoFireEnabled",
     CAMPAIGN_EXPERIENCE_BONUS: "campaignExperienceBonus",
+    CAMPAIGN_INTRO_SEEN: "campaignIntroSeen",
     CAMPAIGN_SKILL_BRANCH: "campaignSkillBranch",
     CURRENT_LEVEL_PLAYER: "currentLevelPlayer",
     CURRENT_LEVEL_SCENE: "currentLevelScene",

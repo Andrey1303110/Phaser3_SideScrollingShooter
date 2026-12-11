@@ -37,6 +37,8 @@ export class GameModel {
 
     _loadProgress() {
         this.currentLevelScene = StorageService.getInteger(STORAGE_KEYS.CURRENT_LEVEL_SCENE, 1, 1, CAMPAIGN_LEVELS.length + 1);
+        this.campaignIntroSeen = StorageService.get(STORAGE_KEYS.CAMPAIGN_INTRO_SEEN, this.currentLevelScene > 1,
+            value => value === 'true');
         this.currentLevelPlayer = StorageService.getInteger(STORAGE_KEYS.CURRENT_LEVEL_PLAYER, 1, 1, MAX_PLAYER_LEVEL);
         this.totalScore = StorageService.getInteger(STORAGE_KEYS.TOTAL_SCORE, 0);
         this._campaignExperienceBonus = StorageService.getInteger(STORAGE_KEYS.CAMPAIGN_EXPERIENCE_BONUS, 0);
@@ -252,6 +254,11 @@ export class GameModel {
         this.currentLevelScene = 1;
         StorageService.set(STORAGE_KEYS.CURRENT_LEVEL_SCENE, this.currentLevelScene);
     }
+
+    markCampaignIntroSeen() {
+        this.campaignIntroSeen = true;
+        StorageService.set(STORAGE_KEYS.CAMPAIGN_INTRO_SEEN, true);
+    }
   
     canFlyVoices(mission) {
         return this.currentLevelScene > CAMPAIGN_LEVELS.length && Number.isInteger(mission)
@@ -332,6 +339,8 @@ export class GameModel {
 
     resetProgress() {
         this.initSceneLevel();
+        this.campaignIntroSeen = false;
+        StorageService.remove(STORAGE_KEYS.CAMPAIGN_INTRO_SEEN);
         this.voices.reset();
         this.initPlayerLevel();
         this._campaignSkillBranch = '';

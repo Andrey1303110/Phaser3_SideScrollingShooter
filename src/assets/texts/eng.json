@@ -1,4 +1,12 @@
 {
+    "DialogueSpeakers": {
+        "president": ["President", "Head of State"],
+        "chief_commander": ["Commander-in-Chief", "Armed Forces of Ukraine"],
+        "commander": ["Bondarenko", "Squadron Commander"],
+        "skobeeva": ["Skobeeva", "TV Presenter"],
+        "daryna": ["Daryna", "Communications Operator"],
+        "marta": ["Marta", "Engineering Team"]
+    },
     "MainMenu": {
         "GAME_TITLE": "INVADERS\nMUST DIE",
         "ACHIEVEMENTS": "Achievements",

@@ -2,7 +2,7 @@ import { INPUT_EVENTS, TEXTURE_KEYS } from './identifiers';
 import { getFontName, screenData } from './Utils';
 
 export const UI = {
-    type: { title: 28, section: 24, body: 20, button: 25, caption: 20, dialogue: 35 },
+    type: { title: 28, section: 24, body: 20, button: 25, caption: 20, dialogue: 48 },
     dialogueButtonSize: 96,
     buttonHeight: 44,
     gap: 12,

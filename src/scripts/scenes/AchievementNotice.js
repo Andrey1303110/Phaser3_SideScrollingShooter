@@ -69,10 +69,14 @@ export class AchievementNotice extends Phaser.Scene {
         if (this._scoreScene && this._scoreScene !== battle) {
             this._restoreScore();
         }
-        const width = Math.floor(Math.min(MAX_BANNER_WIDTH,
-            battleSlot ? battleSlot.right - battleSlot.left : screenData.width - 32));
-        if (this.banner.width !== width) {
-            this._sizeBanner(width);
+        const inWorkshop = this.scene.isActive(SCENE_NAMES.UPGRADE);
+        const workshopSlot = inWorkshop ? this.scene.get(SCENE_NAMES.UPGRADE).achievementNoticeSlot : null;
+        const width = Math.floor(workshopSlot
+            ? Math.min(440, workshopSlot.right - workshopSlot.left)
+            : Math.min(MAX_BANNER_WIDTH, battleSlot ? battleSlot.right - battleSlot.left : screenData.width - 32));
+        if (this.banner.width !== width || this._workshopBanner !== Boolean(workshopSlot)) {
+            this._workshopBanner = Boolean(workshopSlot);
+            this._sizeBanner(width, this._workshopBanner);
         }
         const { height } = this.banner;
         if (inCampaign) {
@@ -81,21 +85,23 @@ export class AchievementNotice extends Phaser.Scene {
             this.banner.setPosition(battleSlot.right - width, screenData.top + 12);
             battle.setAchievementNoticeBottom(this.banner.y + height);
             this._scoreScene = battle;
-        } else if (this.scene.isActive(SCENE_NAMES.UPGRADE)) {
+        } else if (workshopSlot) {
+            this.banner.setPosition((workshopSlot.left + workshopSlot.right - width) / 2, workshopSlot.bottom - height);
+        } else if (inWorkshop) {
             this.banner.setPosition(screenData.left + 16, screenData.bottom - height - 30);
         } else {
             this.banner.setPosition((screenData.left + screenData.right - width) / 2, screenData.top + 8);
         }
     }
 
-    _sizeBanner(width) {
+    _sizeBanner(width, workshop) {
         const { frame, art, title, name } = this._bannerParts;
         const compact = width < 225;
-        const size = compact ? 32 : 48;
+        const size = workshop ? Math.min(72, Math.floor(width * 0.25)) : compact ? 32 : 48;
         const x = size + 17;
         const textWidth = width - x - 9;
-        title.setPosition(x, 8).setFontSize(compact ? 11 : 13).setWordWrapWidth(textWidth, true);
-        name.setPosition(x, title.y + title.height + 3).setFontSize(compact ? 14 : 17)
+        title.setPosition(x, 8).setFontSize(workshop ? 17 : compact ? 11 : 13).setWordWrapWidth(textWidth, true);
+        name.setPosition(x, title.y + title.height + 3).setFontSize(workshop ? 22 : compact ? 14 : 17)
             .setWordWrapWidth(textWidth, true);
         const height = Math.max(size + 14, name.y + name.height + 9);
         frame.clear().fillStyle(0x112b28, 0.98).lineStyle(1.5, 0xe3b967)

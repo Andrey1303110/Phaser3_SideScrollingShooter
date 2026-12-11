@@ -1,4 +1,12 @@
 {
+    "DialogueSpeakers": {
+        "president": ["President", "Head of State"],
+        "chief_commander": ["Commander-in-Chief", "Armed Forces of Ukraine"],
+        "commander": ["Bondarenko", "Squadron Commander"],
+        "skobeeva": ["Skobeeva", "TV Presenter"],
+        "daryna": ["Daryna", "Communications Operator"],
+        "marta": ["Marta", "Engineering Team"]
+    },
     "MainMenu": {
         "GAME_TITLE": "INVADERS\nMUST DIE",
         "ACHIEVEMENTS": "Achievements",
@@ -24,6 +32,7 @@
         "groups": {
             "flight": "Flight",
             "campaign": "Campaign",
+            "dlc": "DLC",
             "endless": "Survival",
             "workshop": "Workshop",
             "intercepts": "Intercepts"
@@ -32,6 +41,7 @@
             "level": "Reach dragon level {n}",
             "lastBreath": "Finish a mission with less than 5% health",
             "mission": "Clear mission {n} · {city}",
+            "voicesMission": "Clear DLC mission {n}",
             "aircraft": "Shoot down {n} aircraft in Survival",
             "branch": "Unlock all three abilities in one branch",
             "oneSkill": "Raise one stat to level {n}",
@@ -41,6 +51,7 @@
             "missile_2": "Intercept {n} strategic aircraft missiles"
         },
         "finale": "Complete all 15 campaign missions",
+        "voicesFinale": "Complete all 15 DLC missions",
         "names": {
             "level_20": "Licensed to Scorch",
             "level_50": "Cloud Nine Veteran",
@@ -51,6 +62,10 @@
             "mission_12": "Sparks over the Sich",
             "mission_14": "One More Sunrise",
             "mission_15": "The Sky Is Ours",
+            "voicesMission_4": "Daybreak Vanguard",
+            "voicesMission_8": "Beyond the Front",
+            "voicesMission_12": "The Gathering Storm",
+            "voicesMission_15": "Operation Daybreak Complete",
             "aircraft_20": "Traffic Control",
             "aircraft_50": "No Fly Zone",
             "aircraft_100": "Frequent Flamer",
@@ -312,6 +327,8 @@
         "AFTER_LEVEL": "After victory in mission {level}",
         "LEVEL": "Mission {level}",
         "FIRST_WINS": "After winning mission",
+        "UNLOCKS": "Unlock milestones",
+        "DLC_TIER": "IV · DLC",
         "FIRE": "Attack",
         "SURVIVAL": "Defense",
         "PREVIEW": "Preview",
@@ -330,6 +347,12 @@
         "VAMPIRISM_DETAIL": "Every four aircraft destroyed restore 10% of maximum health",
         "DOUBLE_XP": "Double XP",
         "DOUBLE_XP_DETAIL": "Doubles experience earned from targets",
+        "CHAIN_LIGHTNING": "Chain lightning",
+        "CHAIN_LIGHTNING_SHORT": "Lightning",
+        "CHAIN_LIGHTNING_DETAIL": "A beam hit on an enemy aircraft can launch lightning to nearby aircraft. Each jump halves its reach.",
+        "STORM_PULSE": "Storm pulse",
+        "STORM_PULSE_SHORT": "Storm pulse",
+        "STORM_PULSE_DETAIL": "Every 10 seconds, a blue discharge destroys aircraft and projectiles close to the dragon.",
         "CHOOSE_BRANCH": "Choose {branch}",
         "CHOICE_AVAILABLE": "Choose a branch",
         "CHOOSE_HEADER": "Choose {branch}?",
@@ -344,6 +367,7 @@
         "TIER_REWARD": "Next upgrade in your branch",
         "NEXT": "Next: {skill} · after mission {level}",
         "BEAM_TIMER": "Beam · {seconds}s",
+        "STORM_TIMER": "Pulse · {seconds}s",
         "VAMPIRISM_COUNTER": "Life steal · {count}/{total}"
     },
     "Voices": {

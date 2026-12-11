@@ -178,11 +178,14 @@ export const WEAPONS = {
     }
 };
 
+const AIRCRAFT_CONTACT_DAMAGE = { helicopter: 80, fighter: 105, strategic: 125 };
+
 export const ENEMIES = {
     FPV: { dlcOnly: true, flightType: 'fpv', category: 'drone', texture: TEXTURE_KEYS.HELICOPTER,
         frame: 'fpv', scale: 0.7, velocity: -FPV_BALANCE.speed, damage: FPV_BALANCE.damage,
         reward: FPV_BALANCE.reward, contactDamage: FPV_BALANCE.damage },
     KA52: { dlcOnly: true, category: 'helicopter', texture: TEXTURE_KEYS.HELICOPTER,
+        contactDamage: AIRCRAFT_CONTACT_DAMAGE.helicopter,
         rotors: [
             { x: 0.42, y: 0.055, normalized: true, radius: 65, depth: 3, blades: 3, speed: 42 },
             { x: 0.42, y: 0.275, normalized: true, radius: 65, depth: 3, blades: 3, speed: -42 },
@@ -190,6 +193,7 @@ export const ENEMIES = {
         frame: 'ka52', scale: 0.9, reward: 350, speedMultiplier: 0.9, aimMinimum: 900, intervalMinimum: 3200,
         weapon: WEAPONS.HOMING_MISSILE },
     MI28: { dlcOnly: true, category: 'helicopter', texture: TEXTURE_KEYS.HELICOPTER,
+        contactDamage: AIRCRAFT_CONTACT_DAMAGE.helicopter,
         rotors: [
             { x: 0.383, y: 0.30, normalized: true, radius: 65, depth: 3, blades: 5, speed: 42 },
             { x: 0.978, y: 0.31, normalized: true, radius: 16, depth: 16, blades: 4, speed: -52 },
@@ -197,11 +201,14 @@ export const ENEMIES = {
         frame: 'mi28', scale: 0.9, reward: 375, speedMultiplier: 0.8, aimMinimum: 1100, intervalMinimum: 2800,
         weapon: WEAPONS.HOMING_MISSILE },
     SU47: { dlcOnly: true, category: 'jet', texture: TEXTURE_KEYS.JET, frame: 'su47',
+        contactDamage: AIRCRAFT_CONTACT_DAMAGE.fighter,
         scale: 0.76, velocity: -250, reward: 450, weapon: { ...WEAPONS.MISSILE, reload: 2600, burstDelay: 333 } },
     SU57: { dlcOnly: true, category: 'jet', texture: TEXTURE_KEYS.JET, frame: 'su57',
+        contactDamage: AIRCRAFT_CONTACT_DAMAGE.fighter,
         scale: 0.76, velocity: -290, reward: 500, weapon: { ...WEAPONS.MISSILE, reload: 2300, burstDelay: 333 } },
     HELICOPTER: {
         category: 'helicopter',
+        contactDamage: AIRCRAFT_CONTACT_DAMAGE.helicopter,
         weapon: WEAPONS.ROCKET,
         scale: 0.9,
         texture: TEXTURE_KEYS.HELICOPTER,
@@ -210,6 +217,7 @@ export const ENEMIES = {
         entryLevel: 0,
     },
     JET: {
+        contactDamage: AIRCRAFT_CONTACT_DAMAGE.fighter,
         velocity: -250,
         weapon: WEAPONS.MISSILE,
         scale: 0.76,
@@ -219,6 +227,7 @@ export const ENEMIES = {
         entryLevel: 5,
     },
     STRATEGIC_JET: {
+        contactDamage: AIRCRAFT_CONTACT_DAMAGE.strategic,
         velocity: -200,
         weapon: WEAPONS.MISSILE_2,
         scale: 0.85,

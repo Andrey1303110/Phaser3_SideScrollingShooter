@@ -2,7 +2,7 @@
 // FACTOR values scale another duration or define a time conversion.
 export const TIMING = Object.freeze({
     DIALOG_BOX: Object.freeze({
-        SHOW_ENTER_DURATION_MS: 625,
+        SHOW_ENTER_DURATION_MS: 340,
         SHOW_EXIT_DURATION_MS: 425,
         SHOW_SKIP_BUTTON_DURATION_MS: 250,
         HIDE_SKIP_BUTTON_DURATION_MS: 150,
