@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.0
+
+- Add Operation Daybreak, a 15-mission expansion unlocked after the main campaign, with a separate map, progression, and mission records.
+- Add a campaign epilogue, mission briefings, and a replayable Daybreak finale with Ukrainian and English voiceovers, subtitles, and new character portraits.
+- Introduce FPV drones with a warning before they charge and a distinct motor sound, Ka-52 and Mi-28N helicopters with guided rockets, and Su-47 and Su-57 jets with two-missile salvos. Track drone kills separately.
+- Rework campaign navigation with a vertical map legend, flags anchored to completed markers, a pulsing current-mission marker, larger crystal balances, and easier access to mission reports.
+- Redesign the skill tree and workshop with consistent preview sizes, highlighted unlock milestones, clearer status icons, and a distinct animation for each stat upgrade.
+- Add a first-visit achievement guide and highlight unclaimed rewards in the main menu and on achievement tabs. Use location artwork for campaign milestones.
+- Show level progress and experience gains as percentages, with level-up notifications. Use a green health bar, center the enemy wave counter below the battlefield, and hide the fire button when auto-fire is enabled.
+- Choose fixed arrows, a fixed joystick, or a floating joystick that appears where you touch the left half of the battlefield.
+- Carry purchased upgrades and unlocked skills from the chosen campaign branch into endless survival. Apply double XP once the corresponding skill is unlocked.
+- Request browser fullscreen when the player accepts the disclaimer. Use the full landscape viewport and adapt layouts on resize, with larger dialogue text, menus, touch targets, and pause controls. Show the current episode and city on the Daybreak pause screen.
+- Use Pangolin for Ukrainian and DishOut for English throughout the game interface, including the bilingual language picker.
+- Add a new opening illustration, a rounded loading bar with a flying dragon, and dedicated victory and defeat screens. Players can retry directly after a defeat.
+- Darken foreground trees for better enemy visibility, lower the dawn and sunset suns, and correct the silhouette of the Vinnytsia clock tower. Shorten the time between enemy spawns in campaign missions 2–5.
+- Add a campaign map melody and localized mission-start calls followed by a short beat. Synchronize wing sounds with flight animations, lower missile launch and upgrade volumes, and fade battle audio over 200 ms when pausing.
+- Increase the dragon's visible size as it matures in combat and in the workshop, keeping its combat hitbox the same size. Update crystal animations and play a sound when an achievement reward is claimed.
+- Unlock a copper-and-gold final dragon form inspired by the opening illustration when all four upgrades reach level 30.
+- Validate saved progress, settings, upgrades, and records while preserving support for older mission saves. Include Daybreak progress in the reset action.
+- Show localized asset-loading errors with a retry option and allow play to continue when only optional assets are missing.
+- Refactor battle controls, backgrounds, skills, and dialogue playback. Add voiceover export and validation scripts, update voiceover documentation and the bundled web build, and add Capacitor configuration.
+
 ## 1.15.2
 - Minor fixes in code
 

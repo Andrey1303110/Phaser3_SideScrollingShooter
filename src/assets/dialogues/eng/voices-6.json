@@ -1,0 +1,26 @@
+[
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "Omsk sent a long packet marked as a central node transmission. Its address and rhythm match our recordings. We may finally have a shortcut. I’ve checked the header three times.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "The header is right, but the reply came too quickly, as if it was prepared in advance. Could be a cache, could be bait. I won’t sign off on it without another sample.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "We’ll check the sector, but keep our withdrawal route open. Daryna, yours is a working theory, not a conclusion. Marta, interrupt me the moment you find a mismatch, even in the middle of an order."
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "Understood. Separate recording running, backup frequency checked. I want this to be the centre, but wanting isn’t evidence. I’ll report confirmation only after the second session.",
+        "voice": "Lucy"
+    }
+]

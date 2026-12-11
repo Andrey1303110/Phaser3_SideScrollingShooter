@@ -1,4 +1,5 @@
 import { SOUND_KEYS, TEXTURE_KEYS } from './identifiers';
+import { FPV_BALANCE, HOMING_BALANCE } from './dlcEnemies';
 export const SCENE_NAMES = {
     BOOT: 'Boot',
     DISCLAIMER: 'Disclaimer',
@@ -26,45 +27,35 @@ export const EVENTS = {
 export const ATLAS_FILES = [TEXTURE_KEYS.JET, TEXTURE_KEYS.STRATEGIC_JET, TEXTURE_KEYS.HELICOPTER, TEXTURE_KEYS.BOOM, TEXTURE_KEYS.SKILL_FX];
 
 // Only .png
-export const IMAGE_FILES = [TEXTURE_KEYS.FIRE, TEXTURE_KEYS.FLAG, TEXTURE_KEYS.ROCKET, TEXTURE_KEYS.MISSILE, TEXTURE_KEYS.MISSILE_2, TEXTURE_KEYS.MAP, TEXTURE_KEYS.RUBY, TEXTURE_KEYS.RETURN, TEXTURE_KEYS.PAUSE, TEXTURE_KEYS.SCALE, TEXTURE_KEYS.RELOAD, TEXTURE_KEYS.VELOCITY, TEXTURE_KEYS.PROGRESS_BAR, TEXTURE_KEYS.PROGRESS_BAR_FILL, TEXTURE_KEYS.SKOBEEVA, TEXTURE_KEYS.CHIEF_COMMANDER, TEXTURE_KEYS.COMMANDER, TEXTURE_KEYS.PRESIDENT, TEXTURE_KEYS.NEXT, TEXTURE_KEYS.LIFE_ICON, TEXTURE_KEYS.HEALTH_BAR_EMPTY, TEXTURE_KEYS.HEALTH_BAR_FILL, TEXTURE_KEYS.HEALTH, TEXTURE_KEYS.EXPLOSION_PARTICLE, TEXTURE_KEYS.FIRE_BUTTON, TEXTURE_KEYS.TREES_MID, TEXTURE_KEYS.TREES_NEAR];
+export const IMAGE_FILES = [TEXTURE_KEYS.FIRE, TEXTURE_KEYS.FLAG, TEXTURE_KEYS.ROCKET, TEXTURE_KEYS.MISSILE, TEXTURE_KEYS.MISSILE_2, TEXTURE_KEYS.MAP, TEXTURE_KEYS.RUBY, TEXTURE_KEYS.RETURN, TEXTURE_KEYS.PAUSE, TEXTURE_KEYS.DARYNA, TEXTURE_KEYS.MARTA, TEXTURE_KEYS.SKOBEEVA, TEXTURE_KEYS.CHIEF_COMMANDER, TEXTURE_KEYS.COMMANDER, TEXTURE_KEYS.PRESIDENT, TEXTURE_KEYS.NEXT, TEXTURE_KEYS.EXPLOSION_PARTICLE, TEXTURE_KEYS.FIRE_BUTTON, TEXTURE_KEYS.TREES_MID, TEXTURE_KEYS.TREES_NEAR];
 
-// Matches the level order and atmosphere specified in game_parallax/README.txt.
+const NIGHT = { sky: TEXTURE_KEYS.SKY_NIGHT, clouds: TEXTURE_KEYS.CLOUDS_NIGHT, celestial: TEXTURE_KEYS.MOON };
+const DAY = { sky: TEXTURE_KEYS.SKY_DAY, clouds: TEXTURE_KEYS.CLOUDS_DAY, celestial: TEXTURE_KEYS.SUN };
+const DAWN = { sky: TEXTURE_KEYS.SKY_DAWN, clouds: TEXTURE_KEYS.CLOUDS_DAWN, celestial: TEXTURE_KEYS.SUN, lowSun: true };
+const SUNSET = { sky: TEXTURE_KEYS.SKY_SUNSET, clouds: TEXTURE_KEYS.CLOUDS_SUNSET, celestial: TEXTURE_KEYS.SUN_SUNSET, lowSun: true };
+const TWILIGHT = { sky: TEXTURE_KEYS.SKY_TWILIGHT, clouds: TEXTURE_KEYS.CLOUDS_NIGHT };
+
 export const LEVEL_BACKGROUNDS = [
-    { clouds: TEXTURE_KEYS.CLOUDS_NIGHT, celestial: TEXTURE_KEYS.MOON },
-    { clouds: TEXTURE_KEYS.CLOUDS_DAY, celestial: TEXTURE_KEYS.SUN },
-    { clouds: TEXTURE_KEYS.CLOUDS_DAWN, celestial: TEXTURE_KEYS.SUN },
-    { clouds: TEXTURE_KEYS.CLOUDS_SUNSET, celestial: TEXTURE_KEYS.SUN },
-    { clouds: TEXTURE_KEYS.CLOUDS_NIGHT, celestial: null },
-    { clouds: TEXTURE_KEYS.CLOUDS_DAY, celestial: TEXTURE_KEYS.SUN },
-    { clouds: TEXTURE_KEYS.CLOUDS_NIGHT, celestial: TEXTURE_KEYS.MOON },
-    { clouds: TEXTURE_KEYS.CLOUDS_SUNSET, celestial: TEXTURE_KEYS.SUN },
-    { clouds: TEXTURE_KEYS.CLOUDS_DAWN, celestial: TEXTURE_KEYS.SUN },
-    { clouds: TEXTURE_KEYS.CLOUDS_DAY, celestial: TEXTURE_KEYS.SUN },
-    { clouds: TEXTURE_KEYS.CLOUDS_NIGHT, celestial: null },
-    { clouds: TEXTURE_KEYS.CLOUDS_DAY, celestial: TEXTURE_KEYS.SUN },
-    { clouds: TEXTURE_KEYS.CLOUDS_NIGHT, celestial: TEXTURE_KEYS.MOON },
-    { clouds: TEXTURE_KEYS.CLOUDS_DAWN, celestial: TEXTURE_KEYS.SUN },
-    { clouds: TEXTURE_KEYS.CLOUDS_SUNSET, celestial: TEXTURE_KEYS.SUN },
+    NIGHT, DAY, DAWN, SUNSET, TWILIGHT, DAY, NIGHT, SUNSET,
+    DAWN, DAY, TWILIGHT, DAY, NIGHT, DAWN, SUNSET,
 ];
 
-export const PARALLAX_IMAGE_FILES = [TEXTURE_KEYS.SUN, TEXTURE_KEYS.MOON, TEXTURE_KEYS.CLOUDS_DAY, TEXTURE_KEYS.CLOUDS_DAWN, TEXTURE_KEYS.CLOUDS_SUNSET, TEXTURE_KEYS.CLOUDS_NIGHT];
+export const PARALLAX_IMAGE_FILES = [...new Set(LEVEL_BACKGROUNDS.flatMap(({ sky, clouds, celestial }) =>
+    celestial ? [sky, clouds, celestial] : [sky, clouds]))];
 
 export const AUDIO_FILES = [
-    SOUND_KEYS.ERROR,
+    SOUND_KEYS.FPV_MOTOR,
     SOUND_KEYS.ROCKET_LAUNCH,
     SOUND_KEYS.FIRE_LAUNCH,
     SOUND_KEYS.MISSILE_LAUNCH,
     SOUND_KEYS.MISSILE_2_LAUNCH,
     SOUND_KEYS.EXPLOSION_SMALL,
     SOUND_KEYS.WINGS,
-    SOUND_KEYS.READY,
     SOUND_KEYS.LOSE,
     SOUND_KEYS.WIN,
     SOUND_KEYS.UPGRADE,
     SOUND_KEYS.LEVEL_UP,
-    SOUND_KEYS.WHOOSH,
     SOUND_KEYS.CLICK,
-    SOUND_KEYS.FIRE_EFFECT,
     SOUND_KEYS.CAMPAIGN_COMPLETE_SONG,
     SOUND_KEYS.SHIELD_BREAK,
     SOUND_KEYS.DRAGON_HURT,
@@ -72,6 +63,7 @@ export const AUDIO_FILES = [
     SOUND_KEYS.MISSILE_INTERCEPT,
     SOUND_KEYS.VAMPIRISM_HEAL,
     SOUND_KEYS.ACHIEVEMENT_UNLOCK,
+    SOUND_KEYS.COIN_REWARD,
 ];
 
 export const FONTS = {
@@ -90,8 +82,9 @@ export const DEPTH_LAYERS = {
 
 export const FIRE_WEAPON_DEFAULT_SCALE = 2.5;
 export const GAME_ACTOR_SCALE_MULTIPLIER = 1.5;
-export const UPGRADE_MULTIPLIER = 0.04;
+export const UPGRADE_MULTIPLIER = 0.03;
 export const JOYSTICK_RADIUS = 90;
+export const MOVEMENT_CONTROL_MODES = Object.freeze(['fixed', 'floating', 'arrows']);
 export const JOYSTICK_GAP = 35;
 export const LEVEL_REQUIRED_SCORE = 1000;
 export const LEVEL_SCORE_MULTIPLIER = 1.25;
@@ -102,6 +95,29 @@ export const PLAYER = {
     currentHealth: 100,
     velocity: 350,
     scale: 0.6,
+};
+
+const MISSILE_EXHAUST = {
+    frequency: 14,
+    quantity: 3,
+    speed: { min: 55, max: 130 },
+    lifespan: { min: 90, max: 175 },
+    alpha: { start: 0.44, end: 0 },
+    scaleX: { start: 0.16, end: 0.035 },
+    scaleY: { start: 0.055, end: 0.015 },
+};
+
+const HELICOPTER_ROCKET = {
+    reload: 1750,
+    velocity: -350,
+    maxSpeed: -350,
+    acceleration: -400,
+    particlesSetting: { ...MISSILE_EXHAUST, tint: [0xffe2a4, 0xc4adad] },
+    scale: 0.4,
+    damage: 30,
+    reward: 100,
+    texture: TEXTURE_KEYS.ROCKET,
+    sound: SOUND_KEYS.ROCKET_LAUNCH,
 };
 
 export const WEAPONS = {
@@ -118,7 +134,7 @@ export const WEAPONS = {
             lifespan: { min: 25, max: 250 },
             alpha: { start: 1, end: 0 },
             scale: { start: 0.35, end: 0.05 },
-            tint: [0xFFFF00, 0xFF8000, 0xFF0000],
+            tint: [0xffff00, 0xff8000, 0xff0000],
             angle: { min: -25, max: 25 },
         },
         scale: 0.4,
@@ -126,41 +142,24 @@ export const WEAPONS = {
         texture: TEXTURE_KEYS.FIRE,
         sound: SOUND_KEYS.FIRE_LAUNCH,
     },
-    ROCKET: {
-        reload: 1750,
-        velocity: -350,
-        maxSpeed: -350,
-        acceleration: -400,
-        particlesSetting: {
-            quantity: 10,
-            speed: { min: 70, max: 130 },
-            lifespan: { min: 25, max: 100 },
-            alpha: { start: 0.35, end: 0 },
-            scale: { start: 0.1, end: 0.2 },
-            tint: 0xC4ADAD
-        },
-        scale: 0.4,
-        damage: 25,
-        reward: 100,
-        texture: TEXTURE_KEYS.ROCKET,
-        sound: SOUND_KEYS.ROCKET_LAUNCH,
+    ROCKET: HELICOPTER_ROCKET,
+    HOMING_MISSILE: {
+        ...HELICOPTER_ROCKET,
+        damage: 35,
+        texture: TEXTURE_KEYS.HOMING_MISSILE,
+        homing: HOMING_BALANCE,
+        velocity: -HOMING_BALANCE.speed,
+        maxSpeed: -HOMING_BALANCE.speed,
+        particlesSetting: { ...MISSILE_EXHAUST, tint: [0xffe7a0, 0xffa13c] },
     },
     MISSILE: {
         reload: 1250,
         velocity: -475,
         maxSpeed: -475,
         acceleration: -900,
-        particlesSetting: {
-            quantity: 25,
-            speedX: { min: -25, max: -150 },
-            speedY: { min: -50, max: 50 },
-            lifespan: { min: 25, max: 100 },
-            alpha: { start: 0.15, end: 0 },
-            scale: { start: 0.1, end: 0.25 },
-            tint: 0xFF7700
-        },
+        particlesSetting: { ...MISSILE_EXHAUST, tint: [0xffd48b, 0xff7700] },
         scale: 0.375,
-        damage: 40,
+        damage: 45,
         reward: 150,
         texture: TEXTURE_KEYS.MISSILE,
         sound: SOUND_KEYS.MISSILE_LAUNCH,
@@ -170,17 +169,9 @@ export const WEAPONS = {
         velocity: -800,
         maxSpeed: -800,
         acceleration: -2250,
-        particlesSetting: {
-            quantity: 35,
-            speedX: { min: -25, max: -200 },
-            speedY: { min: -25, max: 25 },
-            lifespan: { min: 25, max: 100 },
-            alpha: { start: 0.25, end: 0 },
-            scale: { start: 0.1, end: 0.35 },
-            tint: 0xC18CFF
-        },
+        particlesSetting: { ...MISSILE_EXHAUST, tint: [0xf3d7ff, 0xc18cff] },
         scale: 0.4,
-        damage: 60,
+        damage: 65,
         reward: 750,
         texture: TEXTURE_KEYS.MISSILE_2,
         sound: SOUND_KEYS.MISSILE_2_LAUNCH,
@@ -188,7 +179,29 @@ export const WEAPONS = {
 };
 
 export const ENEMIES = {
+    FPV: { dlcOnly: true, flightType: 'fpv', category: 'drone', texture: TEXTURE_KEYS.HELICOPTER,
+        frame: 'fpv', scale: 0.7, velocity: -FPV_BALANCE.speed, damage: FPV_BALANCE.damage,
+        reward: FPV_BALANCE.reward, contactDamage: FPV_BALANCE.damage },
+    KA52: { dlcOnly: true, category: 'helicopter', texture: TEXTURE_KEYS.HELICOPTER,
+        rotors: [
+            { x: 0.42, y: 0.055, normalized: true, radius: 65, depth: 3, blades: 3, speed: 42 },
+            { x: 0.42, y: 0.275, normalized: true, radius: 65, depth: 3, blades: 3, speed: -42 },
+        ],
+        frame: 'ka52', scale: 0.9, reward: 350, speedMultiplier: 0.9, aimMinimum: 900, intervalMinimum: 3200,
+        weapon: WEAPONS.HOMING_MISSILE },
+    MI28: { dlcOnly: true, category: 'helicopter', texture: TEXTURE_KEYS.HELICOPTER,
+        rotors: [
+            { x: 0.383, y: 0.30, normalized: true, radius: 65, depth: 3, blades: 5, speed: 42 },
+            { x: 0.978, y: 0.31, normalized: true, radius: 16, depth: 16, blades: 4, speed: -52 },
+        ],
+        frame: 'mi28', scale: 0.9, reward: 375, speedMultiplier: 0.8, aimMinimum: 1100, intervalMinimum: 2800,
+        weapon: WEAPONS.HOMING_MISSILE },
+    SU47: { dlcOnly: true, category: 'jet', texture: TEXTURE_KEYS.JET, frame: 'su47',
+        scale: 0.76, velocity: -250, reward: 450, weapon: { ...WEAPONS.MISSILE, reload: 2600, burstDelay: 333 } },
+    SU57: { dlcOnly: true, category: 'jet', texture: TEXTURE_KEYS.JET, frame: 'su57',
+        scale: 0.76, velocity: -290, reward: 500, weapon: { ...WEAPONS.MISSILE, reload: 2300, burstDelay: 333 } },
     HELICOPTER: {
+        category: 'helicopter',
         weapon: WEAPONS.ROCKET,
         scale: 0.9,
         texture: TEXTURE_KEYS.HELICOPTER,
@@ -233,16 +246,20 @@ export const HELICOPTER_FLIGHT_DEFAULTS = {
     maxTilt: 0.06,
 };
 
+const withHelicopterDefaults = level => ({
+    ...level,
+    helicopter: { ...HELICOPTER_FLIGHT_DEFAULTS, ...level.helicopter },
+});
+
 export const CAMPAIGN_LEVELS = [
     {
         index: 1,
         x: 485,
         y: 175,
-        enemies: 5,
+        enemies: 2,
         enemiesDelay: 5000,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 144,
             aimDelay: 938,
             rocketInterval: 3850,
@@ -253,11 +270,10 @@ export const CAMPAIGN_LEVELS = [
         index: 2,
         x: 506,
         y: 490,
-        enemies: 8,
-        enemiesDelay: 4464,
+        enemies: 2,
+        enemiesDelay: 3990,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 147,
             aimDelay: 900,
             rocketInterval: 3685,
@@ -268,11 +284,10 @@ export const CAMPAIGN_LEVELS = [
         index: 3,
         x: 758,
         y: 179,
-        enemies: 11,
-        enemiesDelay: 4191,
+        enemies: 2,
+        enemiesDelay: 3710,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 150,
             aimDelay: 862,
             rocketInterval: 3520,
@@ -283,11 +298,10 @@ export const CAMPAIGN_LEVELS = [
         index: 4,
         x: 430,
         y: 135,
-        enemies: 15,
-        enemiesDelay: 3845,
+        enemies: 2,
+        enemiesDelay: 3490,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 153,
             aimDelay: 825,
             rocketInterval: 3355,
@@ -298,11 +312,10 @@ export const CAMPAIGN_LEVELS = [
         index: 5,
         x: 890,
         y: 397,
-        enemies: 21,
-        enemiesDelay: 3643,
+        enemies: 2,
+        enemiesDelay: 3290,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 156,
             aimDelay: 788,
             rocketInterval: 3190,
@@ -313,11 +326,10 @@ export const CAMPAIGN_LEVELS = [
         index: 6,
         x: 353,
         y: 287,
-        enemies: 28,
+        enemies: 2,
         enemiesDelay: 3506,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 159,
             aimDelay: 750,
             rocketInterval: 3025,
@@ -328,11 +340,10 @@ export const CAMPAIGN_LEVELS = [
         index: 7,
         x: 435,
         y: 195,
-        enemies: 39,
+        enemies: 2,
         enemiesDelay: 3334,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 162,
             aimDelay: 712,
             rocketInterval: 2860,
@@ -343,11 +354,10 @@ export const CAMPAIGN_LEVELS = [
         index: 8,
         x: 105,
         y: 248,
-        enemies: 50,
+        enemies: 2,
         enemiesDelay: 3250,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 165,
             aimDelay: 675,
             rocketInterval: 2695,
@@ -358,11 +368,10 @@ export const CAMPAIGN_LEVELS = [
         index: 9,
         x: 720,
         y: 311,
-        enemies: 65,
+        enemies: 2,
         enemiesDelay: 3143,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 168,
             aimDelay: 638,
             rocketInterval: 2530,
@@ -373,11 +382,10 @@ export const CAMPAIGN_LEVELS = [
         index: 10,
         x: 732,
         y: 509,
-        enemies: 82,
+        enemies: 2,
         enemiesDelay: 3011,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 171,
             aimDelay: 600,
             rocketInterval: 2365,
@@ -388,11 +396,10 @@ export const CAMPAIGN_LEVELS = [
         index: 11,
         x: 874,
         y: 333,
-        enemies: 100,
+        enemies: 2,
         enemiesDelay: 3000,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 174,
             aimDelay: 562,
             rocketInterval: 2200,
@@ -403,11 +410,10 @@ export const CAMPAIGN_LEVELS = [
         index: 12,
         x: 735,
         y: 366,
-        enemies: 120,
+        enemies: 2,
         enemiesDelay: 2976,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 177,
             aimDelay: 525,
             rocketInterval: 2035,
@@ -418,11 +424,10 @@ export const CAMPAIGN_LEVELS = [
         index: 13,
         x: 665,
         y: 435,
-        enemies: 145,
+        enemies: 2,
         enemiesDelay: 2950,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 180,
             aimDelay: 488,
             rocketInterval: 1870,
@@ -433,11 +438,10 @@ export const CAMPAIGN_LEVELS = [
         index: 14,
         x: 956,
         y: 261,
-        enemies: 200,
+        enemies: 2,
         enemiesDelay: 2900,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 183,
             aimDelay: 450,
             rocketInterval: 1705,
@@ -448,24 +452,223 @@ export const CAMPAIGN_LEVELS = [
         index: 15,
         x: 676,
         y: 640,
-        enemies: 250,
+        enemies: 2,
         enemiesDelay: 2850,
         velocity: 4,
         helicopter: {
-            ...HELICOPTER_FLIGHT_DEFAULTS,
             speed: 186,
             aimDelay: 412,
             rocketInterval: 1540,
             recoveryDelay: 408,
         },
     },
-];
+].map(withHelicopterDefaults);
+
+// Difficulty controls encounter size, aircraft availability and the score multiplier.
+export const DLC_LEVELS = [
+    {
+        index: 1,
+        difficultyLevel: 8,
+        enemies: 15,
+        enemiesDelay: 3250,
+        velocity: 4,
+        helicopter: {
+            speed: 165,
+            aimDelay: 675,
+            rocketInterval: 2695,
+            recoveryDelay: 646,
+        },
+    },
+    {
+        index: 2,
+        difficultyLevel: 9,
+        enemies: 30,
+        enemiesDelay: 3143,
+        velocity: 4,
+        helicopter: {
+            speed: 168,
+            aimDelay: 638,
+            rocketInterval: 2530,
+            recoveryDelay: 612,
+        },
+    },
+    {
+        index: 3,
+        difficultyLevel: 9,
+        enemies: 50,
+        enemiesDelay: 3143,
+        velocity: 4,
+        helicopter: {
+            speed: 168,
+            aimDelay: 638,
+            rocketInterval: 2530,
+            recoveryDelay: 612,
+        },
+    },
+    {
+        index: 4,
+        difficultyLevel: 10,
+        enemies: 70,
+        enemiesDelay: 3011,
+        velocity: 4,
+        helicopter: {
+            speed: 171,
+            aimDelay: 600,
+            rocketInterval: 2365,
+            recoveryDelay: 578,
+        },
+    },
+    {
+        index: 5,
+        difficultyLevel: 10,
+        enemies: 90,
+        enemiesDelay: 3011,
+        velocity: 4,
+        helicopter: {
+            speed: 171,
+            aimDelay: 600,
+            rocketInterval: 2365,
+            recoveryDelay: 578,
+        },
+    },
+    {
+        index: 6,
+        difficultyLevel: 11,
+        enemies: 110,
+        enemiesDelay: 3000,
+        velocity: 4,
+        helicopter: {
+            speed: 174,
+            aimDelay: 562,
+            rocketInterval: 2200,
+            recoveryDelay: 544,
+        },
+    },
+    {
+        index: 7,
+        difficultyLevel: 11,
+        enemies: 130,
+        enemiesDelay: 3000,
+        velocity: 4,
+        helicopter: {
+            speed: 174,
+            aimDelay: 562,
+            rocketInterval: 2200,
+            recoveryDelay: 544,
+        },
+    },
+    {
+        index: 8,
+        difficultyLevel: 12,
+        enemies: 150,
+        enemiesDelay: 2976,
+        velocity: 4,
+        helicopter: {
+            speed: 177,
+            aimDelay: 525,
+            rocketInterval: 2035,
+            recoveryDelay: 510,
+        },
+    },
+    {
+        index: 9,
+        difficultyLevel: 12,
+        enemies: 175,
+        enemiesDelay: 2976,
+        velocity: 4,
+        helicopter: {
+            speed: 177,
+            aimDelay: 525,
+            rocketInterval: 2035,
+            recoveryDelay: 510,
+        },
+    },
+    {
+        index: 10,
+        difficultyLevel: 13,
+        enemies: 200,
+        enemiesDelay: 2950,
+        velocity: 4,
+        helicopter: {
+            speed: 180,
+            aimDelay: 488,
+            rocketInterval: 1870,
+            recoveryDelay: 476,
+        },
+    },
+    {
+        index: 11,
+        difficultyLevel: 13,
+        enemies: 225,
+        enemiesDelay: 2950,
+        velocity: 4,
+        helicopter: {
+            speed: 180,
+            aimDelay: 488,
+            rocketInterval: 1870,
+            recoveryDelay: 476,
+        },
+    },
+    {
+        index: 12,
+        difficultyLevel: 14,
+        enemies: 250,
+        enemiesDelay: 2900,
+        velocity: 4,
+        helicopter: {
+            speed: 183,
+            aimDelay: 450,
+            rocketInterval: 1705,
+            recoveryDelay: 442,
+        },
+    },
+    {
+        index: 13,
+        difficultyLevel: 14,
+        enemies: 270,
+        enemiesDelay: 2900,
+        velocity: 4,
+        helicopter: {
+            speed: 183,
+            aimDelay: 450,
+            rocketInterval: 1705,
+            recoveryDelay: 442,
+        },
+    },
+    {
+        index: 14,
+        difficultyLevel: 15,
+        enemies: 285,
+        enemiesDelay: 2850,
+        velocity: 4,
+        helicopter: {
+            speed: 186,
+            aimDelay: 412,
+            rocketInterval: 1540,
+            recoveryDelay: 408,
+        },
+    },
+    {
+        index: 15,
+        difficultyLevel: 15,
+        enemies: 300,
+        enemiesDelay: 2850,
+        velocity: 4,
+        helicopter: {
+            speed: 186,
+            aimDelay: 412,
+            rocketInterval: 1540,
+            recoveryDelay: 408,
+        },
+    },
+].map(level => withHelicopterDefaults({ ...level, isDlc: true }));
 
 export const UNLIMITED_LEVEL = {
     isUnlim: true,
     index: 15,
-    enemies: 1000,
+    enemies: 2,
     enemiesDelay: 2000,
+    velocity: CAMPAIGN_LEVELS.at(-1).velocity,
     helicopter: { ...CAMPAIGN_LEVELS.at(-1).helicopter },
 }
 

@@ -1,8 +1,10 @@
 import { LIFECYCLE_EVENTS, TEXTURE_KEYS } from '../identifiers';
-import { GameModel } from '../GameModel';
-import { getSceneTexts, setEndpoints } from '../Utils';
 import { SCENE_NAMES } from '../constants';
+import { GameModel } from '../GameModel';
+import { getSceneTexts } from '../Utils';
 import { createBackArrow } from '../ui';
+import { AssetLoadReport } from '../classes/AssetLoadReport';
+import { onViewportResize, screenData } from '../viewport';
 
 export class CommonScene extends Phaser.Scene {
     constructor(name) {
@@ -18,23 +20,16 @@ export class CommonScene extends Phaser.Scene {
             Object.values(this.sounds ?? {}).forEach(sound => sound.destroy());
             this.sounds = null;
         });
-        if (!this.scale.isFullscreen) {
-            switch (this.scene.key) {
-                case SCENE_NAMES.BOOT:
-                case SCENE_NAMES.DISCLAIMER:
-                case SCENE_NAMES.SET_LANGUAGE:
-                case SCENE_NAMES.PRELOAD:
-                    return;
-            }
-            this.scale.startFullscreen();
-        }
-
-        setEndpoints();
         this._createTranslations();
     }
 
     preload() {
+        this._watchAssetLoading();
         this.load.image(TEXTURE_KEYS.BG, './assets/sprites/bg.png');
+    }
+
+    _watchAssetLoading() {
+        this._assetLoadReport = new AssetLoadReport(this);
     }
 
     _playTransitionSound(key) {
@@ -42,29 +37,37 @@ export class CommonScene extends Phaser.Scene {
         // scene's sounds collection, so scene shutdown cannot cut them short.
         const sound = this.sound.add(key);
         sound.once(Phaser.Sound.Events.COMPLETE, sound.destroy, sound);
-        if (!sound.play()) sound.destroy();
+        if (!sound.play()) {
+            sound.destroy();
+        }
         return sound;
     }
 
     _createBg() {
-        const bg = this.add.image(this.scene.scene.cameras.main.midPoint.x, this.scene.scene.cameras.main.midPoint.y, TEXTURE_KEYS.BG)
+        return this._coverViewport(TEXTURE_KEYS.BG)
             .setAlpha(0.925)
-            .setOrigin(0.5)
             .setInteractive();
-
-        const scaleX = this.cameras.main.width / bg.width;
-        const scaleY = this.cameras.main.height / bg.height;
-        const scale = Math.max(scaleX, scaleY);
-        bg.setScale(scale).setScrollFactor(0);
     }
 
-    _createReturnButton() {
-        this._backButton = createBackArrow(this);
+    _coverViewport(texture) {
+        const image = this.add.image(0, 0, texture).setScrollFactor(0);
+        const layout = () => {
+            const { width, height } = screenData;
+            image.setPosition(width / 2, height / 2)
+                .setScale(Math.max(width / image.width, height / image.height));
+        };
+        layout();
+        image.once(Phaser.GameObjects.Events.DESTROY, onViewportResize(this, layout));
+        return image;
+    }
+
+    _createReturnButton(options) {
+        this._backButton = createBackArrow(this, options);
     }
 
     _onReturnButtonClick() {
         this.scene.start(SCENE_NAMES.MAIN_MENU);
-        this.sounds.click.play({ volume: 0.2 });
+        this.sounds.click.play({ volume: 0.3 });
     }
 
     _createTranslations() {

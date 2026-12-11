@@ -1,0 +1,174 @@
+// First open-water row in each city texture, below the shoreline and bridge piers.
+const WATERLINE = {
+    bg1: 371, bg2: 407, bg4: 411, bg5: 400, bg6: 424, bg7: 413,
+    bg9: 401, bg10: 410, bg12: 446, bg13: 408, bg14: 406, bg15: 430,
+    'voices-city-irkutsk': 317,
+    'voices-city-kazan': 291,
+    'voices-city-kirov': 311,
+    'voices-city-moscow': 281,
+    'voices-city-omsk': 299,
+    'voices-city-perm': 317,
+    'voices-city-pskov': 300,
+    'voices-city-samara': 281,
+    'voices-city-tomsk': 302,
+    'voices-city-tver': 293,
+    'voices-city-ufa': 305,
+    'voices-city-vologda': 307,
+    'voices-city-yaroslavl': 282,
+};
+
+// The painted fountain fixes the origin of the animated jets in the Vinnytsia tile.
+const FOUNTAIN = { x: 754, y: 422 };
+const FOUNTAIN_PALETTE = [
+    [0.65, 0.92, 1], [0.68, 0.78, 1], [0.94, 0.72, 0.91], [1, 0.89, 0.67],
+];
+const TAU = Math.PI * 2;
+
+function fountainColor(time) {
+    const position = time / 4 % FOUNTAIN_PALETTE.length;
+    const index = Math.floor(position);
+    const start = FOUNTAIN_PALETTE[index];
+    const end = FOUNTAIN_PALETTE[(index + 1) % FOUNTAIN_PALETTE.length];
+    return start.reduce((color, value, channel) => {
+        return color * 256 + Math.round(255 * (value + (end[channel] - value) * (position - index)));
+    }, 0);
+}
+
+function drawFountain(graphics, x, y, time) {
+    const color = fountainColor(time);
+    for (let jet = -10; jet <= 10; jet++) {
+        const side = Math.sign(jet);
+        const distance = Math.abs(jet);
+        const pulse = Math.sin(time * 2.2 - distance * 0.47);
+        const height = (jet === 0 ? 88 : 53 - distance * 2.9) * (1 + 0.20 * pulse);
+        const originX = x + jet * 8;
+        const reach = side * (7 + distance * 2.2) + Math.sin(time * 1.3 + jet) * 3;
+
+        // Follow the water up the jet and back down to the river.
+        graphics.lineStyle(jet === 0 ? 4 : 1.5, color, 0.36);
+        graphics.beginPath();
+        graphics.moveTo(originX, y);
+        for (let step = 1; step <= 12; step++) {
+            const travel = step / 12;
+            graphics.lineTo(originX + reach * travel, y - 4 * height * travel * (1 - travel));
+        }
+        graphics.strokePath();
+
+        graphics.fillStyle(0xe9fcff, 0.67);
+        for (let drop = 0; drop < 5; drop++) {
+            const travel = (time * (0.96 + distance * 0.02) + drop / 5 + distance * 0.13) % 1;
+            const scatter = travel * Math.sin(time * 7 + jet + drop * 3) * 3;
+            const size = jet === 0 ? 2.9 : 1.7;
+            graphics.fillEllipse(originX + reach * travel + scatter,
+                y - 4 * height * travel * (1 - travel), size, size, 8);
+        }
+
+        for (let row = 0; row < 5; row++) {
+            const reflectionY = y + 4 + row * 4;
+            const shimmer = 0.5 + 0.5 * Math.sin(time * 5 + jet * 0.65 + row * 1.9);
+            graphics.fillStyle(color, (0.26 - row * 0.037) * shimmer);
+            graphics.fillEllipse(originX + Math.sin(time * 2.5 + row) * 4, reflectionY, 6 + row * 2, 1.25, 8);
+        }
+    }
+}
+
+export class BattleWater {
+    static create(scene, texture, city, animateReflections) {
+        const waterline = WATERLINE[texture];
+        return waterline === undefined ? null : new BattleWater(scene, texture, city, waterline, animateReflections);
+    }
+
+    constructor(scene, texture, city, waterline, animateReflections) {
+        this.scene = scene;
+        this.graphics = scene.add.graphics().setDepth(-3);
+        this.city = city;
+        this.fountain = texture === 'bg6' ? FOUNTAIN : null;
+        this.time = 0;
+        const { width, height } = city.displayFrame;
+        const random = new Phaser.Math.RandomDataGenerator([texture]);
+        const foreground = height * 0.81;
+        this.reflections = animateReflections ? this._createReflections(waterline, foreground) : [];
+        this.ripples = [];
+        for (let y = waterline + 3; y < foreground; y += height * 0.018) {
+            const depth = (y - waterline) / (foreground - waterline);
+            const spacing = height * (0.088 + depth * 0.044) * (animateReflections ? 1 : 1.5);
+            for (let x = 0; x < width; x += spacing) {
+                this.ripples.push({
+                    x: x + random.frac() * spacing,
+                    y: y + random.frac() * height * 0.014,
+                    length: height * (0.019 + depth * 0.027) * random.realInRange(0.5, 1.5),
+                    thickness: height * (0.0018 + depth * 0.0014),
+                    phase: random.frac() * TAU,
+                    rate: random.realInRange(1.5, 3.8),
+                });
+            }
+        }
+    }
+
+    _createReflections(waterline, foreground) {
+        const { city } = this;
+        const reflections = [];
+        const source = city.displayTexture;
+        const defaultFrame = source.firstFrame;
+        const stripHeight = 3;
+        // Reuse the painted reflection in small strips so nearby rows can drift at different speeds.
+        for (let y = waterline; y + stripHeight <= foreground; y += stripHeight) {
+            const frame = `water-strip-${y}`;
+            if (!source.has(frame)) {
+                source.add(frame, city.displayFrame.sourceIndex, 0, y, city.displayFrame.width, stripHeight);
+            }
+            const blend = Math.min(1, (y - waterline + 1) / 8, (foreground - y) / 10);
+            reflections.push({ frame, y, blend, images: [] });
+        }
+        // The next visit must still use the full city tile as the default frame.
+        source.firstFrame = defaultFrame;
+        return reflections;
+    }
+
+    _moveReflections(visibleWidth, tileWidth) {
+        const { city, scene, time } = this;
+        const copies = Math.ceil(visibleWidth / tileWidth) + 1;
+        const scale = city.tileScaleX;
+        for (const { frame, y, blend, images } of this.reflections) {
+            const offset = blend * (Math.sin(time * 2.2 - y * 0.27) * 2.4
+                + Math.sin(time * 0.95 + y * 0.13) * 2.1);
+            const startX = Phaser.Math.Wrap(offset - city.tilePositionX, -tileWidth, 0);
+            while (images.length < copies) {
+                images.push(scene.add.image(0, 0, city.displayTexture.key, frame)
+                    .setOrigin(0).setDepth(-3.1).setAlpha(blend));
+            }
+            images.forEach((image, index) => {
+                image.setVisible(index < copies).setScale(scale)
+                    .setPosition((startX + index * tileWidth) * scale, y * scale);
+            });
+        }
+    }
+
+    update(delta) {
+        this.time += delta / 1000;
+        const { graphics, city, time } = this;
+        const tileWidth = city.displayFrame.width;
+        const visibleWidth = city.width / city.tileScaleX;
+        this._moveReflections(visibleWidth, tileWidth);
+        graphics.clear().setScale(city.tileScaleX, city.tileScaleY);
+
+        // Include the previous tile so crests that cross the seam stay continuous.
+        for (let offset = -city.tilePositionX - tileWidth; offset < visibleWidth + 60; offset += tileWidth) {
+            for (const { x, y, length, thickness, phase, rate } of this.ripples) {
+                const wave = time * rate + phase;
+                const crestX = x + offset + Math.sin(wave * 0.6) * length * 0.65;
+                if (crestX < -length || crestX > visibleWidth + length) continue;
+                const gleam = (1 + Math.sin(wave)) * 0.5;
+                const crestY = y + Math.sin(wave) * 1.4;
+                graphics.fillStyle(0xc3e9ff, 0.20 * gleam * gleam);
+                graphics.fillEllipse(crestX, crestY, length * (0.65 + gleam * 0.5), thickness, 8);
+            }
+            if (this.fountain) {
+                const x = offset + this.fountain.x;
+                if (x > -150 && x < visibleWidth + 150) {
+                    drawFountain(graphics, x, this.fountain.y, time);
+                }
+            }
+        }
+    }
+}

@@ -1,18 +1,18 @@
+import { syncPreviewFlight } from './components/previewFlight';
 import { createCrystal } from './components/crystal';
 import { StorageService } from '../StorageService';
 import { TIMING } from '../timing';
 import { ANIMATION_KEYS, FRAME_KEYS, LIFECYCLE_EVENTS, STORAGE_KEYS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
 import { FIRE_WEAPON_DEFAULT_SCALE, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
 import { CommonScene } from './CommonScene';
-import { delayInMSec, getFontName, getSceneTexts, screenData, setEndpoints } from '../Utils';
+import { delayInMSec, getSceneTexts, screenData } from '../Utils';
 import { UI, uiText, createButton } from '../ui';
-import { BRANCH, CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS } from '../campaignSkills';
-import { coverSkillArt, renderCampaignSkillPreview } from './components/CampaignSkillPreview';
-import { refreshDragonAppearance } from '../dragonAppearance';
-
-const TREE_GOLD = 0xe2ba7e;
-const TREE_TEXT = '#f7e8cf';
-const TREE_MUTED = '#adc7bf';
+import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS } from '../campaignSkills';
+import { coverSkillArt } from './components/CampaignSkillPreview';
+import { CampaignSkillTree } from './components/CampaignSkillTree';
+import { TREE_GOLD, TREE_TEXT, workshopStyle } from './components/workshopStyle';
+import { dragonGrowthScale, refreshDragonAppearance } from '../dragonAppearance';
+import { onViewportResize } from '../viewport';
 
 const STATS = {
     health: TEXT_KEYS.HEALTH_TITLE, reload: TEXT_KEYS.RELOAD_TITLE,
@@ -28,16 +28,18 @@ const UPGRADE_COLORS = {
 };
 
 export class UpgradeScene extends CommonScene {
-    constructor() { super(SCENE_NAMES.UPGRADE); }
+    constructor() {
+        super(SCENE_NAMES.UPGRADE);
+    }
 
     init(data = {}) {
         super.init();
         this._cooldown = false;
         this._showSkills = data.showSkills ?? (StorageService.get(STORAGE_KEYS.UPGRADE_TAB, 'stats') === 'skills');
-        if (data.showSkills !== undefined) this._rememberTab();
+        if (data.showSkills !== undefined) {
+            this._rememberTab();
+        }
         this._fromCampaign = Boolean(data.fromCampaign);
-        this._skillSelection = { branch: this.model.campaignSkillBranch || BRANCH.FIRE, index: 0 };
-        this._confirmBranch = false;
         this._skillTexts = getSceneTexts(this, 'Skills');
     }
 
@@ -46,12 +48,12 @@ export class UpgradeScene extends CommonScene {
     }
 
     create() {
-        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK), upgrade: this.sound.add(SOUND_KEYS.UPGRADE) };
-        this._prepareSkillIcons();
+        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK), upgrade: this.sound.add(SOUND_KEYS.UPGRADE), wings: this.sound.add(SOUND_KEYS.WINGS) };
+        this.skillTree = new CampaignSkillTree(this, this._skillTexts, () => {
+            this._render();
+        });
         this._render();
-        const resize = () => { setEndpoints(); this._render(); };
-        this.scale.on(LIFECYCLE_EVENTS.RESIZE, resize);
-        this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, () => this.scale.off(LIFECYCLE_EVENTS.RESIZE, resize));
+        this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, () => this._render()));
     }
 
     _render() {
@@ -64,48 +66,66 @@ export class UpgradeScene extends CommonScene {
         }
         this.add.rectangle(this.cameras.main.centerX, this.cameras.main.centerY,
             this.cameras.main.width, this.cameras.main.height, 0x0a1c20, this._showSkills ? 0.53 : 0.88);
-        const baseUnit = screenData.width / document.body.clientWidth;
-        this._interfaceScale = Math.max(1, Math.min(1.8, screenData.height / baseUnit / 480));
-        const u = baseUnit * this._interfaceScale;
+        const u = 1.5;
+        this._interfaceScale = u;
         this._unit = u;
+        this._style = workshopStyle(this, u, this._interfaceScale);
         const singleRow = screenData.width / u >= 760;
-        const headerHeight = (singleRow ? 60 : 99) * u;
+        const headerHeight = this._createHeader(singleRow);
+        const top = screenData.top + headerHeight + 11 * u;
+        if (this._showSkills) {
+            this.skillTree.render(top, u, this._style);
+        }
+        else {
+            this._renderStats(top);
+        }
+    }
+
+    _createHeader(singleRow) {
+        const u = this._unit;
+        const backSize = 60 * u;
+        const tabHeight = 49 * u;
+        const headerY = screenData.top + 34 * u;
+        const backBottom = headerY + backSize / 2;
+        const tabY = singleRow ? headerY : backBottom + 8 * u + tabHeight / 2;
+        const headerHeight = Math.max(backBottom, tabY + tabHeight / 2) - screenData.top + 8 * u;
         this.add.graphics().fillStyle(0x0c1b1c, 0.88)
             .fillRect(screenData.left, screenData.top, screenData.width, headerHeight)
             .lineStyle(u, TREE_GOLD, 0.24)
             .lineBetween(screenData.left + 14 * u, screenData.top + headerHeight, screenData.right - 14 * u, screenData.top + headerHeight);
-        this._createReturnButton();
+        this._createReturnButton({ x: screenData.left + 34 * u, y: headerY, size: backSize });
         this._backButton.icon.setTintFill(TREE_GOLD);
-        this.add.text(screenData.left + 52 * u, screenData.top + 24 * u,
-            this._getText(TEXT_KEYS.TITLE), this._treeType(30, TREE_TEXT)).setOrigin(0, 0.5);
-        this._moneyValueText = this.add.text(screenData.right - 16 * u, screenData.top + 24 * u,
-            String(this.model.money), this._treeText(UI.type.button, UI.colors.accent)).setOrigin(1, 0.5);
+        this.add.text(screenData.left + 68 * u, headerY,
+            this._getText(TEXT_KEYS.TITLE), this._style.title(30, TREE_TEXT)).setOrigin(0, 0.5);
+        this._moneyValueText = this.add.text(screenData.right - 16 * u, headerY,
+            String(this.model.money), this._style.text(UI.type.button, UI.colors.accent)).setOrigin(1, 0.5);
         this._moneyIcon = createCrystal(this, this._moneyValueText.getBounds().left - 16 * u,
-            screenData.top + 24 * u, 18 * u);
+            headerY, 18 * u);
         const tabWidth = Math.min(176 * u, (screenData.width - 40 * u) / 2);
         [this._skillTexts.STATS, this._skillTexts.TREE].forEach((label, index) => {
             const showSkills = index === 1;
-            this._treeButton({
+            this._style.button({
                 x: screenData.left + (singleRow ? 242 : 16) * u + (tabWidth + 8 * u) * index + tabWidth / 2,
-                y: screenData.top + (singleRow ? 29 : 70) * u, width: tabWidth, height: 40 * u, text: label,
+                y: tabY, width: tabWidth, height: tabHeight, text: label,
                 color: TREE_GOLD, selected: this._showSkills === showSkills,
+                pulse: showSkills && !this._showSkills && this.model.canChooseCampaignSkillBranch,
                 onPress: () => {
-                    if (this._showSkills === showSkills) return;
+                    if (this._showSkills === showSkills) {
+                        return;
+                    }
                     this._showSkills = showSkills;
                     this._rememberTab();
-                    this._confirmBranch = false;
-                    this.sounds.click.play({ volume: 0.2 });
+                    this.skillTree.confirming = false;
+                    this.sounds.click.play({ volume: 0.3 });
                     this._render();
                 },
             });
         });
-        const top = screenData.top + headerHeight + 11 * u;
-        if (this._showSkills) this._renderSkillTree(top);
-        else this._renderStats(top);
+        return headerHeight;
     }
 
     _onReturnButtonClick() {
-        this.sounds.click.play({ volume: 0.2 });
+        this.sounds.click.play({ volume: 0.3 });
         this.scene.start(this._fromCampaign ? SCENE_NAMES.CAMPAIGN : SCENE_NAMES.MAIN_MENU);
     }
 
@@ -124,34 +144,80 @@ export class UpgradeScene extends CommonScene {
         this.buttons = {};
         this.statsText = {};
         this._upgradeEffects = {};
-        Object.entries(STATS).forEach(([key, title], index) => {
-            const y = top + index * (height + gap);
-            const panel = this.add.graphics().fillStyle(UI.colors.panel).lineStyle(u, UI.colors.border, 0.8);
-            panel.fillRoundedRect(left, y, width, height, UI.radius * u)
-                .strokeRoundedRect(left, y, width, height, UI.radius * u);
-            const color = UPGRADE_COLORS[key];
-            const highlight = this.add.graphics().fillStyle(color, 0.3).lineStyle(3 * u, color)
-                .fillRoundedRect(left, y, width, height, UI.radius * u)
-                .strokeRoundedRect(left, y, width, height, UI.radius * u).setAlpha(0);
-            const icon = this.add.image(left + 12 * u + iconSize / 2, y + height / 2, key).setDisplaySize(iconSize, iconSize);
-            this._upgradeEffects[key] = { highlight, icon };
-            const textWidth = left + width - buttonWidth - 18 * u - textX;
-            const name = this.add.text(textX, y + height / 2 - 10 * u, this._getText(title),
-                this._treeText(UI.type.body)).setOrigin(0, 0.5);
-            name.setScale(Math.min(1, textWidth / name.width));
-            this.statsText[key] = this.add.text(textX, y + height / 2 + 11 * u, '', this._treeText(UI.type.caption, UI.colors.muted)).setOrigin(0, 0.5);
-            const button = createButton(this, {
-                x: left + width - 8 * u - buttonWidth / 2, y: y + height / 2, width: buttonWidth, height: buttonHeight,
-                fontSize: 21 * this._interfaceScale, text: '',
-                variant: 'primary', onPress: () => this._upgrade(key),
-            });
-            button.crystals = this.add.container();
-            button.root.add(button.crystals);
-            this.buttons[key] = button;
+        const layout = { top, left, width, height, gap, iconSize, textX, buttonWidth, buttonHeight };
+        Object.entries(STATS).forEach(([key, title], index) => this._renderStatRow(key, title, index, layout));
+        this._renderDragonPreview(top, left, height * 4 + gap * 3);
+        if (!compact) {
+            this._renderUpgradeHint();
+        }
+        this._refresh();
+    }
+
+    _renderStatRow(key, title, index, layout) {
+        const u = this._unit;
+        const { top, left, width, height, gap, iconSize, textX, buttonWidth, buttonHeight } = layout;
+        const y = top + index * (height + gap);
+        const panel = this.add.graphics().fillStyle(UI.colors.panel).lineStyle(u, UI.colors.border, 0.8);
+        panel.fillRoundedRect(left, y, width, height, UI.radius * u)
+            .strokeRoundedRect(left, y, width, height, UI.radius * u);
+        const color = UPGRADE_COLORS[key];
+        const highlight = this.add.graphics().fillStyle(color, 0.3).lineStyle(3 * u, color)
+            .fillRoundedRect(left, y, width, height, UI.radius * u)
+            .strokeRoundedRect(left, y, width, height, UI.radius * u).setAlpha(0);
+        const iconX = left + 12 * u + iconSize / 2;
+        const iconY = y + height / 2;
+        const icon = this._createUpgradeIcon(key, iconX, iconY, iconSize, color);
+        this._upgradeEffects[key] = { highlight, icon };
+        const textWidth = left + width - buttonWidth - 18 * u - textX;
+        const name = this.add.text(textX, y + height / 2 - 10 * u, this._getText(title),
+            this._style.text(UI.type.body)).setOrigin(0, 0.5);
+        name.setScale(Math.min(1, textWidth / name.width));
+        this.statsText[key] = this.add.text(textX, y + height / 2 + 11 * u, '', this._style.text(UI.type.caption, UI.colors.muted)).setOrigin(0, 0.5);
+        const button = createButton(this, {
+            x: left + width - 8 * u - buttonWidth / 2, y: y + height / 2, width: buttonWidth, height: buttonHeight,
+            fontSize: 21 * this._interfaceScale, text: '',
+            variant: 'primary', onPress: () => this._upgrade(key),
         });
+        button.crystals = this.add.container();
+        button.statTextWidth = textWidth;
+        button.root.add(button.crystals);
+        this.buttons[key] = button;
+    }
+
+    _createUpgradeIcon(key, x, y, size, color) {
+        const root = this.add.container(x, y);
+        const g = this.add.graphics();
+        const r = size * 0.49;
+        const frame = [new Phaser.Math.Vector2(0, -r), new Phaser.Math.Vector2(r * 0.88, -r * 0.58),
+            new Phaser.Math.Vector2(r * 0.88, r * 0.58), new Phaser.Math.Vector2(0, r),
+            new Phaser.Math.Vector2(-r * 0.88, r * 0.58), new Phaser.Math.Vector2(-r * 0.88, -r * 0.58)];
+        g.fillStyle(0x101c23).fillPoints(frame, true)
+            .lineStyle(1.5, 0x786752).strokePoints(frame, true);
+        g.fillStyle(color, 0.19).fillCircle(0, 0, r * 0.71)
+            .lineStyle(1, color, 0.65).strokeCircle(0, 0, r * 0.72);
+        const ink = 0xffecd0;
+        const a = r * 0.51;
+        g.fillStyle(ink).lineStyle(Math.max(1.8, r * 0.13), ink);
+        if (key === 'health') {
+            g.fillRect(-a / 3, -a, a * 2 / 3, a * 2).fillRect(-a, -a / 3, a * 2, a * 2 / 3);
+        } else if (key === 'reload') {
+            g.beginPath().arc(0, 0, a, -1.3, 3.9).strokePath();
+            g.fillTriangle(-a * 0.98, -a * 0.06, -a * 0.94, -a * 0.94, -a * 0.18, -a * 0.54);
+        } else if (key === 'velocity') {
+            g.strokePoints([new Phaser.Math.Vector2(-a, -a), new Phaser.Math.Vector2(-a * 0.15, 0),
+                new Phaser.Math.Vector2(-a, a)]);
+            g.fillTriangle(-a * 0.22, -a, a, 0, -a * 0.22, a);
+        } else {
+            g.fillTriangle(0, -a * 1.25, a, a * 0.38, -a, a * 0.38).fillCircle(0, a * 0.28, a * 0.74);
+            g.fillStyle(color).fillTriangle(0, -a * 0.22, a * 0.36, a * 0.61, -a * 0.36, a * 0.61);
+        }
+        return root.add(g);
+    }
+
+    _renderDragonPreview(top, left, statsHeight) {
+        const u = this._unit;
         const areaWidth = left - screenData.left - 32 * u;
         const x = screenData.left + 16 * u + areaWidth / 2;
-        const statsHeight = height * 4 + gap * 3;
         const y = top + statsHeight * 0.36;
         if (!this.anims.exists(ANIMATION_KEYS.MENU_FLY)) {
             this.anims.create({ key: ANIMATION_KEYS.MENU_FLY, frames: this.anims.generateFrameNames(TEXTURE_KEYS.DRAGON,
@@ -159,248 +225,42 @@ export class UpgradeScene extends CommonScene {
         }
         this._player = this.add.sprite(x, y, TEXTURE_KEYS.DRAGON, FRAME_KEYS.DRAGON1)
             .play(ANIMATION_KEYS.MENU_FLY);
-        this._player.setScale(Math.min(areaWidth, statsHeight * 0.83) / this._player.width);
-        this.tweens.add({ targets: this._player, y: y - 4 * u, duration: TIMING.UPGRADE_SCENE.RENDER_DURATION_MS, yoyo: true,
-            repeat: -1, ease: 'Sine.InOut' });
+        this._dragonBaseScale = Math.min(306, areaWidth, statsHeight * 0.83) / this._player.width;
+        this._player.setScale(this._dragonBaseScale * dragonGrowthScale(this.model.dragonAge));
+        syncPreviewFlight(this._player, y, 7 * u, this.sounds.wings);
+        const summary = this._getSkillSummary();
+        if (summary) {
+            this._style.label(x, top + statsHeight * 0.83, summary, areaWidth, UI.colors.accent);
+        }
+    }
+
+    _getSkillSummary() {
         const texts = this._skillTexts;
+        const tier = this.model.campaignSkillTier;
+        if (!tier) {
+            return texts.BRANCH_REWARD + '\n' + texts.AFTER_LEVEL.replace('{level}', CAMPAIGN_SKILL_MISSIONS[0]);
+        }
         const branch = CAMPAIGN_SKILL_BRANCHES[this.model.campaignSkillBranch];
-        const tier = this.model.campaignSkillTier;
-        let summary = tier > 0 ? texts.CHOICE_AVAILABLE
-            : texts.BRANCH_REWARD + '\n' + texts.AFTER_LEVEL.replace('{level}', CAMPAIGN_SKILL_MISSIONS[0]);
-        if (branch && tier > 0) {
-            const latest = texts[branch.skills[tier - 1]];
-            const next = branch.skills[tier];
-            summary = next ? latest + '\n' + texts.NEXT.replace('{skill}', texts[next]).replace('{level}', CAMPAIGN_SKILL_MISSIONS[tier])
-                : latest + ' · ' + texts.ACTIVE;
+        if (!branch) {
+            return '';
         }
-        this._skillLabel(x, top + statsHeight * 0.83, summary, areaWidth, UI.colors.accent);
-        if (!compact) {
-            this.add.text((screenData.left + screenData.right) / 2, screenData.bottom - 16 * u,
-                this._getText(TEXT_KEYS.BOTTOM_DESCRIPTION).replace('{percent}', Math.round(UPGRADE_MULTIPLIER * 100)),
-                { ...uiText(UI.type.caption, UI.colors.muted), align: 'center',
-                    wordWrap: { width: screenData.width - 32 * u } }).setOrigin(0.5, 1);
-        }
-        this._refresh();
+
+        const latest = texts[branch.skills[tier - 1]];
+        const next = tier < CAMPAIGN_SKILL_MISSIONS.length ? branch.skills[tier] : null;
+        return next ? latest + '\n' + texts.NEXT.replace('{skill}', texts[next]).replace('{level}', CAMPAIGN_SKILL_MISSIONS[tier])
+            : latest + ' · ' + texts.ACTIVE;
     }
 
-    _skillLabel(x, y, label, width, color = UI.colors.text, size = UI.type.caption) {
-        return this.add.text(x, y, label, {
-            ...this._treeText(size, color), wordWrap: { width }, align: 'center',
-        }).setOrigin(0.5);
-    }
-
-    _treeType(size, color = TREE_TEXT) {
-        return { ...this._treeText(size, color), fontFamily: getFontName() || UI.font };
-    }
-
-    _treeText(size, color) {
-        return uiText(size * this._interfaceScale, color);
-    }
-
-    _treeButton({ x, y, width, height, color, selected = false, featured = false, fontSize = 16, ...options }) {
+    _renderUpgradeHint() {
         const u = this._unit;
-        const button = createButton(this, { x, y, width, height, fontSize: fontSize * this._interfaceScale, ...options });
-        button.background.setVisible(false);
-        const skin = this.add.graphics();
-        button.root.addAt(skin, 0);
-        const r = 8 * u;
-        const left = -width / 2;
-        const top = -height / 2;
-        const paint = hovered => {
-            skin.clear().fillStyle(0x071214, 0.9).fillRoundedRect(left, top + 2 * u, width, height, r);
-            skin.fillStyle(featured ? 0x365043 : 0x173034, 0.99).fillRoundedRect(left, top, width, height, r);
-            skin.fillStyle(color, selected || featured ? 0.19 : hovered ? 0.12 : 0.05)
-                .fillRoundedRect(left, top, width, height, r);
-            skin.lineStyle((selected || hovered ? 2 : 1) * u, color, selected || featured || hovered ? 0.86 : 0.37)
-                .strokeRoundedRect(left, top, width, height, r);
-            if (selected || featured) {
-                skin.lineStyle(u, color, 0.48).lineBetween(left + 9 * u, top + 4 * u, -left - 9 * u, top + 4 * u);
-            }
-        };
-        paint(false);
-        button.hitArea.on('pointerover', () => paint(true)).on('pointerout', () => paint(false));
-        button.label.setColor(TREE_TEXT);
-        return button;
+        this.add.text((screenData.left + screenData.right) / 2, screenData.bottom - 16 * u,
+            this._getText(TEXT_KEYS.BOTTOM_DESCRIPTION).replace('{percent}', Math.round(UPGRADE_MULTIPLIER * 100)),
+            { ...uiText(UI.type.caption, UI.colors.muted), align: 'center',
+                wordWrap: { width: screenData.width - 32 * u } }).setOrigin(0.5, 1);
     }
 
-    _treePanel(x, y, width, height, color) {
-        const u = this._unit;
-        return this.add.graphics().fillStyle(0x080f11, 0.64)
-            .fillRoundedRect(x, y + 3 * u, width, height, 14 * u)
-            .fillStyle(0x102529, 0.92).fillRoundedRect(x, y, width, height, 14 * u)
-            .lineStyle(u, color, 0.52).strokeRoundedRect(x, y, width, height, 14 * u)
-            .lineStyle(u, color, 0.22).lineBetween(x + 12 * u, y + 4 * u, x + width - 12 * u, y + 4 * u);
-    }
-
-    _prepareSkillIcons() {
-        if (!this.textures.exists(TEXTURE_KEYS.SKILL_ICONS)) return;
-        const texture = this.textures.get(TEXTURE_KEYS.SKILL_ICONS);
-        const source = texture.getSourceImage();
-        const cellWidth = Math.floor(source.width / 3);
-        const cellHeight = Math.floor(source.height / 2);
-        Object.values(CAMPAIGN_SKILL_BRANCHES).forEach(({ skills }, row) => {
-            skills.forEach((skill, col) => {
-                if (!texture.has(skill)) texture.add(skill, 0, col * cellWidth, row * cellHeight, cellWidth, cellHeight);
-            });
-        });
-    }
-
-    _renderSkillTree(top) {
-        const u = this._unit;
-        const texts = this._skillTexts;
-        const left = screenData.left + 16 * u;
-        const right = screenData.right - 16 * u;
-        const treeWidth = (right - left) * 0.62;
-        const detailLeft = left + treeWidth + 12 * u;
-        const detailWidth = right - detailLeft;
-        const height = screenData.bottom - top - 12 * u;
-        const rootX = left + 25 * u;
-        const nodeLeft = left + Math.min(116 * u, treeWidth * 0.285);
-        const step = (left + treeWidth - 10 * u - nodeLeft) / 3;
-        const head = 55 * u;
-        const tracks = height - head;
-        const rootY = top + head + tracks / 2;
-        const tier = this.model.campaignSkillTier;
-        const chosen = this.model.campaignSkillBranch;
-        const cardHeight = Math.min(119 * u, tracks * 0.43);
-        const pillWidth = nodeLeft - left - 29 * u;
-        const pillX = nodeLeft - pillWidth / 2 - 7 * u;
-        this._treePanel(left, top, treeWidth, height, TREE_GOLD);
-        const links = this.add.graphics();
-        this.add.circle(rootX, rootY, 19 * u, 0x102426).setStrokeStyle(1.5 * u, TREE_GOLD);
-        this.add.sprite(rootX, rootY, TEXTURE_KEYS.DRAGON, FRAME_KEYS.DRAGON1).setDisplaySize(31 * u, 25 * u);
-        this._skillLabel((nodeLeft + left + treeWidth) / 2, top + 13 * u,
-            texts.FIRST_WINS, treeWidth, TREE_MUTED, 13);
-        CAMPAIGN_SKILL_MISSIONS.forEach((mission, index) => {
-            const x = nodeLeft + step * (index + 0.5);
-            const badge = Math.min(step - 9 * u, 99 * u);
-            this.add.graphics().fillStyle(0x1b3435, 0.95).lineStyle(u, TREE_GOLD, 0.38)
-                .fillRoundedRect(x - badge / 2, top + 24 * u, badge, 25 * u, 9 * u)
-                .strokeRoundedRect(x - badge / 2, top + 24 * u, badge, 25 * u, 9 * u);
-            this._skillLabel(x, top + 36 * u, texts.LEVEL.replace('{level}', mission), badge, TREE_TEXT, 14);
-        });
-        Object.entries(CAMPAIGN_SKILL_BRANCHES).forEach(([branch, data], row) => {
-            const y = top + head + tracks * (row === 0 ? 0.25 : 0.75);
-            const color = '#' + data.color.toString(16).padStart(6, '0');
-            const dimmed = Boolean(chosen && chosen !== branch);
-            links.lineStyle(6 * u, data.color, 0.11).beginPath().moveTo(rootX, rootY)
-                .lineTo(rootX + 20 * u, y).lineTo(nodeLeft + step * 2.5, y).strokePath();
-            links.lineStyle(2 * u, data.color, dimmed ? 0.36 : 0.87).beginPath().moveTo(rootX, rootY)
-                .lineTo(rootX + 20 * u, y).lineTo(nodeLeft + step * 2.5, y).strokePath();
-            this.add.graphics().fillStyle(0x173134).lineStyle(u, data.color, 0.76)
-                .fillRoundedRect(pillX - pillWidth / 2, y - 13 * u, pillWidth, 26 * u, 8 * u)
-                .strokeRoundedRect(pillX - pillWidth / 2, y - 13 * u, pillWidth, 26 * u, 8 * u);
-            this._skillLabel(pillX, y, texts[data.title], pillWidth, color, 14).setStyle(this._treeType(15, color));
-            data.skills.forEach((skill, index) => {
-                const x = nodeLeft + step * (index + 0.5);
-                const focused = this._skillSelection.branch === branch && this._skillSelection.index === index;
-                const active = branch === chosen && index < tier;
-                const compactLabel = skill === 'BEAM' || step < 116 * u;
-                const title = (compactLabel && texts[skill + '_SHORT']) || texts[skill];
-                const button = this._treeButton({
-                    x, y, width: step - 6 * u, height: cardHeight, text: title, fontSize: step < 115 * u ? 14 : 16,
-                    color: data.color, selected: focused,
-                    onPress: () => {
-                        this._skillSelection = { branch, index };
-                        this._confirmBranch = false;
-                        this.sounds.click.play({ volume: 0.2 });
-                        this._render();
-                    },
-                });
-                button.label.setColor(dimmed && !focused ? TREE_MUTED : TREE_TEXT);
-                button.label.setY(cardHeight * 0.23);
-                this._addSkillIcon(button.root, skill, -cardHeight * 0.2, Math.min(step * 0.68, cardHeight * 0.62), dimmed && !focused);
-                if (active) {
-                    const badgeX = step / 2 - 14 * u;
-                    const badgeY = -cardHeight / 2 + 12 * u;
-                    button.root.add(this.add.circle(badgeX, badgeY, 8 * u, 0x124139).setStrokeStyle(u, 0x91dbad));
-                    button.root.add(this._skillLabel(badgeX, badgeY, '✓', 15 * u, '#c0f3cc', 12));
-                } else if (index >= tier || dimmed) {
-                    this._addSkillLock(button.root, step / 2 - 14 * u, -cardHeight / 2 + 12 * u, data.color);
-                }
-            });
-        });
-        this._renderSkillDetails(detailLeft, top, detailWidth, height);
-    }
-
-    _addSkillIcon(root, skill, y, size, dimmed) {
-        if (this.textures.get(TEXTURE_KEYS.SKILL_ICONS).has(skill)) {
-            const icon = this.add.image(0, y, TEXTURE_KEYS.SKILL_ICONS, skill);
-            icon.setScale(size / Math.max(icon.width, icon.height)).setAlpha(dimmed ? 0.58 : 1);
-            root.add(icon);
-        }
-    }
-
-    _addSkillLock(root, x, y, color) {
-        const u = this._unit;
-        root.add(this.add.graphics().fillStyle(0x0a2226).fillCircle(x, y, 8 * u)
-            .lineStyle(u, color, 0.75).beginPath().arc(x, y - u, 2.5 * u, Math.PI, Math.PI * 2).strokePath()
-            .fillStyle(color, 0.8).fillRoundedRect(x - 3.6 * u, y - u, 7.2 * u, 5.4 * u, u));
-    }
-
-    _renderSkillDetails(x, y, width, height) {
-        const u = this._unit;
-        const texts = this._skillTexts;
-        const { branch, index } = this._skillSelection;
-        const branchInfo = CAMPAIGN_SKILL_BRANCHES[branch];
-        const skill = branchInfo.skills[index];
-        const xCenter = x + width / 2;
-        const labelWidth = width - 22 * u;
-        this._treePanel(x, y, width, height, branchInfo.color);
-        const title = this.add.text(x + 11 * u, y + 11 * u,
-            this._confirmBranch ? texts.CHOOSE_HEADER.replace('{branch}', texts[branchInfo.title]) : texts[skill],
-            { ...this._treeType(width / u < 200 ? 19 : 23), wordWrap: { width: labelWidth } });
-        const description = this.add.text(x + 11 * u, 0,
-            this._confirmBranch ? texts.CHOICE_PERMANENT : texts[skill + '_DETAIL'],
-            { ...this._treeText(width / u < 200 ? 13 : 15, TREE_TEXT), wordWrap: { width: labelWidth } });
-        const chosen = this.model.campaignSkillBranch;
-        const tier = this.model.campaignSkillTier;
-        const canChoose = this.model.canChooseCampaignSkillBranch;
-        const bottom = y + height - 29 * u;
-        let descriptionBottom = y + height - (canChoose ? 56 : 11) * u;
-        const status = this._confirmBranch ? ''
-            : chosen === branch && index < tier ? texts.ACTIVE
-            : chosen && chosen !== branch ? texts.OTHER_BRANCH
-            : index >= tier ? texts.AFTER_LEVEL.replace('{level}', CAMPAIGN_SKILL_MISSIONS[index]) : '';
-        if (status) {
-            const state = this.add.text(x + 11 * u, descriptionBottom, status,
-                { ...this._treeText(13, TREE_MUTED), wordWrap: { width: labelWidth } }).setOrigin(0, 1);
-            descriptionBottom -= state.height + 6 * u;
-        }
-        description.setY(descriptionBottom - description.height);
-        const previewTop = title.getBounds().bottom + 8 * u;
-        renderCampaignSkillPreview(this, {
-            x: x + 11 * u, y: previewTop, width: labelWidth, height: description.y - 9 * u - previewTop,
-            skill, color: branchInfo.color, label: texts.PREVIEW, xpLabel: texts.XP_SHORT, unit: u,
-        });
-        if (!this._confirmBranch) {
-            if (canChoose) {
-                this._treeButton({
-                    x: xCenter, y: bottom, width: labelWidth, height: 42 * u,
-                    text: texts.CHOOSE_BRANCH.replace('{branch}', texts[branchInfo.title]),
-                    color: branchInfo.color, featured: true, onPress: () => { this._confirmBranch = true; this._render(); },
-                });
-            }
-            return;
-        }
-        const chooser = (offset, label, featured, onPress) => this._treeButton({
-            x: xCenter + offset * labelWidth / 4, y: bottom, width: labelWidth / 2 - 4 * u,
-            height: 42 * u, text: label, color: branchInfo.color, featured, fontSize: width < 195 * u ? 13 : 16, onPress,
-        });
-        chooser(-1, texts.CANCEL, false, () => { this._confirmBranch = false; this._render(); });
-        chooser(1, texts.CONFIRM, true, () => {
-            if (!this.model.chooseCampaignSkillBranch(branch)) return;
-            this.sounds.upgrade.play({ volume: 0.2 });
-            this._confirmBranch = false;
-            this._skillSelection.index = this.model.campaignSkillTier - 1;
-            this._render();
-        });
-    }
-
-    _value(key) {
-        if (key === TEXTURE_KEYS.HEALTH) return Math.round(this.model.player.maxHealth);
-        if (key === TEXTURE_KEYS.SCALE) return Math.round(this.model.fireWeapon.scale * FIRE_WEAPON_DEFAULT_SCALE * 100);
-        return Math.round(this.model.fireWeapon[key]);
+    _formatAbilityValue(key, value) {
+        return Math.round(key === TEXTURE_KEYS.SCALE ? value * FIRE_WEAPON_DEFAULT_SCALE * 100 : value);
     }
 
     _refresh() {
@@ -412,41 +272,56 @@ export class UpgradeScene extends CommonScene {
             const button = this.buttons[key];
             const cost = Math.floor(level / 10) + 1;
             if (button.cost !== cost) {
-                button.crystals.removeAll(true);
-                const width = button.hitArea.width * 0.88;
-                const height = button.hitArea.height * 0.8;
-                const columns = Math.min(cost, Math.ceil(Math.sqrt(cost * width / height)));
-                const rows = Math.ceil(cost / columns);
-                const size = Math.min(width / columns, height / rows, 34 * u);
-                for (let i = 0; i < cost; i++) {
-                    const row = Math.floor(i / columns);
-                    const rowCount = Math.min(columns, cost - row * columns);
-                    const x = (i % columns - (rowCount - 1) / 2) * size;
-                    const y = (row - (rows - 1) / 2) * size;
-                    button.crystals.add(createCrystal(this, x, y, size));
-                }
-                button.cost = cost;
+                this._drawUpgradeCost(button, cost);
             }
             button.active = !this._cooldown && this.model.money >= button.cost;
             button.clicked = this._cooldown;
             button.setEnabled(button.active);
-            this.statsText[key].setText(this._value(key) + ' · ' + this._getText(TEXT_KEYS.LEVEL_TEXT).trim() + ' ' + level);
+            const current = this._formatAbilityValue(key, this.model.getAbilityValue(key));
+            const next = this._formatAbilityValue(key, this.model.getUpgradedAbilityValue(key));
+            const label = this.statsText[key].setText(`${current} → ${next} · ${this._getText(TEXT_KEYS.LEVEL_TEXT).trim()} ${level}`);
+            label.setScale(Math.min(1, button.statTextWidth / label.width));
         }
+    }
+
+    _drawUpgradeCost(button, cost) {
+        const u = this._unit;
+        button.crystals.removeAll(true);
+        const width = button.hitArea.width * 0.88;
+        const height = button.hitArea.height * 0.8;
+        const columns = Math.min(cost, Math.ceil(Math.sqrt(cost * width / height)));
+        const rows = Math.ceil(cost / columns);
+        const size = Math.min(width / columns, height / rows, 34 * u);
+        for (let i = 0; i < cost; i++) {
+            const row = Math.floor(i / columns);
+            const rowCount = Math.min(columns, cost - row * columns);
+            const x = (i % columns - (rowCount - 1) / 2) * size;
+            const y = (row - (rows - 1) / 2) * size;
+            button.crystals.add(createCrystal(this, x, y, size));
+        }
+        button.cost = cost;
     }
 
     async _upgrade(key) {
         const button = this.buttons[key];
-        if (!button.active || this._cooldown) return;
-        if (!this.model.decreaseMoney(button.cost)) return;
+        if (!button.active || this._cooldown) {
+            return;
+        }
+        if (!this.model.decreaseMoney(button.cost)) {
+            return;
+        }
         this.model.upgradePlayerAbility(key);
         refreshDragonAppearance(this);
+        this._player.setScale(this._dragonBaseScale * dragonGrowthScale(this.model.dragonAge));
         this._cooldown = true;
-        this.sounds.upgrade.play({ volume: 0.2 });
+        this.sounds.upgrade.play({ volume: 0.10 });
         this._refresh();
         this._playUpgradeEffect(key);
         await delayInMSec(this, TIMING.UPGRADE_SCENE.UPGRADE_DELAY_MS);
         this._cooldown = false;
-        if (!this._showSkills) this._refresh();
+        if (!this._showSkills) {
+            this._refresh();
+        }
     }
 
     _playUpgradeEffect(key) {
@@ -471,17 +346,44 @@ export class UpgradeScene extends CommonScene {
         const x = this._player.x;
         const y = this._player.y;
         const radius = Math.min(72 * u, this._player.displayWidth * 0.45);
-        const ring = this.add.circle(x, y, radius, color, 0.1).setStrokeStyle(4 * u, color);
-        this.tweens.add({ targets: ring, scale: { from: 0.55, to: 1.25 }, alpha: { from: 1, to: 0 },
-            duration: effectDuration, ease: 'Sine.In', onComplete: () => ring.destroy() });
-        for (let index = 0; index < 12; index++) {
-            const angle = index * Math.PI / 6;
-            const dx = Math.cos(angle) * radius;
-            const dy = Math.sin(angle) * radius * 0.8;
-            const spark = this.add.circle(x + dx * 0.4, y + dy * 0.4, 4.5 * u, color);
-            this.tweens.add({ targets: spark, x: x + dx, y: y + dy,
-                scale: 0.2, alpha: 0, duration: effectDuration, ease: 'Cubic.Out',
-                onComplete: () => spark.destroy() });
-        }
+        this._drawUpgradeBurst(key, x, y, radius, color, effectDuration, u);
+    }
+
+    _drawUpgradeBurst(key, x, y, radius, color, duration, unit) {
+        const layer = this.add.graphics().setDepth(2);
+        const effect = { phase: 0 };
+        const draw = () => {
+            const t = effect.phase;
+            const alpha = (1 - t) ** 1.2;
+            const size = radius * (0.45 + t * 1.2);
+            layer.clear().lineStyle(3 * unit, color, alpha).fillStyle(color, alpha * 0.72);
+            if (key === 'health') {
+                for (let index = 0; index < 6; index++) {
+                    const px = x + Math.cos(index * Math.PI / 3) * size;
+                    const py = y + Math.sin(index * Math.PI / 3) * size * 0.66 - t * radius / 3;
+                    layer.lineBetween(px - 5 * unit, py, px + 5 * unit, py)
+                        .lineBetween(px, py - 5 * unit, px, py + 5 * unit);
+                }
+            } else if (key === 'reload') {
+                for (const side of [0, Math.PI]) {
+                    const angle = t * Math.PI * 2 + side;
+                    layer.beginPath().arc(x, y, size, angle, angle + 1.5).strokePath();
+                }
+            } else if (key === 'velocity') {
+                for (let index = -2; index <= 2; index++) {
+                    const py = y + index * 11 * unit;
+                    layer.lineBetween(x - size * 1.8, py, x + size * (1 - Math.abs(index) * 0.23), py);
+                }
+            } else {
+                layer.strokeCircle(x, y, size).strokeCircle(x, y, size * 0.72);
+                for (let index = 0; index < 8; index++) {
+                    const a = index * Math.PI / 4;
+                    layer.fillCircle(x + Math.cos(a) * size, y + Math.sin(a) * size, 4 * unit * alpha);
+                }
+            }
+        };
+        draw();
+        this.tweens.add({ targets: effect, phase: 1, duration, ease: 'Cubic.Out',
+            onUpdate: draw, onComplete: () => layer.destroy() });
     }
 }

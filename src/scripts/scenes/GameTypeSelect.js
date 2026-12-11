@@ -1,10 +1,12 @@
 import { createCrystal } from './components/crystal';
 import { TIMING } from '../timing';
 import { ANIMATION_KEYS, FRAME_KEYS, INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
-import { screenData, setEndpoints, tweenPromise } from '../Utils';
+import { screenData, tweenPromise } from '../Utils';
 import { SCENE_NAMES, UNLIMITED_LEVEL, CAMPAIGN_LEVELS } from '../constants';
 import { CommonScene } from './CommonScene';
-import { UI, createButton } from '../ui';
+import { UI, createButton, uiText } from '../ui';
+import { syncPreviewFlight } from './components/previewFlight';
+import { DESIGN_WIDTH, VIEW_HEIGHT, onViewportResize } from '../viewport';
 
 const ACTIONS = [
     { text: TEXT_KEYS.CAMPAIGN, scene: SCENE_NAMES.CAMPAIGN, icon: TEXTURE_KEYS.FLAG, primary: true },
@@ -25,38 +27,38 @@ export class GameTypeSelect extends CommonScene {
     }
 
     create() {
-        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK) };
+        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK), wings: this.sound.add(SOUND_KEYS.WINGS) };
         this._build();
         const resize = () => {
-            if (this._transitioning) return;
-            setEndpoints();
+            if (this._transitioning) {
+                return;
+            }
             this.tweens.killAll();
             this.children.removeAll(true);
             this._build(!this._cardsEntered);
         };
-        this.scale.on(LIFECYCLE_EVENTS.RESIZE, resize);
-        this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, () => this.scale.off(LIFECYCLE_EVENTS.RESIZE, resize));
+        this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, resize));
     }
 
     _build(animate = true) {
-        const u = screenData.width / document.body.clientWidth;
-        const margin = screenData.width * 0.055;
+        const u = this._unit = screenData.height / VIEW_HEIGHT;
+        const referenceWidth = Math.min(screenData.width, DESIGN_WIDTH * 1.22 * u);
+        const margin = this._sideMargin = (screenData.width - referenceWidth) / 2 + referenceWidth * 0.055;
         const width = screenData.width - margin * 2;
-        const actionWidth = Math.min(340 * u, width * 0.49);
+        const actionWidth = width * 0.49;
         const left = screenData.left + margin;
         const actionX = screenData.right - margin - actionWidth;
-        this._unit = u;
         this._buttons = [];
         this._createBg();
         this.add.rectangle(screenData.left, screenData.top, screenData.width, screenData.height,
-            0x102323, 0.88).setOrigin(0);
+            0x102323, 0.76).setOrigin(0);
         this._createHero(left, actionX - left - 24 * u);
 
-        const cardHeight = Math.min(88 * u, (screenData.height - 120 * u) / ACTIONS.length);
-        const stackHeight = cardHeight * ACTIONS.length + (ACTIONS.length - 1) * 10 * u;
-        const top = screenData.top + (screenData.height - 64 * u - stackHeight) / 2;
+        const cardHeight = 120 * u;
+        const gap = 18 * u;
+        const top = screenData.top + 26 * u;
         ACTIONS.forEach((action, index) => {
-            const button = this._createAction(actionX, top + index * (cardHeight + 10 * u),
+            const button = this._createAction(actionX, top + index * (cardHeight + gap),
                 actionWidth, cardHeight, action);
             this._buttons.push(button);
             if (animate) {
@@ -64,20 +66,26 @@ export class GameTypeSelect extends CommonScene {
                 button.hitArea.input.enabled = false;
             }
         });
-        this._createFooter(left);
-        if (animate) this._showCards(this._buttons, u);
+        this._createFooter(left, width);
+        if (animate) {
+            this._showCards(this._buttons);
+        }
     }
 
-    async _showCards(buttons, u) {
+    async _showCards(buttons) {
         for (const button of buttons) {
-            if (!button.active || this._transitioning || buttons !== this._buttons) return;
+            if (!button.active || this._transitioning || buttons !== this._buttons) {
+                return;
+            }
             const { x, y } = button;
-            button.setScale(0.96).setPosition(x + 32 * u, y + 12 * u);
+            button.setScale(0.96).setPosition(x + 32 * this._unit, y + 12 * this._unit);
             await tweenPromise(this, {
                 targets: button, alpha: 1, scale: 1, x, y,
                 duration: TIMING.GAME_TYPE_SELECT.BUILD_DURATION_MS, ease: 'Cubic.Out',
             });
-            if (!button.active || buttons !== this._buttons) return;
+            if (!button.active || buttons !== this._buttons) {
+                return;
+            }
             button.hitArea.input.enabled = true;
         }
         this._cardsEntered = true;
@@ -85,25 +93,27 @@ export class GameTypeSelect extends CommonScene {
 
     _createHero(left, width) {
         const u = this._unit;
-        const top = screenData.top + 26 * u;
-        this.add.rectangle(left, top + 6 * u, 20 * u, 2 * u, 0xe0b36b).setOrigin(0, 0.5);
-        const tagline = this.add.text(left + 30 * u, top, this._getText(TEXT_KEYS.TAGLINE), {
-            fontFamily: 'Arial', fontSize: UI.type.caption * u, fontStyle: 'bold', color: '#dfbe87', wordWrap: { width: width - 30 * u },
+        const top = screenData.top + 51 * u;
+        this.add.rectangle(left, top + 15 * u, 42 * u, 4 * u, 0xe0b36b).setOrigin(0, 0.5);
+        const tagline = this.add.text(left + 64 * u, top, this._getText(TEXT_KEYS.TAGLINE), {
+            ...uiText(Math.min(32 * u, width * 0.065)), fontFamily: 'Arial',
+            fontStyle: 'bold', color: '#dfbe87',
         });
-        const title = this.add.text(left - 2 * u, tagline.getBounds().bottom + 12 * u, this._getText('GAME_TITLE'), {
-            fontFamily: 'Arial', fontSize: Math.min(44 * u, width * 0.145),
-            fontStyle: 'bold', color: '#f6edda', lineSpacing: -2 * u,
+        tagline.setScale(Math.min(1, (width - 64 * u) / tagline.width));
+        const title = this.add.text(left - 2 * u, tagline.getBounds().bottom + 23 * u, this._getText('GAME_TITLE'), {
+            ...uiText(Math.min(90 * u, width * 0.166)), fontFamily: 'Arial',
+            fontStyle: 'bold', color: '#f6edda', lineSpacing: -7 * u,
         });
-        const areaTop = title.getBounds().bottom + 6 * u;
-        const areaBottom = screenData.bottom - 76 * u;
-        const dragonWidth = Math.min(width * 0.88, (areaBottom - areaTop) * 153 / 119);
-        const x = left + width * 0.53;
+        const areaTop = title.getBounds().bottom + 9 * u;
+        const areaBottom = screenData.bottom - 154 * u;
+        const dragonWidth = Math.min(267 * u, width * 0.66, (areaBottom - areaTop) * 153 / 119);
+        const x = left + width * 0.51;
         const y = (areaTop + areaBottom) / 2;
         const glow = this.add.graphics();
         for (let i = 4; i >= 1; i--) {
             glow.fillStyle(0x86b787, 0.025).fillCircle(x, y, dragonWidth * (0.35 + i * 0.12));
         }
-        this.add.ellipse(x, areaBottom + 3 * u, dragonWidth * 0.75, 9 * u, 0x071516, 0.45);
+        this.add.ellipse(x, areaBottom + 3 * u, dragonWidth * 0.78, 13 * u, 0x071516, 0.45);
         if (!this.anims.exists(ANIMATION_KEYS.MENU_FLY)) {
             this.anims.create({
                 key: ANIMATION_KEYS.MENU_FLY,
@@ -114,51 +124,53 @@ export class GameTypeSelect extends CommonScene {
         this._dragon = this.add.sprite(x, y, TEXTURE_KEYS.DRAGON, FRAME_KEYS.DRAGON1)
             .play(ANIMATION_KEYS.MENU_FLY);
         this._dragon.setScale(dragonWidth / this._dragon.width);
-        this.tweens.add({
-            targets: this._dragon, y: y - 4 * u, duration: TIMING.GAME_TYPE_SELECT.CREATE_HERO_DURATION_MS,
-            yoyo: true, repeat: -1, ease: 'Sine.InOut',
-        });
+        syncPreviewFlight(this._dragon, y, 7 * u, this.sounds.wings);
     }
 
     _createAction(x, y, width, height, action) {
         const u = this._unit;
+        const radius = 20 * u;
         const button = this.add.container(x, y);
         const background = this.add.graphics();
         const draw = pressed => {
             background.clear();
             background.fillStyle(0x061718, 0.3)
-                .fillRoundedRect(0, 4 * u, width, height, UI.radius * u);
+                .fillRoundedRect(0, 4 * u, width, height, radius);
             background.fillStyle(action.primary ? (pressed ? UI.colors.primaryPressed : UI.colors.primary)
                 : (pressed ? UI.colors.secondaryPressed : UI.colors.secondary))
                 .lineStyle(u, action.primary ? 0x79bb8b : 0x3d5754, pressed ? 1 : 0.7)
-                .fillRoundedRect(0, 0, width, height, 13 * u)
-                .strokeRoundedRect(0, 0, width, height, UI.radius * u);
+                .fillRoundedRect(0, 0, width, height, radius)
+                .strokeRoundedRect(0, 0, width, height, radius);
         };
         draw(false);
-        const title = this.add.text(58 * u, 0, this._getText(action.text), {
-            fontFamily: 'Arial', fontSize: UI.type.section * u,
-            fontStyle: 'bold', color: '#f6f1e4', wordWrap: { width: width - 90 * u },
+        if (action.scene === SCENE_NAMES.ACHIEVEMENTS && this.model.achievements.hasUnclaimed()) {
+            const rim = this.add.graphics().lineStyle(2 * u, 0xe9c17c)
+                .strokeRoundedRect(0, 0, width, height, radius);
+            button.add([background, rim]);
+            this.tweens.add({ targets: rim, alpha: 0.35, duration: 850, yoyo: true, repeat: -1 });
+        }
+        const titleX = Math.min(122 * u, width * 0.25);
+        const arrowInset = Math.min(49 * u, width * 0.12);
+        const textWidth = width - titleX - arrowInset - 10 * u;
+        const title = this.add.text(titleX, 0, this._getText(action.text), {
+            ...uiText(46 * u, '#f6f1e4'), fontFamily: 'Arial', fontStyle: 'bold',
         });
-        const campaignCaption = this.model.currentLevelScene > CAMPAIGN_LEVELS.length
-            ? this._getText(TEXT_KEYS.CAMPAIGN_DONE)
-            : this._getText(TEXT_KEYS.MISSION_HINT)
-                .replace('{level}', this.model.currentLevelScene)
-                .replace('{total}', CAMPAIGN_LEVELS.length);
-        const caption = this.add.text(58 * u, 0,
-            action.primary ? campaignCaption : this._getText(action.caption), {
-                fontFamily: 'Arial', fontSize: UI.type.caption * u,
-                color: action.primary ? '#d4e8d0' : '#c1d1c9', wordWrap: { width: width - 90 * u },
-            });
-        const showCaption = title.height + caption.height + 16 * u <= height;
-        caption.setVisible(showCaption);
-        const textHeight = title.height + (showCaption ? caption.height + 4 * u : 0);
-        title.y = (height - textHeight) / 2;
-        caption.y = title.y + title.height + 4 * u;
-        const arrow = this.add.graphics().lineStyle(1.8 * u, 0xd4e1d1, 0.8);
-        arrow.beginPath().moveTo(width - 24 * u, height / 2 - 5 * u)
-            .lineTo(width - 19 * u, height / 2).lineTo(width - 24 * u, height / 2 + 5 * u).strokePath();
+        title.setScale(Math.min(1, textWidth / title.width));
+        const caption = this.add.text(titleX, 0, this._actionCaption(action), {
+            ...uiText(26 * u, action.primary ? '#d4e8d0' : '#c1d1c9'), fontFamily: 'Arial',
+            wordWrap: { width: textWidth, useAdvancedWrap: true },
+        });
+        const gap = 4 * u;
+        const textHeight = title.displayHeight + gap + caption.height;
+        const fit = Math.min(1, (height - 24 * u) / textHeight);
+        title.setScale(title.scaleX * fit).setY((height - textHeight * fit) / 2);
+        caption.setScale(fit).setY(title.y + title.displayHeight + gap * fit);
+        const arrow = this.add.graphics().lineStyle(3 * u, 0xd4e1d1, 0.8);
+        arrow.beginPath().moveTo(width - arrowInset, height / 2 - 9 * u)
+            .lineTo(width - arrowInset + 9 * u, height / 2)
+            .lineTo(width - arrowInset, height / 2 + 9 * u).strokePath();
         button.add([background, title, caption, arrow]);
-        this._drawIcon(button, action.icon, 31 * u, height / 2);
+        this._drawIcon(button, action.icon, titleX * 0.53, height / 2, titleX / 67);
         const hitArea = this.add.zone(width / 2, height / 2, width, height)
             .setInteractive({ useHandCursor: true });
         this._bindPress(hitArea, () => this._gameSelect(button, action.scene), draw);
@@ -169,25 +181,38 @@ export class GameTypeSelect extends CommonScene {
         return button;
     }
 
-    _drawIcon(parent, icon, x, y) {
-        const u = this._unit;
-        const g = this.add.graphics().lineStyle(2 * u, 0xd9e7d0);
+    _actionCaption(action) {
+        if (action.caption) {
+            return this._getText(action.caption);
+        }
+        const level = this.model.currentLevelScene;
+        const total = CAMPAIGN_LEVELS.length;
+        return level > total ? this._getText(TEXT_KEYS.CAMPAIGN_DONE) : this._getText(TEXT_KEYS.MISSION_HINT)
+            .replace('{level}', level).replace('{total}', total);
+    }
+
+    _drawIcon(parent, icon, x, y, scale) {
+        if (icon === 'infinity') {
+            parent.add(this.add.text(x, y - scale, '∞', {
+                ...uiText(34 * scale), fontFamily: 'Arial', color: '#d9e7d0',
+            }).setOrigin(0.5));
+            return;
+        }
+        const g = this.add.graphics().setPosition(x, y).setScale(scale).lineStyle(2, 0xd9e7d0);
         if (icon === TEXTURE_KEYS.FLAG) {
-            g.lineBetween(x - 7 * u, y + 11 * u, x - 7 * u, y - 11 * u);
-            g.fillStyle(0xd9e7d0).fillTriangle(x - 7 * u, y - 11 * u,
-                x + 12 * u, y - 5 * u, x - 7 * u, y + u);
+            g.lineBetween(-7, 11, -7, -11);
+            g.fillStyle(0xd9e7d0).fillTriangle(-7, -11, 12, -5, -7, 1);
         } else if (icon === TEXTURE_KEYS.ACHIEVEMENT_PATCHES) {
-            parent.add(this.add.image(x, y, icon, 2).setDisplaySize(34 * u, 34 * u));
+            g.strokeCircle(0, -3, 8)
+                .lineBetween(-5, 4, -7, 13)
+                .lineBetween(5, 4, 7, 13);
+            g.fillStyle(0xd9e7d0).fillCircle(0, -3, 2.5);
         } else if (icon === SOUND_KEYS.UPGRADE) {
             for (const offset of [-5, 5]) {
-                g.beginPath().moveTo(x - 9 * u, y + (offset + 3) * u)
-                    .lineTo(x, y + (offset - 5) * u)
-                    .lineTo(x + 9 * u, y + (offset + 3) * u).strokePath();
+                g.beginPath().moveTo(-9, offset + 3)
+                    .lineTo(0, offset - 5)
+                    .lineTo(9, offset + 3).strokePath();
             }
-        } else {
-            parent.add(this.add.text(x, y - u, '∞', {
-                fontFamily: 'Arial', fontSize: 34 * u, color: '#d9e7d0',
-            }).setOrigin(0.5));
         }
         parent.add(g);
     }
@@ -196,45 +221,57 @@ export class GameTypeSelect extends CommonScene {
         let pointerId = null;
         hitArea.on(INPUT_EVENTS.POINTEROVER, () => draw(true));
         hitArea.on(INPUT_EVENTS.POINTERDOWN, pointer => {
-            if (this._transitioning) return;
+            if (this._transitioning) {
+                return;
+            }
             pointerId = pointer.id;
             draw(true);
         });
-        hitArea.on(INPUT_EVENTS.POINTEROUT, () => { pointerId = null; draw(false); });
+        hitArea.on(INPUT_EVENTS.POINTEROUT, () => {
+            pointerId = null;
+            draw(false);
+        });
         hitArea.on(INPUT_EVENTS.POINTERUP, pointer => {
-            if (pointer.id !== pointerId || this._transitioning) return;
+            if (pointer.id !== pointerId || this._transitioning) {
+                return;
+            }
             pointerId = null;
             draw(false);
             action();
         });
     }
 
-    _createFooter(left) {
-        const u = this._unit;
-        const y = screenData.bottom - 32 * u;
-        this._footerButtons = [];
-        for (const [index, key] of [TEXT_KEYS.INFO, TEXT_KEYS.SETTINGS].entries()) {
-            this._footerButtons.push(createButton(this, {
-                x: left + (index ? 202 : 51) * u, y, width: (index ? 176 : 102) * u,
-                text: this._getText(key), canPress: () => !this._transitioning,
+    _createFooter(left, width) {
+        const u = Math.min(this._unit, width / 1110);
+        const y = screenData.bottom - 66 * this._unit;
+        this._footerButtons = [TEXT_KEYS.INFO, TEXT_KEYS.SETTINGS].map((key, index) => {
+            const text = this._getText(key).toUpperCase();
+            const button = createButton(this, {
+                x: left + (index ? 420 : 107) * u, y, width: (index ? 368 : 214) * u,
+                height: 90 * u, fontSize: 36 * u, text, canPress: () => !this._transitioning,
                 onPress: () => this._gameSelect(null, SCENE_NAMES[key]),
-            }));
-        }
-        const wallet = this.add.text(screenData.right - screenData.width * 0.055, y, this.model.money, {
-            fontFamily: 'Arial', fontSize: UI.type.button * u, fontStyle: 'bold', color: '#f1deae',
+            });
+            button.label.setFontFamily('Arial');
+            button.setText(text);
+            return button;
+        });
+        const wallet = this.add.text(screenData.right - this._sideMargin, y, this.model.money, {
+            ...uiText(34 * u), fontFamily: 'Arial', fontStyle: 'bold', color: '#f1deae',
         }).setOrigin(1, 0.5);
-        const rubyX = wallet.getBounds().left - 16 * u;
-        createCrystal(this, rubyX, y, 18 * u);
-        this.add.text(rubyX - 24 * u, y,
+        const rubyX = wallet.getBounds().left - 24 * u;
+        createCrystal(this, rubyX, y, 26 * u);
+        this.add.text(rubyX - 32 * u, y,
             this._getText(TEXT_KEYS.PLAYER_LEVEL).replace('{level}', this.model.currentLevelPlayer), {
-                fontFamily: 'Arial', fontSize: UI.type.caption * u, color: '#9db6a8',
+                ...uiText(32 * u), fontFamily: 'Arial', color: '#9db6a8',
             }).setOrigin(1, 0.5);
     }
 
     async _gameSelect(button, sceneName) {
-        if (this._transitioning) return;
+        if (this._transitioning) {
+            return;
+        }
         this._transitioning = true;
-        this.sounds.click.play({ volume: 0.2 });
+        this.sounds.click.play({ volume: 0.3 });
         this.tweens.killAll();
         await tweenPromise(this, {
             targets: button ?? this._dragon, alpha: 0.55, duration: TIMING.GAME_TYPE_SELECT.GAME_SELECT_DURATION_MS,

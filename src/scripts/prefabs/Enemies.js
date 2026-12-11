@@ -1,7 +1,9 @@
 import { TIMING } from '../timing';
 import { Fires } from "./Fires";
 import { Enemy } from "./Enemy";
-import { EVENTS, GAME_ACTOR_SCALE_MULTIPLIER } from "../constants";
+import { EVENTS, GAME_ACTOR_SCALE_MULTIPLIER, ENEMIES } from "../constants";
+import { createDlcRoster } from '../dlcEnemies';
+import { FpvMotorAudio } from './FpvMotorAudio';
 import { screenData } from "../Utils";
 
 const FIRST_ENEMY_DELAY = TIMING.ENEMIES.DEFAULT_FIRST_ENEMY_DELAY_MS;
@@ -14,7 +16,13 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         this.countMax = this.scene.info.isUnlim ? Infinity : this.scene.info.enemies;
         this.remaining = this.countMax;
         this.createdCount = 0;
+        const { index, isDlc, difficultyLevel = index } = scene.info;
+        this.roster = isDlc ? createDlcRoster(index, this.countMax,
+            Object.keys(ENEMIES).filter(key => !ENEMIES[key].dlcOnly && ENEMIES[key].entryLevel <= difficultyLevel)) : null;
         this.stopped = false;
+        if (isDlc) {
+            this.motorAudio = new FpvMotorAudio(scene, this);
+        }
         this.timer = this.scene.time.addEvent({
             delay: FIRST_ENEMY_DELAY,
             callback: () => this.tick(),
@@ -22,14 +30,19 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
     }
 
     tick() {
-        if (this.stopped) return;
-        const maxGroup = this.scene.info.isUnlim ? 1 : Math.ceil(this.scene.info.index / 3);
+        if (this.stopped) {
+            return;
+        }
+        const { index, isUnlim, difficultyLevel = index } = this.scene.info;
+        const maxGroup = isUnlim ? 1 : Math.ceil(difficultyLevel / 3);
         const count = Phaser.Math.Between(1, Math.min(maxGroup, this.countMax - this.createdCount));
         this._spawnGroupMember(0, count);
     }
 
     _spawnGroupMember(lane, count) {
-        if (this.stopped) return;
+        if (this.stopped) {
+            return;
+        }
         this.createEnemy(lane, count);
         if (lane + 1 < count && this.createdCount < this.countMax) {
             const gap = Phaser.Math.Between(TIMING.ENEMIES.GROUP_GAP_MIN_MS, TIMING.ENEMIES.GROUP_GAP_MAX_MS);
@@ -57,7 +70,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
             return;
         }
 
-        const enemy = Enemy.generate(this.scene, this.fires);
+        const enemy = Enemy.generate(this.scene, this.fires, this.roster?.[this.createdCount]);
         enemy.setScale(enemy.scaleX * GAME_ACTOR_SCALE_MULTIPLIER);
         if (lanes > 1) {
             const laneHeight = screenData.height * 0.8 / lanes;
@@ -74,7 +87,9 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
     }
 
     onEnemyRemoved() {
-        if (this.scene.info.isUnlim) return;
+        if (this.scene.info.isUnlim) {
+            return;
+        }
         this.remaining--;
         this.emit(EVENTS.ENEMIES_REMAINING, this.remaining);
         if (this.remaining === 0) {

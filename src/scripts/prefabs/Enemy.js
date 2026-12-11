@@ -1,25 +1,28 @@
 import { TIMING } from '../timing';
 import { screenData } from "../Utils";
-import { ENEMIES } from "../constants";
+import { CAMPAIGN_LEVELS, DLC_LEVELS, ENEMIES } from "../constants";
 import { MovableObject } from "./MovableObject";
 import { HelicopterRotors } from "./HelicopterRotors";
 import { HelicopterFlight } from "./HelicopterFlight";
 import { AircraftEngines } from './AircraftEngines';
+import { FpvFlight } from './FpvFlight';
+import { dlcAttackTimingScale } from '../dlcEnemies';
 
 export class Enemy extends MovableObject {
-    static generateAttr(scene) {
+    static generateAttr(scene, type) {
         const x = screenData.right + screenData.width * 0.25;
         const y = Phaser.Math.Between(screenData.top + screenData.height * 0.1, screenData.bottom - screenData.height * 0.1);
 
-        const configs = Object.values(ENEMIES).filter(enemy => enemy.entryLevel <= scene.info.index);
-        const config = configs[Phaser.Math.Between(0, configs.length-1)];
-        const frame = String(Phaser.Math.Between(1, config.frames));
+        const { index, difficultyLevel = index } = scene.info;
+        const configs = Object.values(ENEMIES).filter(enemy => !enemy.dlcOnly && enemy.entryLevel <= difficultyLevel);
+        const config = type ? ENEMIES[type] : configs[Phaser.Math.Between(0, configs.length-1)];
+        const frame = config.frame ?? String(Phaser.Math.Between(1, config.frames));
 
         return { x, y, config, frame };
     }
 
-    static generate(scene, fires) {
-        const { x, y, frame, config } = Enemy.generateAttr(scene);
+    static generate(scene, fires, type) {
+        const { x, y, frame, config } = Enemy.generateAttr(scene, type);
         return new Enemy({ scene, fires, x, y, frame, ...config });
     }
 
@@ -27,18 +30,36 @@ export class Enemy extends MovableObject {
         super.init(data);
         this._setInitialData(data);
         this._setWeapon(data);
-        if (data.texture === ENEMIES.HELICOPTER.texture) {
-            const flightConfig = this.scene.info.helicopter;
-            this.velocity = -flightConfig.speed;
-            this.weapon.reload = flightConfig.rocketInterval;
-            this.flight = new HelicopterFlight(this, flightConfig);
-            this.rotors = new HelicopterRotors(this.scene, this);
-        } else {
-            this._addTimer();
-            if (data.texture === ENEMIES.STRATEGIC_JET.texture) {
-                this.engines = new AircraftEngines(this.scene, this);
-            }
+        const { index, isDlc } = this.scene.info;
+        this.attackTimingScale = data.dlcOnly && isDlc ? dlcAttackTimingScale(index) : 1;
+        this.category = data.category ?? 'jet';
+        this.contactDamage = data.contactDamage;
+        this.rotorConfig = data.rotors;
+        this.once('destroy', () => this._burstTimer?.remove());
+        if (data.flightType === 'fpv') {
+            this.flight = new FpvFlight(this, this.attackTimingScale);
+            return;
         }
+        if (this.category === 'helicopter') {
+            this._createHelicopterFlight(data);
+            return;
+        }
+        this._addTimer();
+        this.engines = new AircraftEngines(this.scene, this);
+    }
+
+    _createHelicopterFlight(data) {
+        const base = this.scene.info.helicopter;
+        const config = {
+            ...base,
+            speed: base.speed * (data.speedMultiplier ?? 1),
+            aimDelay: Math.round(Math.max(base.aimDelay, data.aimMinimum ?? 0) * this.attackTimingScale),
+            rocketInterval: Math.round(Math.max(base.rocketInterval, data.intervalMinimum ?? 0) * this.attackTimingScale),
+        };
+        this.velocity = -config.speed;
+        this.weapon.reload = config.rocketInterval;
+        this.flight = new HelicopterFlight(this, config);
+        this.rotors = new HelicopterRotors(this.scene, this);
     }
 
     move(group) {
@@ -47,9 +68,13 @@ export class Enemy extends MovableObject {
         const half = Math.min(this.displayHeight / 2, screenData.height / 2);
         this.y = Phaser.Math.Clamp(this.y, screenData.top + half, screenData.bottom - half);
         this.body.reset(this.x, this.y);
-        this.body.setBoundsRectangle(this._flightBounds).setCollideWorldBounds(true);
-        if (this.flight) this.flight.start(group);
-        else super.move();
+        this.body.setBoundsRectangle(this._flightBounds).setCollideWorldBounds(this.category !== 'drone');
+        if (this.flight) {
+            this.flight.start(group);
+        }
+        else {
+            super.move();
+        }
     }
 
     _updateFlightBounds() {
@@ -62,35 +87,64 @@ export class Enemy extends MovableObject {
 
     update(time, delta) {
         super.update();
-        if (!this.active || !this._firesActivate) return;
+        if (!this.active || !this._firesActivate) {
+            return;
+        }
         this._updateFlightBounds();
-        this._reactToFire(time);
-        if (this.flight) this.flight.update(delta);
-        else if (this._altitudeChange) this._updateStrategicAltitude(time);
-        else if (time >= this._dodgeEnds && this.body.velocity.y !== 0) this.body.setVelocity(this.velocity, 0);
+        if (this.category !== 'drone') {
+            this._reactToFire(time);
+        }
+        if (this.flight) {
+            this.flight.update(delta);
+        }
+        else if (this._altitudeChange) {
+            this._updateStrategicAltitude(time);
+        }
+        else if (time >= this._dodgeEnds && this.body.velocity.y !== 0) {
+            this.body.setVelocity(this.velocity, 0);
+        }
     }
 
     _reactToFire(time) {
-        if (time < this._nextThreatCheck || this.x > screenData.right) return;
+        if (time < this._nextThreatCheck || this.x > screenData.right) {
+            return;
+        }
         this._nextThreatCheck = time + 140;
-        const threatened = this.scene.player.fires.getChildren().some(shot => {
-            if (!shot.active || !shot.body || shot.x >= this.x) return false;
-            const closingSpeed = shot.body.velocity.x - this.body.velocity.x;
-            if (closingSpeed <= 0) return false;
-            const seconds = (this.x - shot.x) / closingSpeed;
-            const miss = shot.y - this.y + (shot.body.velocity.y - this.body.velocity.y) * seconds;
-            return seconds < 0.75 && Math.abs(miss) < (this.displayHeight + shot.displayHeight) / 2;
-        });
-        if (!threatened) return;
+        if (!this.scene.player.fires.getChildren().some(shot => this._isThreatenedBy(shot))) {
+            return;
+        }
 
         this._nextThreatCheck = time + Phaser.Math.Between(1400, 2400);
-        if (Phaser.Math.Between(1, 100) > 65) return;
+        if (Phaser.Math.Between(1, 100) <= 65) {
+            this._evade(this._dodgeHeight(), time);
+        }
+    }
+
+    _isThreatenedBy(shot) {
+        if (!shot.active || !shot.body || shot.x >= this.x) {
+            return false;
+        }
+        const closingSpeed = shot.body.velocity.x - this.body.velocity.x;
+        if (closingSpeed <= 0) {
+            return false;
+        }
+        const seconds = (this.x - shot.x) / closingSpeed;
+        const miss = shot.y - this.y + (shot.body.velocity.y - this.body.velocity.y) * seconds;
+        return seconds < 0.75 && Math.abs(miss) < (this.displayHeight + shot.displayHeight) / 2;
+    }
+
+    _dodgeHeight() {
         const distance = Phaser.Math.Between(54, 100);
         const top = screenData.top + this.displayHeight / 2;
         const bottom = screenData.bottom - this.displayHeight / 2;
         let offset = Phaser.Math.Between(0, 1) ? distance : -distance;
-        if (this.y + offset < top || this.y + offset > bottom) offset = -offset;
-        const y = Phaser.Math.Clamp(this.y + offset, top, bottom);
+        if (this.y + offset < top || this.y + offset > bottom) {
+            offset = -offset;
+        }
+        return Phaser.Math.Clamp(this.y + offset, top, bottom);
+    }
+
+    _evade(y, time) {
         if (this.texture.key === ENEMIES.STRATEGIC_JET.texture) {
             // A half-sine velocity profile starts and ends level. Its integral
             // over the maneuver is the requested change in altitude.
@@ -99,7 +153,9 @@ export class Enemy extends MovableObject {
             const duration = Math.max(1, Math.abs(distanceY) * Math.PI * 500 / peakSpeed);
             this._altitudeChange = { start: time, duration, peak: Math.sign(distanceY) * peakSpeed };
             this._nextThreatCheck = Math.max(this._nextThreatCheck, time + duration + 350);
-        } else if (this.flight) this.flight.evade(y);
+        } else if (this.flight) {
+            this.flight.evade(y);
+        }
         else {
             const verticalSpeed = Math.abs(this.velocity) * 0.6;
             this.body.setVelocity(this.velocity * 0.8, Math.sign(y - this.y) * verticalSpeed);
@@ -121,6 +177,7 @@ export class Enemy extends MovableObject {
     stopTimer(){
         this._firesActivate = false;
         this.timer?.remove();
+        this._burstTimer?.remove();
         this.flight?.stop();
     }
 
@@ -132,15 +189,30 @@ export class Enemy extends MovableObject {
     }
 
     isDead() {
+        if (this.category === 'drone') {
+            return this.x < screenData.left - this.displayWidth
+                || this.x > screenData.right + screenData.width * 0.5
+                || this.y < screenData.top - this.displayHeight || this.y > screenData.bottom + this.displayHeight;
+        }
         return (this.x < -this.displayWidth);
     }
 
     _addTimer() {
+        this._missileIntervalScale = this.texture.key === ENEMIES.JET.texture ? this._fighterMissileIntervalScale() : 1;
+        const reload = Math.round(this.weapon.reload * this.attackTimingScale * this._missileIntervalScale);
         this.timer = this.scene.time.addEvent({
-            delay: this.weapon.reload * (Phaser.Math.Between(TIMING.ENEMY.RELOAD_INTERVAL_MIN_PERCENT, TIMING.ENEMY.RELOAD_INTERVAL_MAX_PERCENT) * TIMING.ENEMY.PERCENT_TO_RATIO),
+            delay: this.weapon.burstDelay ? reload : reload * (Phaser.Math.Between(TIMING.ENEMY.RELOAD_INTERVAL_MIN_PERCENT, TIMING.ENEMY.RELOAD_INTERVAL_MAX_PERCENT) * TIMING.ENEMY.PERCENT_TO_RATIO),
             loop: true,
             callback: () => this._shooting(),
         });
+    }
+
+    _fighterMissileIntervalScale() {
+        const { index, isDlc } = this.scene.info;
+        const first = isDlc ? 1 : ENEMIES.JET.entryLevel;
+        const last = isDlc ? DLC_LEVELS.length : CAMPAIGN_LEVELS.length;
+        const progress = Phaser.Math.Clamp((index - first) / (last - first), 0, 1);
+        return Phaser.Math.Linear(TIMING.ENEMY.FIGHTER_RELOAD_START_FACTOR, TIMING.ENEMY.FIGHTER_RELOAD_END_FACTOR, progress);
     }
 
     _setInitialData(data) {
@@ -160,8 +232,19 @@ export class Enemy extends MovableObject {
     }
 
     _shooting() {
-        if (this._firesActivate) {
-            this.fires.createFire(this);
+        if (!this._firesActivate || !this.active || !this.weapon.texture) {
+            return;
         }
+        this.fires.createFire(this);
+        if (!this.weapon.burstDelay) {
+            return;
+        }
+        this._burstTimer?.remove();
+        const burstDelay = Math.round(this.weapon.burstDelay * this._missileIntervalScale);
+        this._burstTimer = this.scene.time.delayedCall(burstDelay, () => {
+            if (this.active && this._firesActivate && this.scene.sys.isActive()) {
+                this.fires.createFire(this);
+            }
+        });
     }
 }

@@ -1,12 +1,15 @@
+import { StorageService } from '../StorageService';
 import { createCrystal } from './components/crystal';
 import { ACHIEVEMENTS } from '../achievements';
-import { SCENE_NAMES } from '../constants';
+import { DLC_LEVELS, SCENE_NAMES } from '../constants';
 import { LIFECYCLE_EVENTS, SOUND_KEYS } from '../identifiers';
-import { getSceneTexts, screenData, setEndpoints } from '../Utils';
-import { UI, createButton, uiText, uiUnit } from '../ui';
+import { getSceneTexts, screenData } from '../Utils';
+import { UI, createButton, uiText } from '../ui';
 import { CommonScene } from './CommonScene';
 import { drawAchievementArt } from './components/achievementArt';
+import { onViewportResize } from '../viewport';
 
+const TUTORIAL_KEY = "achievements.tutorialSeen";
 const groups = [...new Set(ACHIEVEMENTS.map(entry => entry.group))];
 
 export class AchievementsScene extends CommonScene {
@@ -18,68 +21,126 @@ export class AchievementsScene extends CommonScene {
         this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK) };
         this.group = groups[0];
         this.page = 0;
+        this.showTutorial = !StorageService.get(TUTORIAL_KEY, false);
         this.renderBook();
-        const resize = () => {
-            setEndpoints();
-            this.renderBook();
-        };
-        this.scale.on(LIFECYCLE_EVENTS.RESIZE, resize);
-        this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, () => this.scale.off(LIFECYCLE_EVENTS.RESIZE, resize));
+        this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, () => this.renderBook()));
     }
 
     renderBook() {
         this.tweens.killAll();
         this.children.removeAll(true);
         this._createBg();
-        const u = uiUnit();
-        const { top, bottom, left, width, height } = screenData;
-        this.add.rectangle(left, top, width, height, 0x0e2423, 0.95).setOrigin(0);
+        const { top, left, width, height } = screenData;
+        this.add.rectangle(left, top, width, height, 0x0e2423, 0.79).setOrigin(0);
         this._createReturnButton();
+        const boardWidth = Math.min(1020, width - 36);
+        const boardLeft = left + (width - boardWidth) / 2;
+        this._drawBookHeader(boardLeft, boardWidth);
+        this._drawBookTabs(boardLeft, boardWidth);
+        const pages = this._drawBookPage(boardLeft, boardWidth);
+        if (pages > 1) {
+            this._drawPageNavigation(pages);
+        }
+        if (this.showTutorial) {
+            this._drawTutorial();
+        }
+    }
+
+    _drawTutorial() {
+        const { width, height } = screenData;
+        const center = width / 2;
+        const y = height / 2;
+        const panel = Math.min(670, width - 48);
+        const words = this._translationTexts;
+        this.add.rectangle(center, y, width, height, 0x071517, 0.78).setInteractive();
+        this.add.rectangle(center, y, panel, 300, UI.colors.panel).setStrokeStyle(2, 0xd0a965);
+        this.add.text(center, y - 100, words.title, uiText(29, UI.colors.accent)).setOrigin(0.5);
+        this.add.text(center, y - 13, words.tutorial, {
+            ...uiText(28), align: 'center', wordWrap: { width: panel - 48 },
+        }).setOrigin(0.5);
+        createButton(this, { x: center, y: y + 99, width: 210, height: 82, text: words.tutorialDone,
+            variant: 'primary', onPress: () => {
+                StorageService.set(TUTORIAL_KEY, 'true');
+                this.showTutorial = false;
+                this.renderBook();
+            } });
+    }
+
+    _drawBookHeader(boardLeft, boardWidth) {
+        const { root: back } = this._backButton;
         const words = this._translationTexts;
         const book = this.model.achievements;
-        const boardWidth = Math.min(1020 * u, width - 36 * u);
-        const boardLeft = left + (width - boardWidth) / 2;
-        this.add.text(Math.max(left + 51 * u, boardLeft), top + 24 * u, words.title,
+        this._bookTitle = this.add.text(Math.max(back.x + 52, boardLeft), back.y, words.title,
             { ...uiText(26), fontStyle: 'bold' }).setOrigin(0, 0.5);
-        this._wallet = this.add.text(boardLeft + boardWidth, top + 24 * u, String(this.model.money),
-            uiText(18, UI.colors.accent)).setOrigin(1, 0.5);
-        this._walletGem = createCrystal(this, this._wallet.getBounds().left - 14 * u, this._wallet.y, 21 * u);
-        this.add.text(this._walletGem.x - 18 * u, top + 24 * u,
+        this._bookTitle.setScale(Math.min(1, boardWidth * 0.38 / this._bookTitle.width));
+        this._wallet = this.add.text(boardLeft + boardWidth, back.y, String(this.model.money),
+            { ...uiText(32, UI.colors.accent), fontStyle: 'bold' }).setOrigin(1, 0.5);
+        this._walletGem = createCrystal(this, 0, back.y, 34);
+        this._collectedLabel = this.add.text(0, back.y,
             words.collected.replace('{n}', book.unlocked.size).replace('{total}', ACHIEVEMENTS.length),
-            uiText(15, UI.colors.accent)).setOrigin(1, 0.5);
+            { ...uiText(28, UI.colors.accent), fontStyle: 'bold' }).setOrigin(1, 0.5);
+        this._layoutBookBalance();
+    }
 
-        const gap = 8 * u;
+    _layoutBookBalance() {
+        this._walletGem.x = this._wallet.getBounds().left - 24;
+        this._collectedLabel.x = this._walletGem.x - 26;
+        const space = this._collectedLabel.x - this._bookTitle.getBounds().right - 16;
+        this._collectedLabel.setScale(Math.min(1, Math.max(1, space) / this._collectedLabel.width));
+    }
+
+    _drawBookTabs(boardLeft, boardWidth) {
+        const { top } = screenData;
+        const words = this._translationTexts;
+        const gap = 8;
         const tabWidth = (boardWidth - gap * (groups.length - 1)) / groups.length;
+        this._unclaimedDots = new Map();
         groups.forEach((group, i) => {
-            createButton(this, {
-                x: boardLeft + tabWidth / 2 + i * (tabWidth + gap), y: top + 70 * u,
-                width: tabWidth, height: 40 * u, text: words.groups[group], fontSize: 15,
+            const button = createButton(this, {
+                x: boardLeft + tabWidth / 2 + i * (tabWidth + gap), y: top + 127,
+                width: tabWidth, height: 72, text: words.groups[group], fontSize: 23,
                 onPress: () => this.navigate(group, 0),
             }).setSelected(this.group === group);
+            button.label.setWordWrapWidth(0).setScale(Math.min(1, (tabWidth - 16) / button.label.width));
+            if (this.model.achievements.hasUnclaimed(group)) {
+                const dot = this.add.circle(tabWidth / 2 - 10, -16, 4, 0xffd28a);
+                button.root.add(dot);
+                this._unclaimedDots.set(group, dot);
+                this.tweens.add({ targets: dot, alpha: 0.4, duration: 700, yoyo: true, repeat: -1 });
+            }
         });
 
+    }
+
+    _drawBookPage(boardLeft, boardWidth) {
+        const { top, bottom } = screenData;
+        const gap = 8;
         const entries = ACHIEVEMENTS.filter(entry => entry.group === this.group);
-        const gridTop = top + 102 * u;
-        const gridHeight = bottom - 57 * u - gridTop;
-        const columns = boardWidth >= 650 * u ? 2 : 1;
-        const rows = Math.max(1, Math.min(4, Math.floor((gridHeight + gap) / (108 * u + gap))));
+        const gridTop = top + 173;
+        const gridHeight = bottom - 90 - gridTop;
+        const columns = boardWidth >= 650 ? 2 : 1;
+        const rows = Math.max(1, Math.min(3, Math.floor((gridHeight + gap) / (142 + gap))));
         const perPage = rows * columns;
         const pages = Math.ceil(entries.length / perPage);
         this.page = Math.min(this.page, pages - 1);
         const cardWidth = (boardWidth - (columns - 1) * gap) / columns;
-        const cardHeight = Math.min(144 * u, (gridHeight - (rows - 1) * gap) / rows);
+        const cardHeight = Math.min(170, (gridHeight - (rows - 1) * gap) / rows);
         entries.slice(this.page * perPage, (this.page + 1) * perPage).forEach((entry, i) => {
             this.drawCard(entry, boardLeft + (i % columns) * (cardWidth + gap),
                 gridTop + Math.floor(i / columns) * (cardHeight + gap), cardWidth, cardHeight);
         });
-        if (pages <= 1) return;
+        return pages;
+    }
+
+    _drawPageNavigation(pages) {
+        const { bottom, left, width } = screenData;
         const center = left + width / 2;
-        this.add.text(center, bottom - 27 * u, `${this.page + 1} / ${pages}`,
+        this.add.text(center, bottom - 46, `${this.page + 1} / ${pages}`,
             uiText(16, UI.colors.muted)).setOrigin(0.5);
         for (const direction of [-1, 1]) {
             const next = this.page + direction;
-            createButton(this, { x: center + direction * 72 * u, y: bottom - 27 * u,
-                width: 54 * u, height: 40 * u, text: direction < 0 ? '‹' : '›', fontSize: 24,
+            createButton(this, { x: center + direction * 90, y: bottom - 46,
+                width: 76, height: 72, text: direction < 0 ? '‹' : '›', fontSize: 24,
                 enabled: next >= 0 && next < pages, onPress: () => this.navigate(this.group, next) });
         }
     }
@@ -87,69 +148,123 @@ export class AchievementsScene extends CommonScene {
     navigate(group, page) {
         this.group = group;
         this.page = page;
-        this.sounds.click.play({ volume: 0.2 });
+        this.sounds.click.play({ volume: 0.3 });
         this.renderBook();
     }
 
     drawCard(entry, x, y, width, height) {
-        const u = uiUnit();
         const book = this.model.achievements;
         const words = this._translationTexts;
         const earned = book.unlocked.has(entry.id);
         const progress = book.progress(entry);
         const root = this.add.container(x, y);
-        const surface = this.add.graphics().fillStyle(earned ? 0x294538 : 0x1d3534)
-            .lineStyle(u, earned ? 0xc69d59 : 0x3a524d)
-            .fillRoundedRect(0, 0, width, height, 9 * u).strokeRoundedRect(0, 0, width, height, 9 * u);
+        const surface = this.add.graphics();
+        const paintCard = claimed => {
+            const pending = earned && !claimed;
+            surface.clear().fillStyle(pending ? 0x344536 : claimed ? 0x233c3f : 0x1d3534)
+                .lineStyle(pending ? 2 : 1, pending ? 0xeac175 : claimed ? 0x608c87 : 0x3a524d)
+                .fillRoundedRect(0, 0, width, height, 9).strokeRoundedRect(0, 0, width, height, 9);
+        };
+        const claimed = earned && this.model.claimedAchievements.has(entry.id);
+        paintCard(claimed);
         root.add(surface);
-        const pad = 12 * u;
-        const size = Math.min(104 * u, height - pad * 2, width * 0.24);
+        const pad = 12;
+        const size = Math.min(104, height - pad * 2, width * 0.24);
         drawAchievementArt(this, root, entry, pad + size / 2, height / 2, size);
         const start = size + pad * 2;
         const available = width - start - pad;
         const reward = this.add.text(width - pad, pad, String(entry.reward), uiText(16, UI.colors.accent)).setOrigin(1, 0);
-        root.add([reward, createCrystal(this, reward.x - reward.width - 12 * u, pad + reward.height / 2, 20 * u)]);
+        const gem = createCrystal(this, reward.x - reward.width - 12, pad + reward.height / 2, 20);
+        root.add([reward, gem]);
+        reward.setVisible(!claimed);
+        gem.setVisible(!claimed);
         const title = this.add.text(start, pad, words.names[entry.id], {
-            ...uiText(19, earned ? '#f2d392' : UI.colors.text), fontStyle: 'bold', wordWrap: { width: available - reward.width - 30 * u },
+            ...uiText(23, earned && !claimed ? '#f2d392' : UI.colors.text), fontStyle: 'bold', wordWrap: { width: claimed ? available : available - reward.width - 30 },
         });
         let description = words.conditions[entry.metric].replace('{n}', entry.goal);
         if (entry.metric === 'mission') {
             description = entry.location ? description.replace('{city}',
                 getSceneTexts(this, SCENE_NAMES.CAMPAIGN)[`LEVEL_${entry.goal}_NAME`]) : words.finale;
         }
-        root.add([title, this.add.text(start, title.y + title.height + 3 * u, description, {
-            ...uiText(14, UI.colors.muted), wordWrap: { width: available },
+        if (entry.metric === 'voicesMission' && entry.goal === DLC_LEVELS.length) {
+            description = words.voicesFinale;
+        }
+        root.add([title, this.add.text(start, title.y + title.height + 3, description, {
+            ...uiText(21, UI.colors.muted), wordWrap: { width: available },
         })]);
         if (earned) {
-            const claimed = this.model.claimedAchievements.has(entry.id);
-            const label = this.add.text(start, height - pad, claimed ? words.claimed : words.claim,
-                { ...uiText(15, claimed ? UI.colors.muted : '#ffe1a1'), fontStyle: 'bold' }).setOrigin(0, 1);
-            root.add(label);
-            if (!claimed) {
-                const hit = this.add.zone(0, 0, width, height).setOrigin(0).setInteractive({ useHandCursor: true });
-                root.add(hit);
-                hit.once('pointerup', () => {
-                    if (!this.model.claimAchievement(entry.id)) return;
-                    hit.disableInteractive();
-                    label.setText(words.claimed).setColor(UI.colors.muted);
-                    this._wallet.setText(String(this.model.money));
-                    this._walletGem.x = this._wallet.getBounds().left - 14 * u;
-                    this.sounds.click.play({ volume: 0.2 });
-                    const crystal = createCrystal(this, x + pad + size / 2, y + height / 2, size * 0.75);
-                    this.tweens.add({ targets: crystal, y: crystal.y - 18 * u, duration: 210, ease: 'Sine.Out',
-                        onComplete: () => this.tweens.add({ targets: crystal, x: this._walletGem.x, y: this._walletGem.y,
-                            scaleX: this._walletGem.scaleX, scaleY: this._walletGem.scaleY,
-                            duration: 650, ease: 'Cubic.InOut', onComplete: () => crystal.destroy() }) });
-                });
-            }
+            const rewardOrigin = { x: x + pad + size / 2, y: y + height / 2, size: size * 0.75 };
+            this._drawClaimControl(root, entry.id, { start, pad, width, height, rewardOrigin, claimed,
+                onClaim: () => {
+                    paintCard(true);
+                    reward.setVisible(false);
+                    gem.setVisible(false);
+                    title.setColor(UI.colors.text);
+                } });
             return;
         }
-        const barWidth = available - 57 * u;
-        const barY = height - 17 * u;
-        surface.fillStyle(0x0c2221).fillRect(start, barY, barWidth, 5 * u);
-        surface.fillStyle(earned ? 0xe6bd72 : 0x83c9a1).fillRect(start, barY, barWidth * progress, 5 * u);
-        root.add(this.add.text(width - pad, barY + 2 * u,
+        const barWidth = available - 57;
+        const barY = height - 17;
+        surface.fillStyle(0x0c2221).fillRect(start, barY, barWidth, 5);
+        surface.fillStyle(0x83c9a1).fillRect(start, barY, barWidth * progress, 5);
+        root.add(this.add.text(width - pad, barY + 2,
             Math.floor((progress + Number.EPSILON) * 100) + '%',
             uiText(14, earned ? UI.colors.accent : UI.colors.text)).setOrigin(1, 0.5));
+    }
+
+    _drawClaimControl(root, id, { start, pad, width, height, rewardOrigin, claimed, onClaim }) {
+        const words = this._translationTexts;
+        const badge = this.add.graphics();
+        const check = this.add.graphics().lineStyle(2, 0xb6e1d2)
+            .beginPath().moveTo(start + 9, height - pad - 10)
+            .lineTo(start + 13, height - pad - 6).lineTo(start + 20, height - pad - 14).strokePath();
+        const label = this.add.text(0, height - pad - 10, '',
+            { ...uiText(15), fontStyle: 'bold' }).setOrigin(0, 0.5);
+        root.add([badge, check, label]);
+        const paintStatus = received => {
+            check.setVisible(received);
+            label.setX(start + (received ? 26 : 10)).setText(received ? words.claimed : words.claim)
+                .setColor(received ? '#b6e1d2' : '#21190e');
+            badge.clear().fillStyle(received ? 0x294b4e : 0xeac175)
+                .fillRoundedRect(start, height - pad - 21, label.x - start + label.width + 10, 22, 6);
+        };
+        paintStatus(claimed);
+        if (claimed) {
+            return;
+        }
+
+        const hit = this.add.zone(0, 0, width, height).setOrigin(0).setInteractive({ useHandCursor: true });
+        root.add(hit);
+        hit.once('pointerup', () => {
+            if (!this.model.claimAchievement(id)) {
+                return;
+            }
+            hit.disableInteractive();
+            if (!this.model.achievements.hasUnclaimed(this.group)) {
+                const dot = this._unclaimedDots.get(this.group);
+                if (dot) {
+                    this.tweens.killTweensOf(dot);
+                    dot.setVisible(false);
+                }
+            }
+            onClaim();
+            paintStatus(true);
+            this._wallet.setText(String(this.model.money));
+            this._layoutBookBalance();
+            this.sound.play(SOUND_KEYS.COIN_REWARD, { volume: 0.2 });
+            this._animateClaim(rewardOrigin);
+        });
+    }
+
+    _animateClaim({ x, y, size }) {
+        const crystal = createCrystal(this, x, y, size);
+        this.tweens.add({
+            targets: crystal, y: y - 18, duration: 210, ease: 'Sine.Out',
+            onComplete: () => this.tweens.add({
+                targets: crystal, x: this._walletGem.x, y: this._walletGem.y,
+                scaleX: this._walletGem.scaleX, scaleY: this._walletGem.scaleY,
+                duration: 650, ease: 'Cubic.InOut', onComplete: () => crystal.destroy(),
+            }),
+        });
     }
 }

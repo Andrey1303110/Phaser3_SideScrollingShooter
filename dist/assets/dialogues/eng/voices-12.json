@@ -1,0 +1,26 @@
+[
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Vologda next. Their reserves arrived later than usual on the last sortie. I need to know: have we really disrupted their coordination, or are they staging another performance for us?"
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "The delay is real. Requests took a new route and their numbers changed. Vologda took over the load and can’t keep up. I checked it against aircraft movements, not just a convincing diagram.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "Give one job to three backups and somebody ends up waiting. Here they’re waiting for confirmation. We can use that pause before they reorganise. The receiver is set to monitor all three channels.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Then we intercept the group covering the overloaded node. Marta, check the receiver when we return; it rattled on landing yesterday. The dragon blames your spoon, but I’ve already found mine."
+    }
+]

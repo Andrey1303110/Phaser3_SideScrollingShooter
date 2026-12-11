@@ -2,9 +2,10 @@ import languageCatalog from '../../assets/texts/languages.json';
 import { refreshDragonAppearance } from '../dragonAppearance';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXT_KEYS } from '../identifiers';
 import { CommonScene } from './CommonScene';
-import { SCENE_NAMES } from '../constants';
-import { screenData, setEndpoints } from '../Utils';
+import { MOVEMENT_CONTROL_MODES, SCENE_NAMES } from '../constants';
+import { screenData } from '../Utils';
 import { UI, uiText, createButton, createBackArrow } from '../ui';
+import { onViewportResize } from '../viewport';
 
 export class SettingsScene extends CommonScene {
     constructor() {
@@ -14,15 +15,11 @@ export class SettingsScene extends CommonScene {
     create() {
         this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK) };
         this._confirmingReset = false;
+        this._choosingMovement = false;
         this._changingLanguage = false;
         this._status = '';
         this._render();
-        const resize = () => {
-            setEndpoints();
-            this._render();
-        };
-        this.scale.on(LIFECYCLE_EVENTS.RESIZE, resize);
-        this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, () => this.scale.off(LIFECYCLE_EVENTS.RESIZE, resize));
+        this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, () => this._render()));
     }
 
     _render() {
@@ -30,102 +27,162 @@ export class SettingsScene extends CommonScene {
         this._createBg();
         this.add.rectangle(this.cameras.main.centerX, this.cameras.main.centerY,
             this.cameras.main.width, this.cameras.main.height, 0x102323, 0.88);
-        const u = screenData.width / document.body.clientWidth;
-        this._unit = u;
-        const width = Math.min(760 * u, screenData.width - 104 * u);
-        const height = Math.min(352 * u, screenData.height - 24 * u);
+        const width = Math.min(1020, screenData.width - 32);
+        const height = Math.min(584, screenData.height - 24);
         const x = (screenData.left + screenData.right) / 2;
         const y = (screenData.top + screenData.bottom) / 2;
         const left = x - width / 2;
         const top = y - height / 2;
         this._panel = { x, y, width, height };
         const panel = this.add.graphics();
-        panel.fillStyle(UI.colors.panel, 0.98).lineStyle(1.5 * u, UI.colors.border)
-            .fillRoundedRect(left, top, width, height, UI.panelRadius * u)
-            .strokeRoundedRect(left, top, width, height, UI.panelRadius * u);
-        this.add.text(left + UI.padding * u, top + UI.padding * u, this._getText(TEXT_KEYS.TITLE), {
+        panel.fillStyle(UI.colors.panel, 0.98).lineStyle(1.5, UI.colors.border)
+            .fillRoundedRect(left, top, width, height, UI.panelRadius)
+            .strokeRoundedRect(left, top, width, height, UI.panelRadius);
+        this.add.text(left + 101, top + 47, this._getText(TEXT_KEYS.TITLE), {
             ...uiText(UI.type.title),
+        }).setOrigin(0, 0.5);
+        this._backButton = createBackArrow(this, {
+            x: left + 49, y: top + 47,
+            canPress: () => !this._changingLanguage && !this._hasDialog,
         });
-        this._createBackArrow();
 
-        const columnWidth = (width - 56 * u) / 2;
-        const columnX = [left + UI.padding * u, left + width / 2 + 12 * u];
-        const gap = (height - 120 * u) / 3;
-        const rowY = index => top + 58 * u + gap * index;
-        [TEXT_KEYS.SOUND, TEXT_KEYS.FPS, TEXT_KEYS.LANGUAGE].forEach((key, index) => {
-            this.add.text(columnX[0], rowY(index), this._getText(key), {
-                ...uiText(UI.type.body),
-            });
-        });
-        const controlX = columnX[0] + columnWidth / 2;
-        this._soundButton = this._button(controlX, rowY(0) + 40 * u, columnWidth,
-            this._getText(this.model.soundEnabled ? TEXT_KEYS.ON : TEXT_KEYS.OFF), () => this._toggleSound());
-        this._fpsButton = this._button(controlX, rowY(1) + 40 * u, columnWidth,
-            this._getText(this.model.showFPS ? TEXT_KEYS.ON : TEXT_KEYS.OFF), () => {
-                this.model.setShowFPS(!this.model.showFPS);
-                this._status = this._getText(TEXT_KEYS.SAVED);
-                this._render();
-            });
-        this._languageButtons = {};
-        for (const [index, { id: lang, short }] of languageCatalog.languages.entries()) {
-            const buttonWidth = (columnWidth - (languageCatalog.languages.length - 1) * 8 * u) / languageCatalog.languages.length;
-            this._languageButtons[lang] = this._button(controlX + (index - (languageCatalog.languages.length - 1) / 2) * (buttonWidth + 8 * u),
-                rowY(2) + 40 * u, buttonWidth, short,
-                () => this._changeLanguage(lang), this.model.lang === lang ? 0x367c4b : 0x526b70);
+        const columnWidth = (width - 56) / 2;
+        const columnX = [left + UI.padding, left + width / 2 + 12];
+        const footerY = top + height - 48;
+        const firstRow = top + 95;
+        const rowHeight = (footerY - 49 - firstRow) / 4;
+        const rowY = index => {
+            return firstRow + (index + 0.5) * rowHeight;
+        };
+        this._controlHeight = Math.min(76, rowHeight - 9);
+        panel.lineStyle(1, UI.colors.border, 0.48)
+            .lineBetween(left + 16, firstRow, left + width - 16, firstRow)
+            .lineBetween(left + 16, footerY - 43, left + width - 16, footerY - 43);
+        this._renderGeneralSettings(columnX[0], columnWidth, rowY);
+        this._renderControlSettings(columnX[1], columnWidth, rowY);
+        this._renderFooter(columnX, columnWidth, footerY);
+        if (this._confirmingReset) {
+            this._createResetDialog();
         }
-        this.add.text(columnX[1], rowY(0), this._getText(TEXT_KEYS.AUTO_FIRE), uiText(UI.type.body));
-        this._autoFireButton = this._button(columnX[1] + columnWidth / 2, rowY(0) + 40 * u,
-            columnWidth, this._getText(this.model.autoFireEnabled ? TEXT_KEYS.ON : TEXT_KEYS.OFF), () => {
-                this.model.setAutoFireEnabled(!this.model.autoFireEnabled);
-                this._status = this._getText(TEXT_KEYS.SAVED);
+        else if (this._choosingMovement) {
+            this._createMovementDialog();
+        }
+    }
+
+    get _hasDialog() {
+        return this._confirmingReset || this._choosingMovement;
+    }
+
+    _renderGeneralSettings(left, width, rowY) {
+        this._soundButton = this._toggleRow(left, rowY(0), width, TEXT_KEYS.SOUND, this.model.soundEnabled,
+            () => this._toggleSound());
+        this._fpsButton = this._toggleRow(left, rowY(1), width, TEXT_KEYS.FPS, this.model.showFPS, () => {
+            this.model.setShowFPS(!this.model.showFPS);
+            this._status = this._getText(TEXT_KEYS.SAVED);
+            this._render();
+        });
+        this._drawSettingLabel(left, rowY(2), width, TEXT_KEYS.LANGUAGE);
+
+        const gap = 4;
+        const languages = languageCatalog.languages;
+        const controlsWidth = width * 0.56;
+        const buttonWidth = (controlsWidth - (languages.length - 1) * gap) / languages.length;
+        this._languageButtons = {};
+        for (const [index, { id, short }] of languages.entries()) {
+            const x = left + width - controlsWidth + (buttonWidth + gap) * index + buttonWidth / 2;
+            this._languageButtons[id] = this._button(x, rowY(2), buttonWidth, short,
+                () => this._changeLanguage(id), this.model.lang === id ? 'primary' : 'secondary');
+        }
+        this._graphicsSlider = this._createSlider(left, rowY(3), width, TEXT_KEYS.GRAPHICS_QUALITY,
+            Number(this.model.highGraphics), value => this.model.setHighGraphics(Boolean(value)),
+            [this._getText(TEXT_KEYS.GRAPHICS_STANDARD), this._getText(TEXT_KEYS.GRAPHICS_HIGH)]);
+    }
+
+    _renderControlSettings(left, width, rowY) {
+        this._autoFireButton = this._toggleRow(left, rowY(0), width, TEXT_KEYS.AUTO_FIRE, this.model.autoFireEnabled, () => {
+            this.model.setAutoFireEnabled(!this.model.autoFireEnabled);
+            this._status = this._getText(TEXT_KEYS.SAVED);
+            this._render();
+        });
+        const mode = this.model.movementControl;
+        const buttonWidth = width * 0.56;
+        this._drawSettingLabel(left, rowY(1), width, TEXT_KEYS.MOVEMENT_CONTROL);
+        this._button(left + width - buttonWidth / 2, rowY(1), buttonWidth,
+            this._getText(`MOVEMENT_${mode.toUpperCase()}`) + ' ▾', () => {
+                this._choosingMovement = true;
                 this._render();
-            });
+            }, 'primary');
         this._opacitySliders = {
-            joystick: this._createOpacitySlider(columnX[1], rowY(1), columnWidth,
+            joystick: this._createSlider(left, rowY(2), width,
                 TEXT_KEYS.JOYSTICK_OPACITY, this.model.joystickOpacity, value => this.model.setJoystickOpacity(value)),
-            fire: this._createOpacitySlider(columnX[1], rowY(2), columnWidth,
+            fire: this._createSlider(left, rowY(3), width,
                 TEXT_KEYS.FIRE_BUTTON_OPACITY, this.model.fireButtonOpacity, value => this.model.setFireButtonOpacity(value)),
         };
-        const footerY = top + height - 34 * u;
-        this.add.text(columnX[0], footerY, this._getText(TEXT_KEYS.PROGRESS), uiText()).setOrigin(0, 0.5);
-        this._resetButton = this._button(columnX[1] + columnWidth / 2, footerY, columnWidth,
+    }
+
+    _toggleRow(x, y, width, label, active, onPress) {
+        this._drawSettingLabel(x, y, width, label);
+        const buttonWidth = width * 0.56;
+        return this._button(x + width - buttonWidth / 2, y, buttonWidth,
+            this._getText(active ? TEXT_KEYS.ON : TEXT_KEYS.OFF), onPress, active ? 'primary' : 'secondary');
+    }
+
+    _drawSettingLabel(x, y, width, key) {
+        this.add.text(x, y, this._getText(key), {
+            ...uiText(22), wordWrap: { width: width * 0.44 - 8 },
+        }).setOrigin(0, 0.5);
+    }
+
+    _renderFooter([leftColumn, rightColumn], columnWidth, footerY) {
+        const { x, y, width, height } = this._panel;
+        this.add.text(leftColumn, footerY, this._getText(TEXT_KEYS.PROGRESS), uiText()).setOrigin(0, 0.5);
+        this._resetButton = this._button(rightColumn + columnWidth / 2, footerY, columnWidth,
             this._getText(TEXT_KEYS.RESET), () => {
                 this._confirmingReset = true;
                 this._render();
-            }, 0xa34537);
-        this._statusText = this.add.text(left + width - 16 * u, top + 30 * u, this._status, {
+            }, 'danger');
+        this._statusText = this.add.text(x + width / 2 - 16, y - height / 2 + 47, this._status, {
             ...uiText(UI.type.caption, UI.colors.accent),
         }).setOrigin(1, 0.5);
-        if (this._confirmingReset) this._createResetDialog();
     }
 
-    _createOpacitySlider(x, y, width, textKey, value, onChange) {
-        const u = this._unit;
-        this.add.text(x, y, this._getText(textKey), {
-            ...uiText(UI.type.caption), wordWrap: { width: width - 54 * u },
+    _createSlider(x, y, width, textKey, value, onChange, endpoints) {
+        this.add.text(x, y - 25, this._getText(textKey), {
+            ...uiText(21), wordWrap: { width: width - 60 },
         });
-        const valueText = this.add.text(x + width, y, '', uiText(UI.type.caption, UI.colors.accent))
+        const valueText = endpoints ? null : this.add.text(x + width, y - 25, '', uiText(21, UI.colors.accent))
             .setOrigin(1, 0);
-        const trackY = y + 46 * u;
-        const trackX = x + 10 * u;
-        const trackWidth = width - 20 * u;
+        const trackY = y + 16;
+        const labels = (endpoints ?? []).map((label, index) =>
+            this.add.text(x + index * width, trackY, label, uiText(19)).setOrigin(index, 0.5));
+        const trackX = x + (labels[0] ? labels[0].width + 22 : 10);
+        const trackEnd = x + width - (labels[1] ? labels[1].width + 22 : 10);
+        const trackWidth = trackEnd - trackX;
         const track = this.add.graphics();
-        const thumb = this.add.circle(0, trackY, 9 * u, 0xe4c284);
+        const thumb = this.add.circle(0, trackY, 12, 0xe4c284).setStrokeStyle(1, 0xffe3aa);
         const draw = () => {
-            track.clear().fillStyle(UI.colors.secondary)
-                .fillRoundedRect(trackX, trackY - 3 * u, trackWidth, 6 * u, 3 * u);
-            if (value > 0) track.fillStyle(UI.colors.primary)
-                .fillRoundedRect(trackX, trackY - 3 * u, trackWidth * value, 6 * u, 3 * u);
+            track.clear().fillStyle(0x102827)
+                .fillRoundedRect(trackX, trackY - 3, trackWidth, 6, 3);
+            if (value > 0) {
+                track.fillStyle(0x78b796)
+                    .fillRoundedRect(trackX, trackY - 3, trackWidth * value, 6, 3);
+            }
             thumb.x = trackX + trackWidth * value;
-            valueText.setText(`${Math.round(value * 100)}%`);
+            valueText?.setText(`${Math.round(value * 100)}%`);
+            labels.forEach((label, index) => label.setColor(index === value ? UI.colors.accent : UI.colors.muted));
         };
-        const hitArea = this.add.zone(x + width / 2, trackY, width, 44 * u)
+        const hitArea = this.add.zone(x + width / 2, y + 1, width, this._controlHeight)
             .setInteractive({ useHandCursor: true });
         this.input.setDraggable(hitArea);
         const update = pointer => {
-            if (this._changingLanguage || this._confirmingReset) return;
-            const next = Math.round(Phaser.Math.Clamp((pointer.worldX - trackX) / trackWidth, 0, 1) * 100) / 100;
-            if (next === value) return;
+            if (this._changingLanguage || this._hasDialog) {
+                return;
+            }
+            const steps = endpoints ? 1 : 100;
+            const next = Math.round(Phaser.Math.Clamp((pointer.worldX - trackX) / trackWidth, 0, 1) * steps) / steps;
+            if (next === value) {
+                return;
+            }
             value = next;
             onChange(value);
             draw();
@@ -138,16 +195,15 @@ export class SettingsScene extends CommonScene {
         return { hitArea, thumb, valueText };
     }
 
-    _createBackArrow() {
-        this._backButton = createBackArrow(this, { canPress: () => !this._changingLanguage });
-    }
-
-    _button(x, y, width, text, action, color = UI.colors.primary, parent) {
+    _button(x, y, width, text, action, variant, parent) {
         return createButton(this, {
-            x, y, width, height: 40 * this._unit, text, parent,
-            variant: color === 0xa34537 ? 'danger' : color === 0x526b70 ? 'secondary' : 'primary',
-            canPress: () => !this._changingLanguage,
-            onPress: () => { this.sounds.click.play({ volume: 0.2 }); action(); },
+            x, y, width, height: parent ? 76 : this._controlHeight,
+            text, parent, variant, fontSize: 24,
+            canPress: () => !this._changingLanguage && (!this._hasDialog || Boolean(parent)),
+            onPress: () => {
+                this.sounds.click.play({ volume: 0.3 });
+                action();
+            },
         });
     }
 
@@ -159,41 +215,77 @@ export class SettingsScene extends CommonScene {
     }
 
     _changeLanguage(lang) {
-        if (lang === this.model.lang) return;
+        if (lang === this.model.lang) {
+            return;
+        }
         this._changingLanguage = true;
         this.model.setLang(lang);
         this.scene.start(SCENE_NAMES.PRELOAD, { returnTo: SCENE_NAMES.SETTINGS });
     }
 
+    _createMovementDialog() {
+        const { x, y } = this._panel;
+        const width = Math.min(this._panel.width, 520);
+        const height = 426;
+        const top = y - height / 2;
+        const layer = this.add.container().setDepth(10);
+        const close = () => {
+            this._choosingMovement = false;
+            this._render();
+        };
+        const cover = this.add.rectangle(x, y, screenData.width, screenData.height, 0x101c21, 0.75)
+            .setInteractive();
+        cover.on(INPUT_EVENTS.POINTERUP, close);
+        const panel = this.add.graphics().fillStyle(UI.colors.panel).lineStyle(1.5, UI.colors.border)
+            .fillRoundedRect(x - width / 2, top, width, height, UI.panelRadius)
+            .strokeRoundedRect(x - width / 2, top, width, height, UI.panelRadius);
+        const title = this.add.text(x, top + 33, this._getText(TEXT_KEYS.MOVEMENT_CONTROL),
+            uiText(UI.type.section)).setOrigin(0.5);
+        layer.add([cover, panel, this.add.zone(x, y, width, height).setInteractive(), title]);
+
+        MOVEMENT_CONTROL_MODES.forEach((mode, index) => {
+            const selected = mode === this.model.movementControl;
+            const label = this._getText(`MOVEMENT_${mode.toUpperCase()}`);
+            this._button(x, top + 96 + index * 85, width - 32, selected ? '✓ ' + label : label, () => {
+                if (!selected) {
+                    this.model.setMovementControl(mode);
+                    this._status = this._getText(TEXT_KEYS.SAVED);
+                }
+                close();
+            }, selected ? 'primary' : 'secondary', layer);
+        });
+        this._button(x, top + 364, width - 32, this._getText(TEXT_KEYS.CANCEL), close, 'secondary', layer);
+    }
+
     _createResetDialog() {
-        const { x, y, width } = this._panel;
-        const u = this._unit;
+        const { x, y } = this._panel;
+        const width = Math.min(this._panel.width, 650);
         const layer = this.add.container().setDepth(10);
         const cover = this.add.rectangle(x, y, screenData.width, screenData.height, 0x101c21, 0.75)
             .setInteractive();
         const background = this.add.graphics().fillStyle(UI.colors.panel)
-            .fillRoundedRect(x - width / 2, y - 112 * u, width, 224 * u, UI.panelRadius * u);
-        const title = this.add.text(x, y - 84 * u, this._getText(TEXT_KEYS.CONFIRM_TITLE), {
+            .fillRoundedRect(x - width / 2, y - 148, width, 296, UI.panelRadius);
+        const title = this.add.text(x, y - 109, this._getText(TEXT_KEYS.CONFIRM_TITLE), {
             ...uiText(UI.type.title), fontStyle: 'bold',
         }).setOrigin(0.5);
-        const message = this.add.text(x, y - 43 * u, this._getText(TEXT_KEYS.CONFIRM_BODY), {
-            ...uiText(), align: 'center',
-            wordWrap: { width: width - 40 * u },
+        const message = this.add.text(x, y - 65, this._getText(TEXT_KEYS.CONFIRM_BODY), {
+            ...uiText(24), align: 'center',
+            wordWrap: { width: width - 40 },
         }).setOrigin(0.5, 0);
         layer.add([cover, background, title, message]);
-        const buttonWidth = (width - 52 * u) / 2;
-        this._cancelButton = this._button(x - (buttonWidth + 12 * u) / 2, y + 74 * u,
+        const buttonWidth = (width - 52) / 2;
+        this._cancelButton = this._button(x - (buttonWidth + 12) / 2, y + 88,
             buttonWidth, this._getText(TEXT_KEYS.CANCEL), () => {
                 this._confirmingReset = false;
                 this._render();
-            }, 0x526b70, layer);
-        this._confirmButton = this._button(x + (buttonWidth + 12 * u) / 2, y + 74 * u,
+            }, 'secondary', layer);
+        this._confirmButton = this._button(x + (buttonWidth + 12) / 2, y + 88,
             buttonWidth, this._getText(TEXT_KEYS.RESET), () => {
                 this.model.resetProgress();
                 refreshDragonAppearance(this);
                 this._confirmingReset = false;
                 this._status = this._getText(TEXT_KEYS.RESET_DONE);
                 this._render();
-            }, 0xa34537, layer);
+            }, 'danger', layer);
     }
 }

@@ -34,10 +34,15 @@ const beats = Array.from({ length: 12 }, (_, index) => {
     };
 });
 
-const wingCrop = [635, 768, 1222, 1180];
-const wingRoot = [1189, 1147];
-const wingWrist = [1086, 858];
-const wingTip = [652, 858];
+const originalWing = {
+    crop: [635, 768, 1222, 1180], root: [1189, 1147], wrist: [1086, 858], tip: [652, 858],
+};
+const finalForm = {
+    crop: [42, 8, 915, 810], lip: [863, 301], tail: 55, sole: 792,
+};
+const finalWing = {
+    crop: [940, 87, 1880, 767], root: [1847, 704], wrist: [1701, 216], tip: [958, 249],
+};
 const clamp = value => Math.min(1, Math.max(0, value));
 
 function elderPigment(source, width) {
@@ -59,7 +64,7 @@ function elderPigment(source, width) {
     return pixels;
 }
 
-function paintFrame(source, width, frame, form, beat) {
+function paintFrame(source, width, frame, form, beat, wing = originalWing) {
     const outWidth = frame.w * scale;
     const outHeight = frame.h * scale;
     const out = Buffer.alloc(outWidth * outHeight * 4);
@@ -81,6 +86,7 @@ function paintFrame(source, width, frame, form, beat) {
     }
 
     function drawWing(far) {
+        const { crop: wingCrop, root: wingRoot, wrist: wingWrist, tip: wingTip } = wing;
         // Shared shoulder pivots keep the wingspan consistent across upgrades.
         const ox = far ? 176 : 165;
         const oy = far ? 138 : 143;
@@ -123,22 +129,43 @@ function paintFrame(source, width, frame, form, beat) {
         .resize(frame.w, frame.h).png().toBuffer();
 }
 
-async function packFlight() {
+async function packFlight(finalOnly) {
     const atlas = JSON.parse(await fs.readFile(path.join(sprites, 'dragon.json'), 'utf8'));
-    const { data, info } = await sharp(path.join(__dirname, 'flight-parts.png')).raw().toBuffer({ resolveWithObject: true });
-    const elder = elderPigment(data, info.width);
+    const readParts = name => sharp(path.join(__dirname, name)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const original = finalOnly ? null : await readParts('flight-parts.png');
+    const final = await readParts('final-form-parts.png');
+    const elder = original && elderPigment(original.data, original.info.width);
     const layers = [];
+    const destination = path.join(sprites, 'dragon.png');
+    const { w: width, h: height } = atlas.meta.size;
+    const preservedHeight = finalOnly ? atlas.frames.find(({ filename }) => filename === 'age6-1').frame.y : 0;
     for (const { filename, frame } of atlas.frames) {
         const [, row, column] = /^age(\d+)-(\d+)$/.exec(filename);
         const age = Number(row);
-        const isElder = age === forms.length;
-        const input = await paintFrame(isElder ? elder : data, info.width, frame,
-            forms[isElder ? age - 1 : age], beats[Number(column) - 1]);
-        layers.push({ input, left: frame.x, top: frame.y });
+        const beat = beats[Number(column) - 1];
+        let input;
+        if (age === forms.length + 1) {
+            input = await paintFrame(final.data, final.info.width, frame, finalForm, beat, finalWing);
+        } else if (original) {
+            const isElder = age === forms.length;
+            input = await paintFrame(isElder ? elder : original.data, original.info.width, frame,
+                forms[isElder ? age - 1 : age], beat);
+        } else {
+            continue;
+        }
+        layers.push({ input, left: frame.x, top: frame.y - preservedHeight });
     }
-    await sharp({ create: { width: atlas.meta.size.w, height: atlas.meta.size.h,
-        channels: 4, background: '#00000000' } })
-        .composite(layers).png({ palette: true, quality: 97, effort: 9, dither: 0.32 }).toFile(path.join(sprites, 'dragon.png'));
+    const sheet = sharp({ create: { width, height: height - preservedHeight, channels: 4, background: '#00000000' } })
+        .composite(layers);
+    if (finalOnly) {
+        const originalRows = await sharp(destination)
+            .extract({ left: 0, top: 0, width, height: preservedHeight }).ensureAlpha().raw().toBuffer();
+        const finalRow = await sheet.raw().toBuffer();
+        await sharp(Buffer.concat([originalRows, finalRow]), { raw: { width, height, channels: 4 } })
+            .png({ compressionLevel: 9 }).toFile(destination);
+    } else {
+        await sheet.png({ compressionLevel: 9 }).toFile(destination);
+    }
 }
 
 // ICO directory followed by a PNG for each resolution.
@@ -174,4 +201,6 @@ async function packIcons() {
     await fs.writeFile(path.join(root, 'favicon.ico'), ico(sizes, await Promise.all(sizes.map(render))));
 }
 
-Promise.all(process.argv.includes('--flight-only') ? [packFlight()] : [packFlight(), packIcons()]).catch(error => { console.error(error); process.exitCode = 1; });
+const finalOnly = process.argv.includes('--final-form-only');
+Promise.all(finalOnly || process.argv.includes('--flight-only') ? [packFlight(finalOnly)] : [packFlight(false), packIcons()])
+    .catch(error => { console.error(error); process.exitCode = 1; });

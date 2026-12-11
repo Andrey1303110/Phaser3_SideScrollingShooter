@@ -1,0 +1,26 @@
+[
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "Inspection complete. No wing damage, guard replaced, spare fittings labelled. The dragon only let me work after I put the cold tools away. A demanding customer, but at least he makes his complaints clear.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "I found a remote copy of the queue in Irkutsk. It’s still preparing packets, though some nodes no longer answer. Leave it intact and Kontur will send those orders again as soon as communication returns.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "chief_commander",
+        "voice": "Finley",
+        "language": "en",
+        "text": "After this sortie we begin isolating the centre. Intelligence has confirmed the remaining backup routes. Your task is to prevent the defending aircraft from holding this channel long enough to transfer the queue."
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "We launch after one last communications check. Daryna, report immediately if that copy moves to another route. This time we know what to watch for. We won’t leave them another way to start over."
+    }
+]

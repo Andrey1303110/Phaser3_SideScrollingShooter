@@ -1,43 +1,46 @@
 import { TIMING } from '../timing';
 import { resourceKey } from '../identifiers';
 import { DialogBox } from './DialogBox';
-import { config } from '../main';
 import { DEPTH_LAYERS } from '../constants';
 import { delayInMSec, tweenPromise } from '../Utils';
+import { onViewportResize, resizeOverlay } from '../viewport';
 
 const MIN_SHOW_DURATION = TIMING.DIALOG_BOX_CONTROLLER.DEFAULT_MIN_SHOW_DURATION_MS;
 const READING_MS_PER_CHARACTER = TIMING.DIALOG_BOX_CONTROLLER.DEFAULT_READING_MS_PER_CHARACTER_MS;
-const SHOW_DELAY = TIMING.DIALOG_BOX_CONTROLLER.DEFAULT_SHOW_DELAY_MS;
+const NEXT_LINE_DELAY = TIMING.DIALOG_BOX_CONTROLLER.NEXT_LINE_DELAY_MS;
 
 export class DialogBoxController {
     constructor(scene) {
         this._scene = scene;
         
-        this._darkBg = this._scene.add.rectangle(config.width * 0.5, config.height * 0.5, config.width, config.height, '0x000000', 0.6).setAlpha(0);
+        this._darkBg = scene.add.rectangle(0, 0, 1, 1, 0x000000, 0.6).setAlpha(0);
+        const layout = () => resizeOverlay(this._darkBg);
+        layout();
+        this._darkBg.once(Phaser.GameObjects.Events.DESTROY, onViewportResize(scene, layout));
+    }
+
+    get showing() {
+        return this._darkBg.depth === DEPTH_LAYERS.COVER_SCREEN;
     }
 
     /**
-     * @param {number} level 
+     * @param {number|string} level Dialogue identifier from dialogueCatalog.json.
      */
-    async flowShow(level, lines) {
-        if (lines) this._data = lines;
-        else this._setData(level);
-
-        if (!this._data) {
+    async flowShow(level) {
+        const lines = this._scene.cache.json.get(resourceKey.dialogues(level));
+        if (!lines?.length) {
             return;
         }
         
         await this._toggleShowingBg(true);
-
-        const dialogsCount = this._data.length;
-        for (let i = 0; i < dialogsCount; i++) {
-            const isLast = i === dialogsCount-1;
-            const dialogData = this._data[i];
+        for (const [index, dialogData] of lines.entries()) {
             const dialogBox = new DialogBox(this._scene, dialogData);
-            await this._playShowingDialog(dialogBox, level, i, dialogData.text);
-
-            if (isLast) {
-                await delayInMSec(this._scene, SHOW_DELAY);
+            const finished = await this._playLine(dialogBox, level, index, dialogData.text);
+            const exit = dialogBox.showExit();
+            if (finished && index < lines.length - 1) {
+                await Promise.all([exit, delayInMSec(this._scene, NEXT_LINE_DELAY)]);
+            } else {
+                await exit;
             }
         }
 
@@ -65,27 +68,41 @@ export class DialogBoxController {
         }
     }
 
-    async _playShowingDialog(dialogBox, levelIndex, i, text) {
-        await dialogBox.showEnter();
-        
-        const soundName = resourceKey.voice(levelIndex, i, this._scene.model.lang);
+    async _playLine(dialogBox, levelIndex, index, text) {
+        const entering = dialogBox.showEnter();
+        if (index === 0) {
+            await entering;
+        }
+
+        const soundName = resourceKey.voice(levelIndex, index, this._scene.model.lang);
         const sound = this._scene.sounds[soundName];
-        const duration = Math.max(sound ? sound.duration * TIMING.DIALOG_BOX_CONTROLLER.VOICE_SECONDS_TO_MS : text.length * READING_MS_PER_CHARACTER, MIN_SHOW_DURATION);
-    
-        sound?.play();
-        await Promise.race([
-            dialogBox.resolver.wait(),
-            delayInMSec(this._scene, duration),
-        ]);
-        sound?.stop();
-        
-        await dialogBox.showExit();
+        const [finished] = await Promise.all([this._waitForLine(dialogBox, sound, text), entering]);
+        return finished;
     }
 
-    /**
-     * @param {number} fileId 
-     */
-    _setData(fileId) {
-        this._data = this._scene.cache.json.get(resourceKey.dialogues(fileId));
+    async _waitForLine(dialogBox, sound, text) {
+        const completeEvent = Phaser.Sound.Events.COMPLETE;
+        let finish;
+        const completed = new Promise(resolve => {
+            finish = () => resolve(true);
+        });
+        const audible = sound && this._scene.model.soundEnabled;
+        if (audible) {
+            sound.once(completeEvent, finish);
+        }
+        const playing = audible && sound.play();
+        const timeout = playing && sound.duration > 0
+            ? sound.duration * TIMING.DIALOG_BOX_CONTROLLER.VOICE_SECONDS_TO_MS + 1000
+            : Math.max(text.length * READING_MS_PER_CHARACTER, MIN_SHOW_DURATION);
+        const timer = this._scene.time.delayedCall(timeout, finish);
+        const finished = await Promise.race([completed, dialogBox.skipped.then(() => false)]);
+        timer.remove();
+        if (audible) {
+            sound.off(completeEvent, finish);
+        }
+        if (playing) {
+            sound.stop();
+        }
+        return finished;
     }
 }

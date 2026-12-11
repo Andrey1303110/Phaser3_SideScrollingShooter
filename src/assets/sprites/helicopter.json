@@ -83,6 +83,69 @@
         "w": 360,
         "h": 118
       }
+    },
+    {
+      "filename": "ka52",
+      "frame": {
+        "x": 0,
+        "y": 572,
+        "w": 400,
+        "h": 145
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 400,
+        "h": 145
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 145
+      }
+    },
+    {
+      "filename": "mi28",
+      "frame": {
+        "x": 0,
+        "y": 719,
+        "w": 400,
+        "h": 146
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 400,
+        "h": 146
+      },
+      "sourceSize": {
+        "w": 400,
+        "h": 146
+      }
+    },
+    {
+      "filename": "fpv",
+      "frame": {
+        "x": 0,
+        "y": 867,
+        "w": 136,
+        "h": 45
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 45
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 45
+      }
     }
   ],
   "meta": {
@@ -91,7 +154,7 @@
     "image": "helicopter.png",
     "size": {
       "w": 420,
-      "h": 570
+      "h": 912
     },
     "scale": "2"
   }

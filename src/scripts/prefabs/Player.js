@@ -2,7 +2,6 @@ import { TIMING } from '../timing';
 import { ANIMATION_KEYS, FRAME_KEYS, LIFECYCLE_EVENTS, TEXTURE_KEYS } from '../identifiers';
 import { screenData } from "../Utils";
 import { EVENTS } from "../constants";
-import { config } from "../main";
 import { Fires } from "./Fires";
 import { MovableObject } from "./MovableObject";
 import { CAMPAIGN_SKILL_BALANCE } from '../campaignSkills';
@@ -11,13 +10,15 @@ const PLAYER_TEXTURE_NAME = TEXTURE_KEYS.DRAGON;
 const ANIMATION_NAME = ANIMATION_KEYS.FLY;
 const FRAME_RATE = TIMING.PLAYER.DEFAULT_FRAME_RATE_FPS;
 const FRAME_DURATION = TIMING.PLAYER.FRAME_SECONDS_TO_MS / FRAME_RATE;
+const HORIZONTAL_INSET = 0.10;
+const VERTICAL_INSET = 0.12;
 
 export class Player extends MovableObject {
     constructor(data) {
         super({
             scene: data.scene,
             x: screenData.left,
-            y: config.height * 0.5,
+            y: screenData.height * 0.5,
             texture: PLAYER_TEXTURE_NAME,
             velocity: data.scene.model.player.velocity,
             scale: data.scene.model.player.scale,
@@ -38,8 +39,10 @@ export class Player extends MovableObject {
         this.weapon = data.weapon;
 
         this.scene.events.on(EVENTS.UPDATE, this._updateFrame, this);
+        this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.constrainMovement, this);
         this.once(LIFECYCLE_EVENTS.DESTROY, () => {
             this.scene.events.off(EVENTS.UPDATE, this._updateFrame, this);
+            this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.constrainMovement, this);
             this._reloadTimer?.remove();
             this._reloadTimer = null;
             this._tweenFlying?.stop();
@@ -60,9 +63,11 @@ export class Player extends MovableObject {
     }
 
     shooting() {
-        if (!this.active || !this.scene || this._controlsStopped || this.scene._blackBG) return;
-        if ((this.scene.model.autoFireEnabled || this.scene.cursors.space.isDown || this.scene.fireButton?.active) && !this._firesActivate) {
-            const tier = this.scene.fireSkillTier;
+        if (!this.active || !this.scene || this._controlsStopped || this.scene._blackBG) {
+            return;
+        }
+        if (!this._firesActivate && this.scene.controls.firing) {
+            const tier = this.scene.skills.fireTier;
             const targets = tier >= 2 ? CAMPAIGN_SKILL_BALANCE.piercingTargets : 1;
             if (tier && this._nextShotIsPair) {
                 this.fires.createFire(this, { direction: -1, targets });
@@ -77,7 +82,9 @@ export class Player extends MovableObject {
                 delay: this.weapon.reload,
                 callback: () => {
                     this._reloadTimer = null;
-                    if (!this.active || !this.scene) return;
+                    if (!this.active || !this.scene) {
+                        return;
+                    }
                     this._firesActivate = false;
                 }
             });
@@ -85,22 +92,27 @@ export class Player extends MovableObject {
     }
 
     move() {
-        if (this._controlsStopped) return;
-        this.body.setVelocity(0);
-
-        if (this.y < screenData.top + this.displayHeight / 1.5) {
-            this.y = screenData.top + this.displayHeight / 1.5;
-        } else if (this.y > screenData.bottom - this.displayHeight / 1.5) {
-            this.y = screenData.bottom - this.displayHeight / 1.5;
+        if (this._controlsStopped) {
+            return;
         }
+        this._handling();
+    }
 
-        if (this.x < screenData.left + this.displayWidth / 1.5) {
-            this.x = screenData.left + this.displayWidth / 1.5;
-        } else if (this.x > screenData.right - this.displayWidth / 1.5) {
-            this.x = screenData.right - this.displayWidth / 1.5;
+    constrainMovement() {
+        if (!this.active || !this.body || this._controlsStopped) {
+            return;
         }
-
-        this._handling(); 
+        const { left, right, top, bottom, width, height } = screenData;
+        const insetX = Math.min(width / 2, Math.max(this.displayWidth / 1.5,
+            Math.min(width * HORIZONTAL_INSET, height * 0.18)));
+        // Keep the dragon inside the vertical band used to spawn enemy aircraft.
+        const insetY = Math.min(height / 2, Math.max(this.displayHeight / 1.5, height * VERTICAL_INSET));
+        const x = Phaser.Math.Clamp(this.x, left + insetX, right - insetX);
+        const y = Phaser.Math.Clamp(this.y, top + insetY, bottom - insetY);
+        if (x !== this.x || y !== this.y) {
+            this.setPosition(x, y);
+            this.body.updateFromGameObject();
+        }
     }
 
     stopControls() {
@@ -178,18 +190,14 @@ export class Player extends MovableObject {
             offset: isDown ? 0 : -height,
             ease: 'Sine.InOut',
             duration,
-            onComplete: () => { this._tweenFlying = null; }
+            onComplete: () => {
+                this._tweenFlying = null;
+            }
         });
     }
 
     _handling(){
-        const isJoystick = Object.values(this.scene.cursorKeys ?? {}).some(key => key.isDown);
-        const buttons = isJoystick ? this.scene.cursorKeys : this.scene.cursors;
-        if (!buttons) return;
-
-        const force = isJoystick ? Math.min(1, this.scene.joystick.force / this.scene.joystick.radius) : 1;
-        const x = Number(buttons.right.isDown) - Number(buttons.left.isDown);
-        const y = Number(buttons.down.isDown) - Number(buttons.up.isDown);
+        const { x, y, force } = this.scene.controls.movement();
         const length = Math.hypot(x, y) || 1;
         this._inputVelocityY = y / length * this.velocity * force;
         this.body.setVelocity(x / length * this.velocity * force, this._inputVelocityY + this._flightVelocity);

@@ -1,0 +1,26 @@
+[
+    {
+        "image": "chief_commander",
+        "voice": "Finley",
+        "language": "en",
+        "text": "The central military complex in the Moscow sector is confirmed. Kontur has lost its backup routes and is assembling its last covering force. Intercept it. Today we finish disrupting this air operation."
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "The channel is genuine: fresh requests, fresh replies, matching reconnaissance. Fakes remain on nearby frequencies, but we’re no longer following them. After combat I’ll monitor a full cycle for any repeat.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "Inspection complete. Mounts intact, receiver connected, guard ready. I’m leaving the spare spanner here. For once, I want to meet you without starting repairs at the door. Just land and let him cool down.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Checks acknowledged. We stay until confirmation, then bring everyone home. Warn the kitchen: if I postpone breakfast again, I think the dragon will take it up with command himself. He knows where the door is."
+    }
+]

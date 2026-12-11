@@ -1,0 +1,26 @@
+[
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "After Kazan, the order didn’t vanish. A node near Samara repeated it. Kontur passes tasks around until someone confirms completion. One victory won’t end that conversation.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "But the repeat gave us a route. The Samara node is calling up a reserve air wing. I’ve separated its channel from the noise. Now we can hear when they start assembling a formation.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "We meet them before that formation is ready. Marta, there’s a mark on the strap from the last sortie. Soot, or a reason to delay launch? I need the honest answer, even if it costs us time."
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "Soot, but I replaced the buckle. I didn’t like the play in it. I’ll leave the old one on your desk so you can see why. You’re cleared to fly. Bring the strap back with the dragon this time.",
+        "voice": "Khadija"
+    }
+]

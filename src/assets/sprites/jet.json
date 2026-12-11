@@ -83,6 +83,48 @@
         "w": 450,
         "h": 98
       }
+    },
+    {
+      "filename": "su47",
+      "frame": {
+        "x": 0,
+        "y": 442,
+        "w": 420,
+        "h": 84
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 420,
+        "h": 84
+      },
+      "sourceSize": {
+        "w": 420,
+        "h": 84
+      }
+    },
+    {
+      "filename": "su57",
+      "frame": {
+        "x": 0,
+        "y": 528,
+        "w": 420,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 420,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 420,
+        "h": 85
+      }
     }
   ],
   "meta": {
@@ -91,7 +133,7 @@
     "image": "jet.png",
     "size": {
       "w": 450,
-      "h": 440
+      "h": 613
     },
     "scale": "2"
   }

@@ -1,0 +1,26 @@
+[
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "The Perm sector looks empty on the map, but reconnaissance reports fresh patrols. Daryna, before we inspect every cloud, tell me what they’re guarding so carefully out here."
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "The node is silent between sessions. I nearly crossed it off, but the Ufa sample matched a brief packet at dawn. It wakes on a schedule and forwards data farther east.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "Silence doesn’t mean the equipment is off. I once mistook a working unit for a broken one and dismantled half a cabinet. We’ll wait for its next session. No screwdriver this time.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Then we fly on your schedule and intercept the patrols covering that transmission. Check the eastern channel afterwards. I need to know whether the request arrived, not just see a quiet screen."
+    }
+]

@@ -16,12 +16,15 @@
         "PLAYER_LEVEL": "Level {level}"
     },
     "Achievements": {
+        "tutorial": "Browse achievements by tab. Tap an unlocked achievement to collect its crystals.",
+        "tutorialDone": "Got it",
         "title": "Achievement hall",
         "unlocked": "Achievement unlocked",
         "collected": "Earned {n} / {total}",
         "groups": {
             "flight": "Flight",
             "campaign": "Campaign",
+            "dlc": "DLC",
             "endless": "Survival",
             "workshop": "Workshop",
             "intercepts": "Intercepts"
@@ -30,6 +33,7 @@
             "level": "Reach dragon level {n}",
             "lastBreath": "Finish a mission with less than 5% health",
             "mission": "Clear mission {n} · {city}",
+            "voicesMission": "Clear DLC mission {n}",
             "aircraft": "Shoot down {n} aircraft in Survival",
             "branch": "Unlock all three abilities in one branch",
             "oneSkill": "Raise one stat to level {n}",
@@ -39,6 +43,7 @@
             "missile_2": "Intercept {n} strategic aircraft missiles"
         },
         "finale": "Complete all 15 campaign missions",
+        "voicesFinale": "Complete all 15 DLC missions",
         "names": {
             "level_20": "Licensed to Scorch",
             "level_50": "Cloud Nine Veteran",
@@ -49,6 +54,10 @@
             "mission_12": "Sparks over the Sich",
             "mission_14": "One More Sunrise",
             "mission_15": "The Sky Is Ours",
+            "voicesMission_4": "Daybreak Vanguard",
+            "voicesMission_8": "Beyond the Front",
+            "voicesMission_12": "The Gathering Storm",
+            "voicesMission_15": "Operation Daybreak Complete",
             "aircraft_20": "Traffic Control",
             "aircraft_50": "No Fly Zone",
             "aircraft_100": "Frequent Flamer",
@@ -81,8 +90,15 @@
         "BACK": "Back",
         "SOUND": "Sound",
         "FPS": "FPS counter",
+        "GRAPHICS_QUALITY": "Graphics quality",
+        "GRAPHICS_STANDARD": "Standard",
+        "GRAPHICS_HIGH": "High",
         "AUTO_FIRE": "Auto-fire",
-        "JOYSTICK_OPACITY": "Joystick opacity",
+        "MOVEMENT_CONTROL": "Movement controls",
+        "MOVEMENT_FIXED": "Fixed joystick",
+        "MOVEMENT_FLOATING": "Floating joystick",
+        "MOVEMENT_ARROWS": "Arrows",
+        "JOYSTICK_OPACITY": "Movement opacity",
         "FIRE_BUTTON_OPACITY": "Fire button opacity",
         "ON": "On",
         "OFF": "Off",
@@ -96,6 +112,7 @@
         "RESET_DONE": "Progress reset"
     },
     "Pause": {
+        "DLC_CONTEXT": "{operation} · Episode {episode} · {city}",
         "TITLE": "Paused",
         "RESUME": "Continue",
         "RESTART": "Restart",
@@ -108,27 +125,119 @@
     "Info": {
         "TITLE": "About the game",
         "BACK": "Back to menu",
+        "ENEMIES_TAB": "Enemies",
+        "ENEMIES_TITLE": "Enemy aircraft",
+        "ENEMIES_BODY": "Aircraft and drones from the base game and Operation Daybreak.",
+        "MISSILES_TAB": "Missiles",
+        "MISSILES_TITLE": "Enemy missiles",
+        "MISSILES_BODY": "Damage per hit.",
+        "MISSILE_DAMAGE": "{damage} HP damage",
+        "KA27": {
+            "name": "Ka-27",
+            "description": "Naval helicopter. It pauses to aim before firing a straight-flying rocket."
+        },
+        "KA50": {
+            "name": "Ka-50 Black Shark",
+            "description": "Single-seat attack helicopter with coaxial rotors. It fires straight-flying rockets."
+        },
+        "MI8": {
+            "name": "Mi-8",
+            "description": "Transport helicopter with a rounded cabin. In the game it carries straight-flying rockets."
+        },
+        "MI24": {
+            "name": "Mi-24",
+            "description": "Attack helicopter with a tandem cockpit. It lines up its shot before firing."
+        },
+        "SU27": {
+            "name": "Su-27",
+            "description": "Twin-tail fighter. Its missile drops briefly after launch, then speeds forward."
+        },
+        "MIG29": {
+            "name": "MiG-29",
+            "description": "Fighter with a compact silhouette. It fires the standard jet missile."
+        },
+        "SU25": {
+            "name": "Su-25",
+            "description": "Ground-attack aircraft with a blunt nose. It fires the standard jet missile."
+        },
+        "SU34": {
+            "name": "Su-34",
+            "description": "Fighter-bomber with a wide, flattened nose. It fires the standard jet missile."
+        },
+        "MIG31": {
+            "name": "MiG-31",
+            "description": "Interceptor with a long tandem cockpit. In the game it launches heavy missiles."
+        },
+        "TU95": {
+            "name": "Tu-95",
+            "description": "Propeller-driven strategic bomber. It launches heavy missiles."
+        },
+        "TU160": {
+            "name": "Tu-160",
+            "description": "Strategic bomber with a long white fuselage. It launches heavy missiles."
+        },
+        "TU22": {
+            "name": "Tu-22M",
+            "description": "Long-range bomber with swept wings. It launches heavy missiles."
+        },
+        "FPV": {
+            "name": "FPV drone",
+            "description": "A small drone that tracks the dragon, pauses briefly, then lunges in a straight line."
+        },
+        "KA52": {
+            "name": "Ka-52 Alligator",
+            "description": "Coaxial attack helicopter. It fires a homing missile after aiming."
+        },
+        "MI28": {
+            "name": "Mi-28N Night Hunter",
+            "description": "Attack helicopter with a radar dome above the rotor. It flies more slowly than the Ka-52 and fires homing missiles."
+        },
+        "SU47": {
+            "name": "Su-47 Berkut",
+            "description": "Experimental jet with forward-swept wings. It launches two standard missiles in quick succession."
+        },
+        "SU57": {
+            "name": "Su-57",
+            "description": "Fighter with an angular silhouette. Its two-missile volleys come more frequently than the Su-47’s."
+        },
+        "ROCKET": {
+            "name": "Helicopter rocket",
+            "description": "The Ka-27, Ka-50, Mi-8 and Mi-24 aim this rocket before launch. It then follows a fixed path."
+        },
+        "HOMING_MISSILE": {
+            "name": "Homing missile",
+            "description": "Launched by the Ka-52 and Mi-28N. It follows the dragon briefly, then flies straight."
+        },
+        "MISSILE": {
+            "name": "Standard jet missile",
+            "description": "Drops briefly after launch. The Su-47 and Su-57 fire two of these per volley."
+        },
+        "MISSILE_2": {
+            "name": "Heavy missile",
+            "description": "Launched by the MiG-31 and Tupolev bombers. It is the fastest missile in the game."
+        },
         "FOOTER": "Swipe to change section",
         "ABOUT_TAB": "The game",
         "ABOUT_TITLE": "A dragon defending the skies",
         "ABOUT_BODY": "Invaders Must Die is a side-scrolling arcade shooter. In this fictional story, you control a dragon defending Ukrainian skies from invading aircraft.\n\nBreathe fire, intercept missiles and survive enemy waves. Build your score, improve your dragon and complete the campaign.\n\nCreated by Andrii Pastushenko.",
         "CONTROLS_TAB": "Controls",
         "CONTROLS_TITLE": "Move, breathe fire, survive",
-        "CONTROLS_BODY": "Drag the left joystick to move; hold the fire button on the right. You can move and shoot at the same time with two fingers. Play in landscape orientation.\n\nEnable auto-fire in Settings to shoot after every reload without holding the button. You can also adjust the opacity of the joystick and fire button separately.\n\nTap the pause icon to pause, resume, restart or leave a level. The arrow button skips the current dialogue line.",
+        "CONTROLS_BODY": "In Settings, choose a fixed joystick, floating joystick, or arrows. The floating joystick appears where you touch the left half of the screen. Drag from that spot to move. Hold the right button to fire while moving.\n\nEnable auto-fire to shoot after every reload. You can adjust the opacity of the movement controls and fire button separately. Play in landscape orientation.\n\nTap the pause icon to pause, resume, restart or leave a level. In dialogue, the arrow button skips the current line.",
         "MODES_TAB": "Modes",
         "MODES_TITLE": "Campaign or endless survival",
-        "MODES_BODY": "Campaign: survive waves across {levels} locations. Completing a mission unlocks the next one; completed missions can be replayed.\n\nSurvival: an endless stream of enemies. Stay alive and beat your high score. Both skill branches and your purchased upgrades are active. Targets grant double experience.\n\nFire destroys aircraft and intercepts missiles. Missiles drain health; colliding with an aircraft is fatal. A new attempt starts at full health.",
+        "MODES_BODY": "Campaign: survive waves across {levels} locations. Completing a mission unlocks the next one; completed missions can be replayed.\n\nSurvival: an endless stream of enemies. Stay alive and beat your high score. Purchased upgrades and the skills unlocked in your chosen campaign branch carry over.\n\nFire destroys aircraft and intercepts missiles. Missiles drain health; colliding with an aircraft is fatal. A new attempt starts at full health.",
         "UPGRADES_TAB": "Progress",
         "UPGRADES_TITLE": "Turn points into upgrades",
-        "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In the campaign, points also grant experience: each new player level gives one crystal.\n\nSpend crystals in Upgrade to increase health, fire speed or fire size, or to reduce reload time by {percent}% per upgrade. Fire speed means projectile speed, not movement speed. Your dragon matures each time all four upgrades reach another five levels.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save."
+        "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In the campaign, points also grant experience: each new player level gives one crystal.\n\nSpend crystals in Upgrade to increase health, fire speed or fire size, or to reduce reload time by {percent}% per upgrade. Fire speed means projectile speed, not movement speed. Your dragon matures as all four upgrades reach each five-level milestone. Its final form unlocks when all four upgrades reach level 30.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save."
     },
     "Campaign": {
+        "TOTAL_CASUALTIES_DRONES": "DRONES:",
         "TITLE": "Campaign",
         "PROGRESS": "Liberated {done} of {total} locations",
         "REPORT": "Report",
         "REPORT_TITLE": "Campaign report",
         "MISSION_NUMBER": "Mission {level} / {total}",
-        "LIBERATED": "Liberated",
+        "LIBERATED": "Completed",
         "CURRENT": "Current mission",
         "LOCKED": "Locked",
         "LOCKED_HINT": "Complete mission {level} first",
@@ -137,6 +246,11 @@
         "START": "Start",
         "KYIV_MISSIONS": "Kyiv: select a district",
         "KYIV_CLUSTER": "Kyiv · 3",
+        "TYPE_FPV": "FPV drones",
+        "TYPE_KA52": "Ka-52",
+        "TYPE_MI28": "Mi-28",
+        "TYPE_SU47": "Su-47",
+        "TYPE_SU57": "Su-57",
         "TYPE_HELICOPTER": "Helicopters",
         "TYPE_JET": "Jets",
         "TYPE_STRATEGIC_JET": "Strategic aircraft",
@@ -174,19 +288,27 @@
         "BEST_KILLS": "Best: {count}/{total} aircraft downed"
     },
     "GameScene": {
+        "EXPERIENCE_TITLE": "EXPERIENCE",
+        "EXPERIENCE_LEVEL_SHORT": "LEVEL",
+        "EXPERIENCE_LEVEL_UP": "LEVEL UP",
+        "EXPERIENCE_UNIT": "XP",
         "FPS_VALUE": "FPS: {value}",
         "TOP_HIGH_SCORE": "High score:",
+        "RESULT_WIN": "Mission complete",
+        "RESULT_LOSE": "Mission failed",
+        "RESULT_RETRY": "Retry",
+        "RESULT_CONTINUE": "Continue",
         "FINAL_TEXT_WIN": "GLORY TO UKRAINE!",
         "FINAL_TEXT_LOSE": "HEROES DON'T DIE!",
-        "REMAINING": "Enemies left: {count}"
+        "REMAINING": "Enemies left in wave: {count}"
     },
     "Upgrade": {
         "TITLE": "Upgrades",
         "HEALTH_TITLE": "Health",
-        "RELOAD_TITLE": "Reload time (ms)",
+        "RELOAD_TITLE": "Reload time (milliseconds)",
         "VELOCITY_TITLE": "Speed (m/s)",
         "SCALE_TITLE": "Fire size (%)",
-        "LEVEL_TEXT": "Lvl. ",
+        "LEVEL_TEXT": "Level",
         "BOTTOM_DESCRIPTION": "Each upgrade improves its stat by {percent}%"
     },
     "Skills": {
@@ -197,6 +319,8 @@
         "AFTER_LEVEL": "After victory in mission {level}",
         "LEVEL": "Mission {level}",
         "FIRST_WINS": "After winning mission",
+        "UNLOCKS": "Unlock milestones",
+        "DLC_TIER": "IV · DLC",
         "FIRE": "Attack",
         "SURVIVAL": "Defense",
         "PREVIEW": "Preview",
@@ -215,13 +339,19 @@
         "VAMPIRISM_DETAIL": "Every four aircraft destroyed restore 10% of maximum health",
         "DOUBLE_XP": "Double XP",
         "DOUBLE_XP_DETAIL": "Doubles experience earned from targets",
+        "CHAIN_LIGHTNING": "Chain lightning",
+        "CHAIN_LIGHTNING_SHORT": "Lightning",
+        "CHAIN_LIGHTNING_DETAIL": "A beam hit on an enemy aircraft can launch lightning to nearby aircraft. Each jump halves its reach.",
+        "STORM_PULSE": "Storm pulse",
+        "STORM_PULSE_SHORT": "Storm pulse",
+        "STORM_PULSE_DETAIL": "Every 10 seconds, a blue discharge destroys aircraft and projectiles close to the dragon.",
         "CHOOSE_BRANCH": "Choose {branch}",
         "CHOICE_AVAILABLE": "Choose a branch",
         "CHOOSE_HEADER": "Choose {branch}?",
         "CHOICE_PERMANENT": "This choice lasts for the entire campaign",
         "CONFIRM": "Confirm",
         "CANCEL": "Cancel",
-        "ACTIVE": "Active",
+        "ACTIVE": "Activated",
         "OTHER_BRANCH": "Other branch chosen",
         "REWARD": "First victory: {reward}",
         "RECEIVED": "Received: {reward}",
@@ -229,6 +359,77 @@
         "TIER_REWARD": "Next upgrade in your branch",
         "NEXT": "Next: {skill} · after mission {level}",
         "BEAM_TIMER": "Beam · {seconds}s",
+        "STORM_TIMER": "Pulse · {seconds}s",
         "VAMPIRISM_COUNTER": "Life steal · {count}/{total}"
+    },
+    "Voices": {
+        "TITLE": "Operation Daybreak",
+        "UKRAINE_MAP": "Ukraine map",
+        "MISSIONS": [
+            {
+                "city": "Kazan",
+                "title": "First Pulse"
+            },
+            {
+                "city": "Samara",
+                "title": "Reserve Wing"
+            },
+            {
+                "city": "Ufa",
+                "title": "Order Queue"
+            },
+            {
+                "city": "Perm",
+                "title": "Silent Node"
+            },
+            {
+                "city": "Tomsk",
+                "title": "Second Route"
+            },
+            {
+                "city": "Omsk",
+                "title": "An Answer Too Soon"
+            },
+            {
+                "city": "Tula",
+                "title": "Cost of a Mistake"
+            },
+            {
+                "city": "Pskov",
+                "title": "Genuine Signal"
+            },
+            {
+                "city": "Tver",
+                "title": "Verified Route"
+            },
+            {
+                "city": "Irkutsk",
+                "title": "Remote Copy"
+            },
+            {
+                "city": "Kirov",
+                "title": "Broken Link"
+            },
+            {
+                "city": "Vologda",
+                "title": "Overload"
+            },
+            {
+                "city": "Ryazan",
+                "title": "Last Reserve"
+            },
+            {
+                "city": "Yaroslavl",
+                "title": "No Detour"
+            },
+            {
+                "city": "Moscow",
+                "title": "Daybreak"
+            }
+        ],
+        "CONTINUE": "Operation Daybreak →",
+        "EPISODE_TITLE": "{city} · {title}",
+        "COMPLETE": "Operation complete · raid disrupted",
+        "REPLAY_FINALE": "Homecoming"
     }
 }

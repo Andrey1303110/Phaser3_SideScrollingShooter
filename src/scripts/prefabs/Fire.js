@@ -1,11 +1,13 @@
+import { screenData } from '../viewport';
 import { TIMING } from '../timing';
 import { LIFECYCLE_EVENTS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
 import { delayInMSec } from '../Utils';
 import { WEAPONS } from '../constants';
-import { config } from '../main';
 import { MovableObject } from './MovableObject'
 import { CAMPAIGN_SKILL_BALANCE } from '../campaignSkills';
 import { dragonMouth } from '../skillEffects';
+import { steerAngle } from '../dlcEnemies';
+import { prepareHomingMissileTexture } from './homingMissileArt';
 
 export class Fire extends MovableObject {
     static generate(scene, source, options) {
@@ -25,56 +27,51 @@ export class Fire extends MovableObject {
     }
 
     constructor(data, { direction = 0, targets = 1 } = {}) {
-        const skillShot = data.texture === TEXTURE_KEYS.FIRE && direction !== 0;
-        super(skillShot ? { ...data, texture: TEXTURE_KEYS.SKILL_FX, frame: targets > 1 ? 'pierce' : 'volley' } : data);
+        if (data.homing) {
+            prepareHomingMissileTexture(data.scene.textures);
+            data = { ...data, frame: 'lit' };
+        }
+        super(data);
 
         this._weaponTexture = data.texture;
+        this.homing = data.homing;
+        this._guidanceAge = 0;
+        this._particleSettings = data.particlesSetting;
         this._spreadDirection = direction;
         this.targetsRemaining = targets;
         this._setup(data);
-        if (skillShot) {
-            // The painted wake trails behind the original projectile hitbox.
-            const hit = this.scene.textures.getFrame(TEXTURE_KEYS.FIRE);
-            this.setOrigin(0.82, 0.5);
-            this.body.setSize(hit.realWidth, hit.realHeight, false)
-                .setOffset(this.displayOriginX - hit.realWidth / 2, this.displayOriginY - hit.realHeight / 2);
-        }
-        if (data.texture === TEXTURE_KEYS.FIRE && !skillShot) this.setVisible(false);
-        let particles = skillShot
-            ? { ...data.particlesSetting, frame: 'impact', quantity: 2, followOffset: { x: -6, y: 0 },
-                speedX: { min: -95, max: -25 }, speedY: { min: -22, max: 22 },
-                scale: { start: 0.055, end: 0.008 }, lifespan: { min: 80, max: 200 },
-                tint: targets > 1 ? [0xffd062, 0xfff4c6] : [0xff722b, 0xffca57] }
-            : data.particlesSetting;
-        if (data.texture === TEXTURE_KEYS.FIRE) {
-            // Particle emitters follow the projectile position, but do not inherit its scale.
-            const growth = data.scale / WEAPONS.FIRE.scale;
-            const { scale, speedX, speedY } = particles;
-            particles = {
-                ...particles,
-                scale: { start: scale.start * growth, end: scale.end * growth },
-                speedX: { min: speedX.min * growth, max: speedX.max * growth },
-                speedY: { min: speedY.min * growth, max: speedY.max * growth },
-            };
-        }
-        if (data.texture !== TEXTURE_KEYS.ROCKET) {
-            this._addParticles(particles, skillShot ? TEXTURE_KEYS.SKILL_FX : TEXTURE_KEYS.EXPLOSION_PARTICLE);
+        if (data.texture === TEXTURE_KEYS.FIRE && this.scene.model.highGraphics) {
+            this._addParticles(this._particleSettings, TEXTURE_KEYS.EXPLOSION_PARTICLE);
         }
         if (data.emissionDepth !== undefined) {
-            this.setDepth(data.emissionDepth).setAlpha(0);
-            this._emitter?.setDepth(data.emissionDepth);
-            this._emergeTween = this.scene.tweens.add({ targets: this, alpha: 1, duration: 90 });
+            this._animateEmergence(data.emissionDepth);
         }
-
         this.once(LIFECYCLE_EVENTS.DESTROY, () => this._onKilled());
     }
 
+    _animateEmergence(depth) {
+        this.setDepth(depth).setAlpha(0);
+        this._emitter?.setDepth(depth);
+        this._emergeTween = this.scene.tweens.add({ targets: this, alpha: 1, duration: 90 });
+    }
+
     move(){
+        if (this.homing) {
+            const player = this.scene.player;
+            this._heading = player.active ? Math.atan2(player.y - this.y, player.x - this.x) : Math.PI;
+            this.body.setAcceleration(0, 0);
+            this._playLaunchSound();
+            this._updateHoming(0);
+            this._addMissileTrail();
+            return;
+        }
         if (!this.acceleration) {
             return;
         }
 
-        if (this._spreadDirection !== 1) this._playLaunchSound();
+        if (this._spreadDirection !== 1) {
+            this._playLaunchSound();
+        }
         this.body.setAccelerationX(this.acceleration);
 
         switch (this._weaponTexture) {
@@ -91,11 +88,40 @@ export class Fire extends MovableObject {
                 this._fireMove();
                 break;
         }
+        if (this._weaponTexture !== WEAPONS.FIRE.texture) {
+            this._addMissileTrail();
+        }
     }
 
-    update() {
+    update(time, delta = 0) {
         super.update();
-        if (this.active && this._spreadDirection) this.rotation = Math.atan2(this.body.velocity.y, this.body.velocity.x);
+        if (this.active && this.homing) {
+            this._updateHoming(delta);
+        }
+        if (this.active && this._spreadDirection) {
+            this.rotation = Math.atan2(this.body.velocity.y, this.body.velocity.x);
+        }
+    }
+
+    _updateHoming(delta) {
+        const guidanceDelta = Math.max(0, Math.min(delta, this.homing.guidanceMs - this._guidanceAge));
+        this._guidanceAge += delta;
+        if (this._guidanceAge >= this.homing.lifetimeMs) {
+            this.setAlive(false);
+            return;
+        }
+        const player = this.scene.player;
+        if (guidanceDelta && player.active) {
+            this._heading = steerAngle(this._heading, Math.atan2(player.y - this.y, player.x - this.x),
+                this.homing.turnRate * guidanceDelta / 1000);
+        }
+        const dx = Math.cos(this._heading), dy = Math.sin(this._heading);
+        this.body.setVelocity(dx * this.homing.speed, dy * this.homing.speed);
+        this.rotation = this._heading - Math.PI;
+        const frame = this._guidanceAge % 520 < 180 ? 'lit' : 'dim';
+        if (this.frame.name !== frame) {
+            this.setFrame(frame);
+        }
     }
 
     _setup({ sourceVelocity, maxSpeed, sound }) {
@@ -103,7 +129,7 @@ export class Fire extends MovableObject {
         this.body.setMaxSpeed(Math.abs(maxSpeed));
 
         if (this._weaponTexture !== WEAPONS.FIRE.texture) {
-            this._projectileSound = this.scene.sound.add(sound);
+            this._projectileSound = this.scene.sound.add(sound, { volume: 0.44 });
         }
     }
 
@@ -132,12 +158,6 @@ export class Fire extends MovableObject {
         this.body.setAcceleration(dx * Math.abs(this.acceleration), dy * Math.abs(this.acceleration));
         this.body.setMaxSpeed(Math.abs(this.maxSpeed));
         this.rotation = -angle;
-        const nozzle = this.displayWidth * 0.47;
-        this._addParticles({
-            ...WEAPONS.ROCKET.particlesSetting,
-            followOffset: { x: -dx * nozzle, y: -dy * nozzle },
-            angle: { min: this.angle - 10, max: this.angle + 10 },
-        }, TEXTURE_KEYS.EXPLOSION_PARTICLE);
     }
 
     async _missileMove() {
@@ -146,7 +166,9 @@ export class Fire extends MovableObject {
         } 
         this.body.setVelocityY(230);
         await delayInMSec(this.scene, TIMING.FIRE.MISSILE_MOVE_DELAY_MS);
-        if (!this.active || !this.body) return;
+        if (!this.active || !this.body) {
+            return;
+        }
         this.body.setVelocityY(this.velocity * 0.035);
     }
 
@@ -156,8 +178,37 @@ export class Fire extends MovableObject {
         }
         this.body.setVelocityY(280);
         await delayInMSec(this.scene, TIMING.FIRE.MISSILE2MOVE_DELAY_MS);
-        if (!this.active || !this.body) return;
+        if (!this.active || !this.body) {
+            return;
+        }
         this.body.setVelocityY(this.velocity * 0.05);
+    }
+
+    _addMissileTrail() {
+        const depth = this.depth - 0.01;
+        if (this.scene.model.highGraphics) {
+            this._addParticles({
+                ...this._particleSettings,
+                trackVisible: true,
+                angle: () => this.angle + Phaser.Math.Between(-13, 13),
+                rotate: () => this.angle,
+            }, TEXTURE_KEYS.EXPLOSION_PARTICLE);
+            this._emitter.setDepth(depth);
+        }
+        this._missileFlame = this.scene.add.graphics().setDepth(depth);
+        this._missileFlame.fillStyle(this._particleSettings.tint[0], 0.46).fillEllipse(6, 0, 17, 6);
+        this._missileFlame.fillStyle(0xfff6d4, 0.96).fillTriangle(-1, -1.7, 13, 0, -1, 1.7);
+        this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this._updateMissileNozzle, this);
+        this._updateMissileNozzle();
+    }
+
+    _updateMissileNozzle() {
+        const nozzle = this.displayWidth * 0.48;
+        const x = Math.cos(this.rotation) * nozzle;
+        const y = Math.sin(this.rotation) * nozzle;
+        this._emitter?.followOffset.set(x, y);
+        this._missileFlame.setPosition(this.x + x, this.y + y).setRotation(this.rotation)
+            .setVisible(this.visible).setAlpha(this.alpha);
     }
 
     _addParticles(settings, texture) {
@@ -165,7 +216,6 @@ export class Fire extends MovableObject {
             return;
         }
 
-        // todo add react particle speed x on updated speed from source fire or make it depends by multiplier from original speed 
         this._emitter = this.scene.add.particles(0, 0, texture, {
             blendMode: TEXT_KEYS.ADD,
             follow: this,
@@ -182,8 +232,8 @@ export class Fire extends MovableObject {
     }
 
     _isOffscreen() {
-        return this.x > config.width + this.displayWidth || this.x < -this.displayWidth
-            || this.y < -this.displayHeight || this.y > config.height + this.displayHeight;
+        return this.x > screenData.width + this.displayWidth || this.x < -this.displayWidth
+            || this.y < -this.displayHeight || this.y > screenData.height + this.displayHeight;
     }
 
     _releaseLaunchSound() {
@@ -206,5 +256,9 @@ export class Fire extends MovableObject {
         this._releaseLaunchSound();
         this._emergeTween?.stop();
         this._emitter?.destroy();
+        if (this._missileFlame) {
+            this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this._updateMissileNozzle, this);
+            this._missileFlame.destroy();
+        }
     }
 }

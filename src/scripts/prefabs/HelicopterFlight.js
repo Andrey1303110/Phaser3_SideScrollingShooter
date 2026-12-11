@@ -24,7 +24,9 @@ export class HelicopterFlight {
     }
 
     evade(y) {
-        if (this._shots >= this._shotLimit || this.state === FLIGHT_STATES.EXIT || this.state === FLIGHT_STATES.STOPPED) return;
+        if (this._shots >= this._shotLimit || this.state === FLIGHT_STATES.EXIT || this.state === FLIGHT_STATES.STOPPED) {
+            return;
+        }
         this._setTarget(this._targetX, this._clampHeight(y), FLIGHT_STATES.CLIMB);
     }
 
@@ -34,7 +36,9 @@ export class HelicopterFlight {
     }
 
     update(delta) {
-        if (this.state === FLIGHT_STATES.STOPPED) return;
+        if (this.state === FLIGHT_STATES.STOPPED) {
+            return;
+        }
         this._cooldown = Math.max(0, this._cooldown - delta);
 
         switch (this.state) {
@@ -55,7 +59,9 @@ export class HelicopterFlight {
                 break;
             case FLIGHT_STATES.RECOVER:
                 this._wait -= delta;
-                if (this._wait <= 0) this._chooseManeuver();
+                if (this._wait <= 0) {
+                    this._chooseManeuver();
+                }
                 break;
             case FLIGHT_STATES.EXIT:
                 this._steer(this.helicopter.velocity, 0, delta);
@@ -130,7 +136,9 @@ export class HelicopterFlight {
         if (Phaser.Math.Between(0, 99) < this.config.altitudeChangeChance * 100) {
             let offset = screenData.height
                 * Phaser.Math.Between(this.config.altitudePercent.min, this.config.altitudePercent.max) / 100;
-            if (Phaser.Math.Between(0, 1) === 0) offset = -offset;
+            if (Phaser.Math.Between(0, 1) === 0) {
+                offset = -offset;
+            }
             const target = helicopter.y + offset;
             const y = this._clampHeight(target) === target ? target : this._clampHeight(helicopter.y - offset);
             this._setTarget(helicopter.x, y, FLIGHT_STATES.CLIMB);

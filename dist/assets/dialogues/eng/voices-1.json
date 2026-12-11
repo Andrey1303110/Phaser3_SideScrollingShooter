@@ -1,0 +1,26 @@
+[
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "Kazan. A relay outside the city answered three checks. Aircraft appeared in its sector after each one. I’ve marked the military node, though I’m still checking its exact role in the network.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Then we clear its air cover and see who tries to replace it. No chasing stray signals. I need a route home, not an impressive arrow on the map. Keep the withdrawal channel clear."
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "The receiver is secured under its guard. I checked the mount twice. The dragon has inspected my tools three times; apparently he has his own checklist. If he takes the spanner, get it back before takeoff.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Spanner returned, but he’s lying on the cover. I’ll take that as approval. Daryna, record every exchange. Today we need to learn how Kontur responds when it loses its air cover."
+    }
+]

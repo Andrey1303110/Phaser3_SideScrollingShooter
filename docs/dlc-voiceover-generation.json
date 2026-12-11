@@ -1,0 +1,2746 @@
+{
+  "flowId": "H4g0iq8LsQ4daBubTszW",
+  "model": "eleven_multilingual_v2",
+  "cast": {
+    "eng": {
+      "commander": {
+        "id": "goT3UYdM9bhm0n2lmKQx",
+        "name": "Edward"
+      },
+      "chief_commander": {
+        "id": "fnYMz3F5gMEDGMWcH1ex",
+        "name": "Finley"
+      },
+      "daryna": {
+        "id": "k3aBLZ4CYlclaAsNbEhg",
+        "name": "Lucy"
+      },
+      "marta": {
+        "id": "qZLtY3uKOvI5JQ6oKpEr",
+        "name": "Khadija"
+      }
+    },
+    "ukr": {
+      "commander": {
+        "id": "GVRiwBELe0czFUAJj0nX",
+        "name": "Anton"
+      },
+      "chief_commander": {
+        "id": "aLSlmOMauol6SP8lNFQR",
+        "name": "Oleksandr Skrypchenko"
+      },
+      "daryna": {
+        "id": "FCrbl8dYzKHKpjmNKywD",
+        "name": "Oksana Pomohailo"
+      },
+      "marta": {
+        "id": "3HL0weH7cSeaNO5TEf03",
+        "name": "Ольга Південь"
+      }
+    }
+  },
+  "records": [
+    {
+      "lang": "eng",
+      "scene": "epilogue",
+      "index": 0,
+      "speaker": "commander",
+      "text": "I promised the team a morning without an alarm. The dragon has settled beside the hangar; the mechanics have gone. Daryna, tell me you called about a faulty receiver, not another deployment.",
+      "sessionId": "AQO575jFwMP2xeVxfEb6",
+      "generationId": "Qef0KMk2WEcU9vlSqLlr",
+      "status": "completed",
+      "duration": 13.096054421768708,
+      "requestedCredits": 190,
+      "credits": 189.99999999999997,
+      "file": "src/assets/voices/eng/epilogue/0.mp3",
+      "validatedDurationSeconds": 13.166
+    },
+    {
+      "lang": "eng",
+      "scene": "epilogue",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "I wish I could. A station we thought destroyed is sending short pulses. Other nodes are answering. It’s a readiness check, Commander, and today there are more replies.",
+      "sessionId": "lLj4asLagh0prBGWU5YM",
+      "generationId": "Hr11w10mCSRldkUcfFSd",
+      "status": "completed",
+      "requestedCredits": 167,
+      "credits": 167,
+      "duration": 10.634739229024943,
+      "file": "src/assets/voices/eng/epilogue/1.mp3",
+      "validatedDurationSeconds": 10.71
+    },
+    {
+      "lang": "eng",
+      "scene": "epilogue",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Marta, engineering team. I matched the signal to recordings of the enemy’s Kontur system. It’s gathering surviving aircraft for another strike. While its nodes stay connected, a lost order can be sent again.",
+      "sessionId": "eAYXMZTOhrlNRfXJrhN3",
+      "generationId": "pWL1wLSbu39pEyWxH1tC",
+      "status": "completed",
+      "requestedCredits": 207,
+      "credits": 206.99999999999997,
+      "duration": 13.56045351473923,
+      "file": "src/assets/voices/eng/epilogue/2.mp3",
+      "validatedDurationSeconds": 13.636
+    },
+    {
+      "lang": "eng",
+      "scene": "epilogue",
+      "index": 3,
+      "speaker": "chief_commander",
+      "text": "Operation Daybreak begins now. Fifteen search areas behind enemy lines. Your targets are the military network and its air cover. The first confirmed node is near Kazan. Prepare to launch.",
+      "sessionId": "8rp1Lv8laAfTX4l2XOZJ",
+      "generationId": "bdJkebMAQfAAqkGv5rLH",
+      "status": "completed",
+      "requestedCredits": 187,
+      "credits": 187,
+      "duration": 13.606893424036281,
+      "file": "src/assets/voices/eng/epilogue/3.mp3",
+      "validatedDurationSeconds": 13.662
+    },
+    {
+      "lang": "eng",
+      "scene": "epilogue",
+      "index": 4,
+      "speaker": "commander",
+      "text": "Understood. Marta, check the equipment. Daryna, keep a backup channel open. And leave our breakfast order on the board. I’m not cancelling it, just postponing it until everyone is back.",
+      "sessionId": "i7ykQgRkk79GNSqQJnNp",
+      "generationId": "y7vnAbS8cE19hVRylFgM",
+      "status": "completed",
+      "requestedCredits": 185,
+      "credits": 185,
+      "duration": 13.003174603174603,
+      "file": "src/assets/voices/eng/epilogue/4.mp3",
+      "validatedDurationSeconds": 13.061
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-1",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Kazan. A relay outside the city answered three checks. Aircraft appeared in its sector after each one. I’ve marked the military node, though I’m still checking its exact role in the network.",
+      "sessionId": "qSYHWaOt4IvRqxf4vtH2",
+      "generationId": "jZ4GTKj7HciL66NVpBdY",
+      "status": "completed",
+      "requestedCredits": 190,
+      "credits": 189.99999999999997,
+      "duration": 12.538775510204081,
+      "file": "src/assets/voices/eng/voices-1/0.mp3",
+      "validatedDurationSeconds": 12.591
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-1",
+      "index": 1,
+      "speaker": "commander",
+      "text": "Then we clear its air cover and see who tries to replace it. No chasing stray signals. I need a route home, not an impressive arrow on the map. Keep the withdrawal channel clear.",
+      "sessionId": "DHZch0eR7Egc3yVKgmNv",
+      "generationId": "yAA2xzd1p4Y9sFE0FBxb",
+      "status": "completed",
+      "requestedCredits": 178,
+      "credits": 177.99999999999997,
+      "duration": 11.517097505668934,
+      "file": "src/assets/voices/eng/voices-1/1.mp3",
+      "validatedDurationSeconds": 11.572
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-1",
+      "index": 2,
+      "speaker": "marta",
+      "text": "The receiver is secured under its guard. I checked the mount twice. The dragon has inspected my tools three times; apparently he has his own checklist. If he takes the spanner, get it back before takeoff.",
+      "sessionId": "QU3A4LRzNzEzxZbxKUW7",
+      "generationId": "i7ux6jXUkPOVCkXSMbYe",
+      "status": "completed",
+      "requestedCredits": 204,
+      "credits": 203.99999999999997,
+      "duration": 13.049614512471654,
+      "file": "src/assets/voices/eng/voices-1/2.mp3",
+      "validatedDurationSeconds": 13.113
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-1",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Spanner returned, but he’s lying on the cover. I’ll take that as approval. Daryna, record every exchange. Today we need to learn how Kontur responds when it loses its air cover.",
+      "sessionId": "0Gf4O0eekIADqE48CBUp",
+      "generationId": "a2uK9NkATeZl0R3ujhq5",
+      "status": "completed",
+      "requestedCredits": 177,
+      "credits": 176.99999999999997,
+      "duration": 13.746213151927437,
+      "file": "src/assets/voices/eng/voices-1/3.mp3",
+      "validatedDurationSeconds": 13.819
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-2",
+      "index": 0,
+      "speaker": "marta",
+      "text": "After Kazan, the order didn’t vanish. A node near Samara repeated it. Kontur passes tasks around until someone confirms completion. One victory won’t end that conversation.",
+      "sessionId": "M3HYMhAK5EI8skxsYkLz",
+      "generationId": "zUsQZjAjspTyjH2b4S8L",
+      "status": "completed",
+      "requestedCredits": 172,
+      "credits": 171.99999999999994,
+      "duration": 12.678095238095239,
+      "file": "src/assets/voices/eng/voices-2/0.mp3",
+      "validatedDurationSeconds": 12.748
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-2",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "But the repeat gave us a route. The Samara node is calling up a reserve air wing. I’ve separated its channel from the noise. Now we can hear when they start assembling a formation.",
+      "sessionId": "iTYKGuOcLyxbdngbD7cE",
+      "generationId": "ceGO5TMVkfWQbQnDE60m",
+      "status": "completed",
+      "requestedCredits": 180,
+      "credits": 179.99999999999997,
+      "duration": 11.145578231292516,
+      "file": "src/assets/voices/eng/voices-2/1.mp3",
+      "validatedDurationSeconds": 11.207
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-2",
+      "index": 2,
+      "speaker": "commander",
+      "text": "We meet them before that formation is ready. Marta, there’s a mark on the strap from the last sortie. Soot, or a reason to delay launch? I need the honest answer, even if it costs us time.",
+      "sessionId": "OcWf3tZMYvVIShFYYuPT",
+      "generationId": "hZiITC7ag67YCf9jUHMo",
+      "status": "completed",
+      "requestedCredits": 188,
+      "credits": 187.99999999999997,
+      "duration": 12.910294784580499,
+      "file": "src/assets/voices/eng/voices-2/2.mp3",
+      "validatedDurationSeconds": 12.983
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-2",
+      "index": 3,
+      "speaker": "marta",
+      "text": "Soot, but I replaced the buckle. I didn’t like the play in it. I’ll leave the old one on your desk so you can see why. You’re cleared to fly. Bring the strap back with the dragon this time.",
+      "sessionId": "LIPBTgXIum6nL7s3rTJv",
+      "generationId": "Cgz7MPhpsWv7zRg0h2pP",
+      "status": "completed",
+      "requestedCredits": 189,
+      "credits": 189,
+      "duration": 10.541859410430838,
+      "file": "src/assets/voices/eng/voices-2/3.mp3",
+      "validatedDurationSeconds": 10.606
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-3",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Ufa received Samara’s request before our fight ended. They’re sharing reserve lists as well as orders. I decoded part of it. The rest still sounds like two kettles having an argument.",
+      "sessionId": "mJd7ZePX5gXmhnrtrPyV",
+      "generationId": "zCX3T3doxxXApqfLAJ6P",
+      "status": "completed",
+      "requestedCredits": 183,
+      "credits": 183,
+      "duration": 12.30657596371882,
+      "file": "src/assets/voices/eng/voices-3/0.mp3",
+      "validatedDurationSeconds": 12.382
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-3",
+      "index": 1,
+      "speaker": "marta",
+      "text": "Those kettles keep a schedule: the same pause between packets. I’ve isolated the transmission header. Keep this sample and we can recognise nodes that haven’t identified themselves yet.",
+      "sessionId": "tIMQ2vVQBcrMAcBjnFaG",
+      "generationId": "xCkfD1gjyUFnfIuBRcaD",
+      "status": "completed",
+      "requestedCredits": 185,
+      "credits": 185,
+      "duration": 10.588299319727891,
+      "file": "src/assets/voices/eng/voices-3/1.mp3",
+      "validatedDurationSeconds": 10.658
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-3",
+      "index": 2,
+      "speaker": "commander",
+      "text": "Keep the sample safe, but don’t fill my channel with numbers during combat. A short warning when the reserves launch will do. We’ll study the rest on the ground, where I can hold a pencil.",
+      "sessionId": "Gk4zdNE6waEF1XPztTTp",
+      "generationId": "HR1HLOVGkRqRvJuK4RZL",
+      "status": "completed",
+      "requestedCredits": 188,
+      "credits": 187.99999999999997,
+      "duration": 11.888616780045352,
+      "file": "src/assets/voices/eng/voices-3/2.mp3",
+      "validatedDurationSeconds": 11.964
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-3",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "Agreed: direction, numbers, then room for your reply. Your reports have their own recording track now. This sortie targets the reserve node’s air cover. I’ll handle the search for the next signal.",
+      "sessionId": "pWnwAB3rYlDE3WzE2Ax6",
+      "generationId": "ct7iYPFG5XYANqB6q7w3",
+      "status": "completed",
+      "requestedCredits": 196,
+      "credits": 196,
+      "duration": 12.167256235827665,
+      "file": "src/assets/voices/eng/voices-3/3.mp3",
+      "validatedDurationSeconds": 12.225
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-4",
+      "index": 0,
+      "speaker": "commander",
+      "text": "The Perm sector looks empty on the map, but reconnaissance reports fresh patrols. Daryna, before we inspect every cloud, tell me what they’re guarding so carefully out here.",
+      "sessionId": "AfW6Z5HZdWQG8QrKkaYo",
+      "generationId": "DwAQnhNvzsMA8vEHt3t9",
+      "status": "completed",
+      "requestedCredits": 173,
+      "credits": 172.99999999999997,
+      "duration": 11.981496598639456,
+      "file": "src/assets/voices/eng/voices-4/0.mp3",
+      "validatedDurationSeconds": 12.042
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-4",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "The node is silent between sessions. I nearly crossed it off, but the Ufa sample matched a brief packet at dawn. It wakes on a schedule and forwards data farther east.",
+      "sessionId": "cPIjTelPEgmgwFCY9DV9",
+      "generationId": "XHwfm1qHV2lLeyq7eYqi",
+      "status": "completed",
+      "requestedCredits": 167,
+      "credits": 167,
+      "duration": 10.402539682539683,
+      "file": "src/assets/voices/eng/voices-4/1.mp3",
+      "validatedDurationSeconds": 10.475
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-4",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Silence doesn’t mean the equipment is off. I once mistook a working unit for a broken one and dismantled half a cabinet. We’ll wait for its next session. No screwdriver this time.",
+      "sessionId": "fjL0rdZGhjf2R5x7MJ5Z",
+      "generationId": "rrNiaWq6qfjg7xzOnu4f",
+      "status": "completed",
+      "requestedCredits": 179,
+      "credits": 178.99999999999997,
+      "duration": 10.820498866213152,
+      "file": "src/assets/voices/eng/voices-4/2.mp3",
+      "validatedDurationSeconds": 10.893
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-4",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Then we fly on your schedule and intercept the patrols covering that transmission. Check the eastern channel afterwards. I need to know whether the request arrived, not just see a quiet screen.",
+      "sessionId": "KX77DEB7xfcbTqSbUcCi",
+      "generationId": "CzXJa6CSa25hkqfTraSf",
+      "status": "completed",
+      "requestedCredits": 193,
+      "credits": 192.99999999999997,
+      "duration": 12.399455782312925,
+      "file": "src/assets/voices/eng/voices-4/3.mp3",
+      "validatedDurationSeconds": 12.46
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-5",
+      "index": 0,
+      "speaker": "marta",
+      "text": "The Tomsk node received copies of every earlier order. It stores the queue: when one channel breaks, another takes over. We were removing air cover while the system kept changing routes.",
+      "sessionId": "DAcXDDOIupXIs4hHaJM3",
+      "generationId": "owpnsrLfC7YoEYmwRvNr",
+      "status": "completed",
+      "requestedCredits": 186,
+      "credits": 185.99999999999997,
+      "duration": 12.120816326530612,
+      "file": "src/assets/voices/eng/voices-5/0.mp3",
+      "validatedDurationSeconds": 12.173
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-5",
+      "index": 1,
+      "speaker": "commander",
+      "text": "So they could start again after every sortie? Better to learn that now. I’m not sending the team around twice without knowing how we cut off those backup routes. Show me what we’ve missed.",
+      "sessionId": "Mk276QLtG3bqXui4XjD0",
+      "generationId": "Qu6K6zUSXwhdTsJcuLNz",
+      "status": "completed",
+      "requestedCredits": 188,
+      "credits": 187.99999999999997,
+      "duration": 11.981496598639456,
+      "file": "src/assets/voices/eng/voices-5/1.mp3",
+      "validatedDurationSeconds": 12.042
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-5",
+      "index": 2,
+      "speaker": "chief_commander",
+      "text": "Intelligence will compare your recordings with aircraft movements. Keep pressure on the military nodes: every reserve transfer exposes another link. Rushing without verification would cost us dearly now.",
+      "sessionId": "VV1F2GgAXoI7Ezq3tenR",
+      "generationId": "qzDLvaJMtnZGY6MJfLMn",
+      "status": "completed",
+      "requestedCredits": 203,
+      "credits": 203,
+      "duration": 13.606893424036281,
+      "file": "src/assets/voices/eng/voices-5/2.mp3",
+      "validatedDurationSeconds": 13.662
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-5",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "Confirmed links are solid lines now; assumptions are dotted. The map looks less impressive but more honest. After Tomsk we check Omsk. That’s where the request to restore the queue came from.",
+      "sessionId": "afr3zsOqyp23jeulFp12",
+      "generationId": "xLl6he57803RBGK0l7HD",
+      "status": "completed",
+      "requestedCredits": 191,
+      "credits": 191,
+      "duration": 12.585215419501134,
+      "file": "src/assets/voices/eng/voices-5/3.mp3",
+      "validatedDurationSeconds": 12.643
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-6",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Omsk sent a long packet marked as a central node transmission. Its address and rhythm match our recordings. We may finally have a shortcut. I’ve checked the header three times.",
+      "sessionId": "30sVPgTOWHc0u01vsCgb",
+      "generationId": "UHXMUj6Pdataj2eWpSB1",
+      "status": "completed",
+      "requestedCredits": 176,
+      "credits": 175.99999999999997,
+      "duration": 11.23845804988662,
+      "file": "src/assets/voices/eng/voices-6/0.mp3",
+      "validatedDurationSeconds": 11.311
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-6",
+      "index": 1,
+      "speaker": "marta",
+      "text": "The header is right, but the reply came too quickly, as if it was prepared in advance. Could be a cache, could be bait. I won’t sign off on it without another sample.",
+      "sessionId": "MSlqDIm6UHmzWWvB0EtZ",
+      "generationId": "QZhTDoKBEj7NBbUsd5j1",
+      "status": "completed",
+      "requestedCredits": 166,
+      "credits": 165.99999999999997,
+      "duration": 9.93814058956916,
+      "file": "src/assets/voices/eng/voices-6/1.mp3",
+      "validatedDurationSeconds": 10.005
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-6",
+      "index": 2,
+      "speaker": "commander",
+      "text": "We’ll check the sector, but keep our withdrawal route open. Daryna, yours is a working theory, not a conclusion. Marta, interrupt me the moment you find a mismatch, even in the middle of an order.",
+      "sessionId": "v6VmmmkhBi2QYDEWw6qv",
+      "generationId": "l2a3Gcj2T0phAN8KX9ri",
+      "status": "completed",
+      "requestedCredits": 196,
+      "credits": 196,
+      "duration": 14.489251700680272,
+      "file": "src/assets/voices/eng/voices-6/2.mp3",
+      "validatedDurationSeconds": 14.55
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-6",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "Understood. Separate recording running, backup frequency checked. I want this to be the centre, but wanting isn’t evidence. I’ll report confirmation only after the second session.",
+      "sessionId": "2DuHdLGBkiJY925uYjFh",
+      "generationId": "vRkuNkTP2a02uFmZOtAt",
+      "status": "completed",
+      "requestedCredits": 179,
+      "credits": 178.99999999999997,
+      "duration": 11.842176870748299,
+      "file": "src/assets/voices/eng/voices-6/3.mp3",
+      "validatedDurationSeconds": 11.912
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-7",
+      "index": 0,
+      "speaker": "commander",
+      "text": "They were waiting in Omsk. We found an ambush instead of light cover and barely broke away. Daryna, we review the mistake now. Not to assign blame. We can’t afford that surprise on the next sortie.",
+      "sessionId": "5RHGn5a3YQcoxySntPCC",
+      "generationId": "vKJUcKxpRhHb6HQdfIxu",
+      "status": "completed",
+      "requestedCredits": 197,
+      "credits": 196.99999999999997,
+      "duration": 14.117732426303855,
+      "file": "src/assets/voices/eng/voices-7/0.mp3",
+      "validatedDurationSeconds": 14.184
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-7",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "I treated a familiar header as proof of its source. The second transmission repeated the first down to its last glitch. It was a recording. I should have spoken sooner; I was still trying to explain the match.",
+      "sessionId": "00Wx52Jcut6aAps89o9g",
+      "generationId": "gMnT0iVSgMxz22EfV78B",
+      "status": "completed",
+      "requestedCredits": 209,
+      "credits": 208.99999999999997,
+      "duration": 13.467573696145125,
+      "file": "src/assets/voices/eng/voices-7/1.mp3",
+      "validatedDurationSeconds": 13.531
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-7",
+      "index": 2,
+      "speaker": "marta",
+      "text": "The recording came through Tula. A real reply changes with each request; the fake carries an old number. I’ve added that check and replaced the scorched guard. Holding hot metal is no substitute for tea.",
+      "sessionId": "9ndxdgKAMfbo8IBW6XnD",
+      "generationId": "XCMHQG0VIaLgdi6VHmdL",
+      "status": "completed",
+      "requestedCredits": 203,
+      "credits": 203,
+      "duration": 13.653333333333334,
+      "file": "src/assets/voices/eng/voices-7/2.mp3",
+      "validatedDurationSeconds": 13.714
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-7",
+      "index": 3,
+      "speaker": "commander",
+      "text": "The decision to investigate was mine. Now we fly to the Tula relay with Marta’s check and no shortcuts. When evidence is missing, say so. Everyone made it back. We have a chance to do better.",
+      "sessionId": "sUTZmBbe8ooI4zJ5yYF3",
+      "generationId": "1T5xnoOUzlHR7cbQQr9c",
+      "status": "completed",
+      "requestedCredits": 191,
+      "credits": 191,
+      "duration": 15.51092970521542,
+      "file": "src/assets/voices/eng/voices-7/3.mp3",
+      "validatedDurationSeconds": 15.569
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-8",
+      "index": 0,
+      "speaker": "marta",
+      "text": "Two samples for Pskov: a live exchange and the ambush replay. You can spot the difference without decoding the content. Daryna, try them yourself. I won’t tell you which is real yet.",
+      "sessionId": "37rqo2cgVzqBX56xZCXG",
+      "generationId": "7vt6siCwq06vn4fQINrW",
+      "status": "completed",
+      "requestedCredits": 182,
+      "credits": 181.99999999999997,
+      "duration": 11.981496598639456,
+      "file": "src/assets/voices/eng/voices-8/0.mp3",
+      "validatedDurationSeconds": 12.042
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-8",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "The second. Its reply number changed, and its timing matches the new request. The first only pretends to be fresh. Finally, I have a test instead of a feeling that something in my headphones sounds familiar.",
+      "sessionId": "ueVPMnlnQZwMBngWGO8c",
+      "generationId": "GDAk0N6Pg8zJ8O8GpS69",
+      "status": "completed",
+      "requestedCredits": 207,
+      "credits": 206.99999999999997,
+      "duration": 13.606893424036281,
+      "file": "src/assets/voices/eng/voices-8/1.mp3",
+      "validatedDurationSeconds": 13.662
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-8",
+      "index": 2,
+      "speaker": "commander",
+      "text": "Good. Guide us along the verified channel and keep recording the decoys. We’ll study them after the fight. The dragon is already pulling me towards the exit. Apparently the technical seminar has run long enough.",
+      "sessionId": "YClO3EWKpsJi9Vr6YuKp",
+      "generationId": "oWy4wK2KDmxWNY8NUte7",
+      "status": "completed",
+      "requestedCredits": 211,
+      "credits": 210.99999999999997,
+      "duration": 13.374693877551021,
+      "file": "src/assets/voices/eng/voices-8/2.mp3",
+      "validatedDurationSeconds": 13.427
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-8",
+      "index": 3,
+      "speaker": "marta",
+      "text": "He’s pulling towards the food bag. But the equipment is ready, so you can both claim to be right. Intercept the real relay’s escorts at Pskov. Its replies should reveal the next backup node.",
+      "sessionId": "DQRNbD2FOlaiQZcRLJfB",
+      "generationId": "SuGtQuyS25HJ738zuMUJ",
+      "status": "completed",
+      "requestedCredits": 190,
+      "credits": 189.99999999999997,
+      "duration": 11.609977324263038,
+      "file": "src/assets/voices/eng/voices-8/3.mp3",
+      "validatedDurationSeconds": 11.677
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-9",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "The Tver channel passed both checks. Pskov transferred its queue, and the reply number updated. For the first time since the ambush, I can call a route verified rather than merely plausible.",
+      "sessionId": "nr8sAsIKwDVYl0cJEX1a",
+      "generationId": "qDkcSEo8hsA6gn2mEO6h",
+      "status": "completed",
+      "requestedCredits": 190,
+      "credits": 189.99999999999997,
+      "duration": 12.167256235827665,
+      "file": "src/assets/voices/eng/voices-9/0.mp3",
+      "validatedDurationSeconds": 12.225
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-9",
+      "index": 1,
+      "speaker": "commander",
+      "text": "Understood. Keep an alternative ready; even a verified route can be blocked. How are things on the ground? Someone has been opening the same drawer in my headphones for three hours.",
+      "sessionId": "5KWcFXAYO050bnCOPLcG",
+      "generationId": "EHZpmC3jvRulqyU0X1mK",
+      "status": "completed",
+      "requestedCredits": 181,
+      "credits": 180.99999999999997,
+      "duration": 13.281814058956916,
+      "file": "src/assets/voices/eng/voices-9/1.mp3",
+      "validatedDurationSeconds": 13.349
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-9",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Looking for a spare buckle. Found three pencils, your spoon and a note saying “leave alone.” The buckle was in my pocket, naturally. The guard is holding, but after Tver we need a full inspection. No bargaining.",
+      "sessionId": "VNwcqrm27tbcBy40XVkN",
+      "generationId": "ECaMtBMRPudvEROF9KIV",
+      "status": "completed",
+      "requestedCredits": 211,
+      "credits": 210.99999999999997,
+      "duration": 13.885532879818594,
+      "file": "src/assets/voices/eng/voices-9/2.mp3",
+      "validatedDurationSeconds": 13.949
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-9",
+      "index": 3,
+      "speaker": "commander",
+      "text": "No bargaining. We clear the node’s air cover and return for inspection, even if another tempting target appears on the radio. Keep the spoon safe. It’s the only one of us ready for that promised breakfast.",
+      "sessionId": "qOJp0NohsY8xkD2ET3eV",
+      "generationId": "t9Wrq2hTecvN8vjWre8n",
+      "status": "completed",
+      "requestedCredits": 205,
+      "credits": 204.99999999999994,
+      "duration": 13.606893424036281,
+      "file": "src/assets/voices/eng/voices-9/3.mp3",
+      "validatedDurationSeconds": 13.662
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-10",
+      "index": 0,
+      "speaker": "marta",
+      "text": "Inspection complete. No wing damage, guard replaced, spare fittings labelled. The dragon only let me work after I put the cold tools away. A demanding customer, but at least he makes his complaints clear.",
+      "sessionId": "aDlMdNXEA8W2OQ4EJQ7k",
+      "generationId": "qLDUJWVptfLLQfy6yDnf",
+      "status": "completed",
+      "requestedCredits": 204,
+      "credits": 203.99999999999997,
+      "duration": 12.213696145124716,
+      "file": "src/assets/voices/eng/voices-10/0.mp3",
+      "validatedDurationSeconds": 12.278
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-10",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "I found a remote copy of the queue in Irkutsk. It’s still preparing packets, though some nodes no longer answer. Leave it intact and Kontur will send those orders again as soon as communication returns.",
+      "sessionId": "vrifPbwPaqxdjIP4NnLX",
+      "generationId": "03DgunszJwQrfjY6t6JD",
+      "status": "completed",
+      "requestedCredits": 202,
+      "credits": 202,
+      "duration": 12.399455782312925,
+      "file": "src/assets/voices/eng/voices-10/1.mp3",
+      "validatedDurationSeconds": 12.46
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-10",
+      "index": 2,
+      "speaker": "chief_commander",
+      "text": "After this sortie we begin isolating the centre. Intelligence has confirmed the remaining backup routes. Your task is to prevent the defending aircraft from holding this channel long enough to transfer the queue.",
+      "sessionId": "Y4Lyzn4tXlXFO9H08cMy",
+      "generationId": "9jKP86CA1FOMXsGVeemd",
+      "status": "completed",
+      "requestedCredits": 212,
+      "credits": 211.99999999999997,
+      "duration": 12.863854875283447,
+      "file": "src/assets/voices/eng/voices-10/2.mp3",
+      "validatedDurationSeconds": 12.931
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-10",
+      "index": 3,
+      "speaker": "commander",
+      "text": "We launch after one last communications check. Daryna, report immediately if that copy moves to another route. This time we know what to watch for. We won’t leave them another way to start over.",
+      "sessionId": "TuSsWljDBN2RqEl1HFf1",
+      "generationId": "ngvFVqJ7SXrxITe3A2L4",
+      "status": "completed",
+      "requestedCredits": 194,
+      "credits": 194,
+      "duration": 12.910294784580499,
+      "file": "src/assets/voices/eng/voices-10/3.mp3",
+      "validatedDurationSeconds": 12.983
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-11",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "The Irkutsk queue has stopped updating. A backup node in Kirov requested it three times without an answer. The network isn’t finished, but now we can see exactly where it’s trying to reconnect.",
+      "sessionId": "Vcn58Cu41hxgQJDvVs2w",
+      "generationId": "Dmld5ImefZhzaXaCf1pa",
+      "status": "completed",
+      "requestedCredits": 193,
+      "credits": 192.99999999999997,
+      "duration": 11.470657596371883,
+      "file": "src/assets/voices/eng/voices-11/0.mp3",
+      "validatedDurationSeconds": 11.546
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-11",
+      "index": 1,
+      "speaker": "marta",
+      "text": "Confirmed on the second recording. Kirov bridges the reserves. Remove its cover and the next aircraft transfer becomes much harder. The diagram is finally losing some of those extra arrows.",
+      "sessionId": "PBeFH3pjXOx4jGubwpkZ",
+      "generationId": "YCUMXXmAbPrLYOiQpYuc",
+      "status": "completed",
+      "requestedCredits": 189,
+      "credits": 189,
+      "duration": 13.142494331065759,
+      "file": "src/assets/voices/eng/voices-11/1.mp3",
+      "validatedDurationSeconds": 13.218
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-11",
+      "index": 2,
+      "speaker": "commander",
+      "text": "I like maps that give us less work. But don’t call success early. Wait for a fresh request after the battle and check the reply. I’d rather spend a minute in silence than have to come back here.",
+      "sessionId": "1vBSVe7T2neXxgR9TsFT",
+      "generationId": "ZVGGPQ6tz4mHbCLfAOrb",
+      "status": "completed",
+      "requestedCredits": 194,
+      "credits": 194,
+      "duration": 13.56045351473923,
+      "file": "src/assets/voices/eng/voices-11/2.mp3",
+      "validatedDurationSeconds": 13.636
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-11",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "I will. The log now has a separate column for post-combat verification. I used to want to fill the map faster. Now I want to be certain before I erase even one line from it.",
+      "sessionId": "uoEz7UXTRRb1lpQ1K2BN",
+      "generationId": "yEa1knEwkuQemC3UBq8x",
+      "status": "completed",
+      "requestedCredits": 173,
+      "credits": 172.99999999999997,
+      "duration": 10.95981859410431,
+      "file": "src/assets/voices/eng/voices-11/3.mp3",
+      "validatedDurationSeconds": 11.024
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-12",
+      "index": 0,
+      "speaker": "commander",
+      "text": "Vologda next. Their reserves arrived later than usual on the last sortie. I need to know: have we really disrupted their coordination, or are they staging another performance for us?",
+      "sessionId": "iJ0QFk0h6weNJELPbEZp",
+      "generationId": "jkb8aScKyuvuYrQC0ZVl",
+      "status": "completed",
+      "requestedCredits": 182,
+      "credits": 181.99999999999997,
+      "duration": 11.656417233560092,
+      "file": "src/assets/voices/eng/voices-12/0.mp3",
+      "validatedDurationSeconds": 11.729
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-12",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "The delay is real. Requests took a new route and their numbers changed. Vologda took over the load and can’t keep up. I checked it against aircraft movements, not just a convincing diagram.",
+      "sessionId": "c8lRTYmNOZu96z53i41P",
+      "generationId": "7JHgJ1t2igGq9UV2XcG6",
+      "status": "completed",
+      "requestedCredits": 189,
+      "credits": 189,
+      "duration": 11.656417233560092,
+      "file": "src/assets/voices/eng/voices-12/1.mp3",
+      "validatedDurationSeconds": 11.729
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-12",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Give one job to three backups and somebody ends up waiting. Here they’re waiting for confirmation. We can use that pause before they reorganise. The receiver is set to monitor all three channels.",
+      "sessionId": "IRNpGD9auOzT7qnY7qjr",
+      "generationId": "bppRPQkyndLSoG3lJkqR",
+      "status": "completed",
+      "requestedCredits": 195,
+      "credits": 194.99999999999997,
+      "duration": 12.678095238095239,
+      "file": "src/assets/voices/eng/voices-12/2.mp3",
+      "validatedDurationSeconds": 12.748
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-12",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Then we intercept the group covering the overloaded node. Marta, check the receiver when we return; it rattled on landing yesterday. The dragon blames your spoon, but I’ve already found mine.",
+      "sessionId": "OmjtBE1IWK1f5na4L2vD",
+      "generationId": "SmUg7VLxM7jCOTDCP8on",
+      "status": "completed",
+      "requestedCredits": 191,
+      "previousAttempts": [
+        {
+          "sessionId": "sKEkmk2fKbpY2AnfuslL",
+          "generationId": "rhtnC4FkcoWW1Ofjqwy9",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 191 credits are required for this request."
+        }
+      ],
+      "credits": 191,
+      "duration": 13.049614512471654,
+      "file": "src/assets/voices/eng/voices-12/3.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-13",
+      "index": 0,
+      "speaker": "chief_commander",
+      "text": "Ryazan is the last confirmed route to the centre’s air reserves. Intelligence sees a new formation being prepared. Intercept it before it joins the main force. We have confirmation from both reconnaissance and signals.",
+      "sessionId": "ti7vrld5hmT4uq3Di3m5",
+      "generationId": "NoETtg6Rvjzj8kE8eTiS",
+      "status": "completed",
+      "requestedCredits": 218,
+      "previousAttempts": [
+        {
+          "sessionId": "kNEtCS00jbDfUNxUG6ud",
+          "generationId": "SWOSRdYGs7Jx2s273nIf",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 218 credits are required for this request."
+        }
+      ],
+      "credits": 218.00000000000003,
+      "duration": 15.000090702947846,
+      "file": "src/assets/voices/eng/voices-13/0.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-13",
+      "index": 1,
+      "speaker": "commander",
+      "text": "Understood. The team is tired, but the equipment is ready. Please don’t add targets during the sortie unless it’s essential. We can finish this if we save enough strength for the last two sectors.",
+      "sessionId": "akrYovfT6OPtH8KNrDC8",
+      "generationId": "A1WAuCifzsi13OmGsbKl",
+      "status": "completed",
+      "requestedCredits": 196,
+      "previousAttempts": [
+        {
+          "sessionId": "8Q7chw1tDTeijuYUtSIB",
+          "generationId": "HcxqS8awrebdNBNeTEV7",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 196 credits are required for this request."
+        }
+      ],
+      "credits": 196,
+      "duration": 11.981496598639456,
+      "file": "src/assets/voices/eng/voices-13/1.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-13",
+      "index": 2,
+      "speaker": "marta",
+      "text": "I’ve limited the receiver to essential channels so it won’t overheat. Take the same advice: listen to Daryna, not every crackle on the air. The equipment is my responsibility. That’s one worry you can hand over.",
+      "sessionId": "lTJUTubOMq6ALwr5ARlO",
+      "generationId": "OpKcRt6PKWET0cNUbqZM",
+      "status": "completed",
+      "requestedCredits": 211,
+      "previousAttempts": [
+        {
+          "sessionId": "M9iNa7d8nR5Ul35XFBZk",
+          "generationId": "CazyU7clLN70RirDbGsQ",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 211 credits are required for this request."
+        }
+      ],
+      "credits": 211,
+      "duration": 12.678095238095239,
+      "file": "src/assets/voices/eng/voices-13/2.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-13",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "I’ll keep reports brief. Strike group located, route verified. After the interception I’ll check whether the centre calls its last reserve at Yaroslavl. Every reply narrows its options now.",
+      "sessionId": "c5tqn6HYnILPDoma5INk",
+      "generationId": "Wdr56iXruFrR8Jcpvouc",
+      "status": "completed",
+      "requestedCredits": 189,
+      "previousAttempts": [
+        {
+          "sessionId": "H4boowlpzTKWUdGUPgGh",
+          "generationId": "BqhmleXp2tDI7oHLjFeq",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 189 credits are required for this request."
+        }
+      ],
+      "credits": 189,
+      "duration": 13.188934240362812,
+      "file": "src/assets/voices/eng/voices-13/3.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-14",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Yaroslavl answered the centre directly. No detours remain visible, and the verified backups are silent. This synchronisation node is all that’s left to coordinate the final covering groups.",
+      "sessionId": "IM1P714RaApnJPJahcA4",
+      "generationId": "S9F5ciyRvomklxpcpsuf",
+      "status": "completed",
+      "requestedCredits": 189,
+      "previousAttempts": [
+        {
+          "sessionId": "F4HkCtsjF9Lvp6SE2WQq",
+          "generationId": "4VsUAC0IwqwDNdlBwE7h",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 189 credits are required for this request."
+        }
+      ],
+      "credits": 189,
+      "duration": 12.027936507936507,
+      "file": "src/assets/voices/eng/voices-14/0.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-14",
+      "index": 1,
+      "speaker": "marta",
+      "text": "I recorded the sequence before and after its reply. If the node loses its cover, the centre will have to take over directly. That’s when we can verify its channel without guessing from headers.",
+      "sessionId": "W0k1wZpoA2vXRMh1cI9J",
+      "generationId": "r0haIdW1fw3TXGxkzYcw",
+      "status": "completed",
+      "requestedCredits": 193,
+      "previousAttempts": [
+        {
+          "sessionId": "XfJKF6fcnKfDJknIMDwL",
+          "generationId": "9HEZK4QxUC149yv4LjBq",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 193 credits are required for this request."
+        }
+      ],
+      "credits": 193.00000000000003,
+      "duration": 13.467573696145125,
+      "file": "src/assets/voices/eng/voices-14/1.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-14",
+      "index": 2,
+      "speaker": "commander",
+      "text": "Then today we close the last detour. Daryna, stay on the recording after combat. Marta, prepare the final inspection. I want to hear from both of you that we’re ready, not merely in a hurry.",
+      "sessionId": "sqmTXwCSZkzifOt9800U",
+      "generationId": "mASavTc8D7LMZ3v2cndx",
+      "status": "completed",
+      "requestedCredits": 190,
+      "previousAttempts": [
+        {
+          "sessionId": "x6Cs5BfSDORx6gQRLpwT",
+          "generationId": "Wdguo3NnFIuedmhwqLTy",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 190 credits are required for this request."
+        }
+      ],
+      "credits": 190,
+      "duration": 13.096054421768708,
+      "file": "src/assets/voices/eng/voices-14/2.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-14",
+      "index": 3,
+      "speaker": "marta",
+      "text": "You’ll hear it when I’ve checked. The inspection list is on the board beside breakfast, and I won’t skip a single item. The dragon checks that board too. I think he remembers where the food is written down.",
+      "sessionId": "zdBXVp4lU0yFQ1TLTa1x",
+      "generationId": "DcH0KIBh69ChJKgVjr7B",
+      "status": "completed",
+      "requestedCredits": 206,
+      "credits": 205.99999999999997,
+      "duration": 12.26013605442177,
+      "file": "src/assets/voices/eng/voices-14/3.mp3",
+      "validatedDurationSeconds": 12.33
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-15",
+      "index": 0,
+      "speaker": "chief_commander",
+      "text": "The central military complex in the Moscow sector is confirmed. Kontur has lost its backup routes and is assembling its last covering force. Intercept it. Today we finish disrupting this air operation.",
+      "sessionId": "02KZTcIpvRfx7kssOk9H",
+      "generationId": "1AZA9v7TANLpAGoN83fv",
+      "status": "completed",
+      "requestedCredits": 201,
+      "credits": 200.99999999999997,
+      "duration": 13.839092970521541,
+      "file": "src/assets/voices/eng/voices-15/0.mp3",
+      "validatedDurationSeconds": 13.897
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-15",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "The channel is genuine: fresh requests, fresh replies, matching reconnaissance. Fakes remain on nearby frequencies, but we’re no longer following them. After combat I’ll monitor a full cycle for any repeat.",
+      "sessionId": "3O8s5In3AbkVM5SDth6z",
+      "generationId": "H9UwAVOmFv8rzYS6o8fY",
+      "status": "completed",
+      "requestedCredits": 206,
+      "previousAttempts": [
+        {
+          "sessionId": "NpOdzHghhkcvX4CXkwFN",
+          "generationId": "Gkd5beKrlZvI1NMPgR6O",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 206 credits are required for this request."
+        }
+      ],
+      "credits": 206,
+      "duration": 13.978412698412699,
+      "file": "src/assets/voices/eng/voices-15/1.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-15",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Inspection complete. Mounts intact, receiver connected, guard ready. I’m leaving the spare spanner here. For once, I want to meet you without starting repairs at the door. Just land and let him cool down.",
+      "sessionId": "KqGXcdAzXD49dGTvpeeI",
+      "generationId": "kktEjjyes84g8n5Ly72g",
+      "status": "completed",
+      "requestedCredits": 204,
+      "previousAttempts": [
+        {
+          "sessionId": "t9EbR5xbq43qRe9Nlhz8",
+          "generationId": "gNy68MVXxsyliOwIkIgQ",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 204 credits are required for this request."
+        }
+      ],
+      "credits": 204,
+      "duration": 10.866938775510205,
+      "file": "src/assets/voices/eng/voices-15/2.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-15",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Checks acknowledged. We stay until confirmation, then bring everyone home. Warn the kitchen: if I postpone breakfast again, I think the dragon will take it up with command himself. He knows where the door is.",
+      "sessionId": "dQPTJQRYteY8Ynw30KZM",
+      "generationId": "6iZKCPGuucy7pAWP9OFa",
+      "status": "completed",
+      "requestedCredits": 208,
+      "previousAttempts": [
+        {
+          "sessionId": "p8xOTha8SxnvB3Odzt4B",
+          "generationId": "Icalx8SVD2SYFYBjJuS0",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 208 credits are required for this request."
+        }
+      ],
+      "credits": 208,
+      "duration": 13.746213151927437,
+      "file": "src/assets/voices/eng/voices-15/3.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "daybreak-finale",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "A full cycle has passed. No new orders, no backup replies. Reconnaissance confirms the planned raid has been disrupted. I checked twice. You can come home, with no next waypoint waiting on the map.",
+      "sessionId": "LJWiM44Zm3Fvxt9Lg8bw",
+      "generationId": "Is0IW4glqY82phUUE6lg",
+      "status": "completed",
+      "requestedCredits": 197,
+      "previousAttempts": [
+        {
+          "sessionId": "VE8KW7zDvxxxxA0ru1rZ",
+          "generationId": "4xbU5MLSsCSUuJJnIMJu",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 197 credits are required for this request."
+        }
+      ],
+      "credits": 197.00000000000003,
+      "duration": 13.467573696145125,
+      "file": "src/assets/voices/eng/daybreak-finale/0.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "daybreak-finale",
+      "index": 1,
+      "speaker": "commander",
+      "text": "We’re on the ground. Everyone accounted for. The dragon is beside the hangar, watching the kitchen door very closely. Marta, check him over. Daryna, take your headphones off. I’ll call if we really need you.",
+      "sessionId": "HAp7aJgXGK6Iu9DiuvHT",
+      "generationId": "m7fn17DjkkrhwFwAWDsV",
+      "status": "completed",
+      "requestedCredits": 207,
+      "previousAttempts": [
+        {
+          "sessionId": "QSNjtj0rxjCkWOYdxCpi",
+          "generationId": "1Fj0GcpVl3vE6XsUVs6q",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 207 credits are required for this request."
+        }
+      ],
+      "credits": 206.99999999999997,
+      "duration": 14.767891156462586,
+      "file": "src/assets/voices/eng/daybreak-finale/1.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "daybreak-finale",
+      "index": 2,
+      "speaker": "marta",
+      "text": "He’s fine. One new scratch on the guard; tell me where you got it later. Tools put away, hands washed. If anyone requests an urgent inspection now, they’ll have to pass me a plate first.",
+      "sessionId": "c4ZHtKuSnVmwzkuXfQUx",
+      "generationId": "hm8DiHOLvQccwFVGMQGM",
+      "status": "completed",
+      "requestedCredits": 186,
+      "previousAttempts": [
+        {
+          "sessionId": "2oRdC2dCP8uv59sXSXfS",
+          "generationId": "NkBb0B9Wec6bGspNLgjQ",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 186 credits are required for this request."
+        }
+      ],
+      "credits": 186,
+      "duration": 10.7740589569161,
+      "file": "src/assets/voices/eng/daybreak-finale/2.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "daybreak-finale",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "Headphones off. Now I can hear your spoons without any interference. The receiver belongs to the next shift. Save me a place by the window. For once, I’d like to see dawn instead of logging its time.",
+      "sessionId": "BhpyZrDljkDXmxO83eSV",
+      "generationId": "q2hNoWWwjBEPJlM0CH1g",
+      "status": "completed",
+      "requestedCredits": 199,
+      "previousAttempts": [
+        {
+          "sessionId": "hSJtapdhEsjbdJ1HKlKY",
+          "generationId": "TuSxD4Te5fnn0sBcFQmB",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 199 credits are required for this request."
+        }
+      ],
+      "credits": 199.00000000000003,
+      "duration": 11.981496598639456,
+      "file": "src/assets/voices/eng/daybreak-finale/3.mp3"
+    },
+    {
+      "lang": "eng",
+      "scene": "daybreak-finale",
+      "index": 4,
+      "speaker": "commander",
+      "text": "There’s a seat for you. Breakfast is on the table, exactly what we wrote on the board, only hot. Sit down before our winged inspector checks every portion. Today we can take our time.",
+      "sessionId": "gsd6bRWfAahq84JF9wwt",
+      "generationId": "X0IoOC0Vz2YOTmjVvAHz",
+      "status": "completed",
+      "requestedCredits": 183,
+      "previousAttempts": [
+        {
+          "sessionId": "ABygjJJaOHRHhfg8Fvpz",
+          "generationId": "ah0UE45Day78CquX1dei",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 183 credits are required for this request."
+        }
+      ],
+      "credits": 183,
+      "duration": 13.235374149659863,
+      "file": "src/assets/voices/eng/daybreak-finale/4.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "epilogue",
+      "index": 0,
+      "speaker": "commander",
+      "text": "Я обіцяв команді ранок без тривоги. Дракон уже вклався біля ангара, механіки розійшлися. Дарино, скажи, що ти викликала мене через несправний приймач, а не через новий наказ.",
+      "sessionId": "sc5P6lDBDjPGlgpehNDP",
+      "generationId": "ZwYM8nLP725aEPqjR6Sf",
+      "status": "completed",
+      "requestedCredits": 174,
+      "previousAttempts": [
+        {
+          "sessionId": "x1ioUU0w49st747qRoqR",
+          "generationId": "UBKvShE4waPn07JjO8tq",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 174 credits are required for this request."
+        }
+      ],
+      "credits": 173.99999999999997,
+      "duration": 11.795736961451247,
+      "file": "src/assets/voices/ukr/epilogue/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "epilogue",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "Хотіла б. Станція, яку вважали знищеною, передає короткі імпульси. Їй відповідають інші вузли. Це перевірка готовності, командире, і сьогодні відповідей стало більше.",
+      "sessionId": "o7J3pnl6ehu9dtDe7KfU",
+      "generationId": "YrghYFqJ2nMLNIIMoMV2",
+      "status": "completed",
+      "requestedCredits": 166,
+      "previousAttempts": [
+        {
+          "sessionId": "1SFQE2zkVEl6wRY5XkyZ",
+          "generationId": "u4TVdRLUQtJyp0TF7WGr",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 166 credits are required for this request."
+        }
+      ],
+      "credits": 166,
+      "duration": 10.309659863945578,
+      "file": "src/assets/voices/ukr/epilogue/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "epilogue",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Марта, інженерна група. Я зіставила сигнал із записами ворожої системи «Контур». Вона збирає вцілілу авіацію для нового удару. Поки вузли на зв’язку, втрачений наказ можна передати знову.",
+      "sessionId": "idRf4Ebl1oboFb5M5gJt",
+      "generationId": "5UmcYdvJRBMIe7bvyetA",
+      "status": "completed",
+      "requestedCredits": 187,
+      "previousAttempts": [
+        {
+          "sessionId": "FIM1pQ4vgoPwkr95rbOf",
+          "generationId": "dauuSDNT3Y34Ir4hjg5R",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 187 credits are required for this request."
+        }
+      ],
+      "credits": 187,
+      "duration": 12.213696145124716,
+      "file": "src/assets/voices/ukr/epilogue/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "epilogue",
+      "index": 3,
+      "speaker": "chief_commander",
+      "text": "Починаємо операцію «Світанок». П’ятнадцять районів пошуку в тилу противника. Ваші цілі — військова мережа та авіація, що її прикриває. Перший підтверджений вузол біля Казані. Готуйте виліт.",
+      "sessionId": "4eHjzw7YeRdFWgPfRjMg",
+      "generationId": "JTTBq3xDyk2Uwo43lWQh",
+      "status": "completed",
+      "requestedCredits": 189,
+      "previousAttempts": [
+        {
+          "sessionId": "hw0MjDcjO36AamjHB7Um",
+          "generationId": "K9RcHGOlZtZFYyBhuvWi",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 189 credits are required for this request."
+        }
+      ],
+      "credits": 189,
+      "duration": 15.836009070294784,
+      "file": "src/assets/voices/ukr/epilogue/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "epilogue",
+      "index": 4,
+      "speaker": "commander",
+      "text": "Зрозумів. Марто, перевір спорядження; Дарино, тримай запасний канал. І залиште на дошці замовлення на сніданок. Я його не скасовую — лише переношу, поки всі не повернуться.",
+      "sessionId": "diNlN9qcvU4N092sliym",
+      "generationId": "AemRMVzhwuZp7oQRPOlH",
+      "status": "completed",
+      "requestedCredits": 172,
+      "previousAttempts": [
+        {
+          "sessionId": "MPLxm1noWLpykbk9cTfJ",
+          "generationId": "uQ4LrcZSKWaNTESoyw2T",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 172 credits are required for this request."
+        }
+      ],
+      "credits": 171.99999999999997,
+      "duration": 11.981496598639456,
+      "file": "src/assets/voices/ukr/epilogue/4.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-1",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Казань. Ретранслятор за містом відповів на три контрольні запити. Після кожного в його районі з’являється авіація. Позначаю військовий вузол, але точну роль у мережі ще перевіряю.",
+      "sessionId": "fD0KKxhWloxvrtMebmtF",
+      "generationId": "v675r4XVYgftsOZRaoaB",
+      "status": "completed",
+      "requestedCredits": 179,
+      "previousAttempts": [
+        {
+          "sessionId": "jtxIM3sbMgGnJOPuw96e",
+          "generationId": "bYYFhu8o3vY6XDdbLOO6",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 179 credits are required for this request."
+        }
+      ],
+      "credits": 179,
+      "duration": 10.170340136054422,
+      "file": "src/assets/voices/ukr/voices-1/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-1",
+      "index": 1,
+      "speaker": "commander",
+      "text": "Отже, спершу прибираємо повітряне прикриття й дивимося, хто спробує його замінити. Без погоні за випадковими сигналами. Мені потрібен шлях назад, а не гарна стрілка на карті.",
+      "sessionId": "CefvkQgGTohm4FN7QWXT",
+      "generationId": "SzjcbECZBDUBWw0XryMP",
+      "status": "completed",
+      "requestedCredits": 174,
+      "previousAttempts": [
+        {
+          "sessionId": "FFJPkHGptkmeGmrt6yml",
+          "generationId": "1UR4VhiqT2IWkCr3ZsrQ",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 174 credits are required for this request."
+        }
+      ],
+      "credits": 173.99999999999997,
+      "duration": 11.470657596371883,
+      "file": "src/assets/voices/ukr/voices-1/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-1",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Приймач закріпила під захистом, кріплення перевірила двічі. Дракон втретє обнюхав інструменти — мабуть, проводить власну перевірку. Якщо забере ключ, попросіть повернути до зльоту.",
+      "sessionId": "befOnLQrcSm3eWeSV5G8",
+      "generationId": "3zCGnvu3mW1Giio8eyRA",
+      "status": "completed",
+      "requestedCredits": 180,
+      "previousAttempts": [
+        {
+          "sessionId": "XHkq2D55Y1oxTDs60DBZ",
+          "generationId": "w1hgIyOawVn6i74GVawQ",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 180 credits are required for this request."
+        }
+      ],
+      "credits": 179.99999999999997,
+      "duration": 11.842176870748299,
+      "file": "src/assets/voices/ukr/voices-1/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-1",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Ключ повернув, зате ліг на чохол. Вважаю, спорядження прийнято. Дарино, записуй увесь обмін: сьогодні нам важливо зрозуміти, як «Контур» реагує на втрату прикриття.",
+      "sessionId": "wGFpWcystltVCkNaJV6Z",
+      "generationId": "eTSWSyJxaX8xieU8g4r1",
+      "status": "completed",
+      "requestedCredits": 164,
+      "previousAttempts": [
+        {
+          "sessionId": "siFiQPRyVvTZDXadxCs4",
+          "generationId": "5cj2eubTIJsMob2LkjJS",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 164 credits are required for this request."
+        }
+      ],
+      "credits": 164,
+      "duration": 11.842176870748299,
+      "file": "src/assets/voices/ukr/voices-1/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-2",
+      "index": 0,
+      "speaker": "marta",
+      "text": "Після Казані наказ не зник — його повторив вузол біля Самари. «Контур» передає завдання по колу, доки хтось не підтвердить виконання. Одна перемога цю розмову не закінчить.",
+      "sessionId": "LndCnL8DaDnp2DOuE4eQ",
+      "generationId": "uIqPowwF1wJOCe0En4HU",
+      "status": "completed",
+      "requestedCredits": 172,
+      "previousAttempts": [
+        {
+          "sessionId": "ARE2GlyQl8GsKmgLFp7C",
+          "generationId": "er5cdztuqyTml3xQBaxA",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 172 credits are required for this request."
+        }
+      ],
+      "credits": 171.99999999999997,
+      "duration": 11.42421768707483,
+      "file": "src/assets/voices/ukr/voices-2/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-2",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "Зате повтор залишив нам маршрут. Самарський вузол викликає резервне авіакрило. Я відокремила його канал від загального шуму; тепер чутно, коли вони починають збирати групу.",
+      "sessionId": "On9qBztPy239JfxOUQuj",
+      "generationId": "ja780iDB4LIUm3EhNgu3",
+      "status": "completed",
+      "requestedCredits": 172,
+      "previousAttempts": [
+        {
+          "sessionId": "eQ40GWSTIytKbNnpmCII",
+          "generationId": "unBoKcepzoTjOUcTD01J",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 172 credits are required for this request."
+        }
+      ],
+      "credits": 171.99999999999997,
+      "duration": 9.7059410430839,
+      "file": "src/assets/voices/ukr/voices-2/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-2",
+      "index": 2,
+      "speaker": "commander",
+      "text": "Виходимо їм назустріч, поки група не зібралася. Марто, після минулого вильоту на ремені лишився слід. Це просто кіптява чи привід затримати старт? Мені потрібна чесна відповідь.",
+      "sessionId": "CFI0nzvQZIZ38cgA3x5c",
+      "generationId": "2j4NJDieeyaXmf7uQDRN",
+      "status": "completed",
+      "requestedCredits": 177,
+      "previousAttempts": [
+        {
+          "sessionId": "x6ACr7E6mmXtLKN1ZX84",
+          "generationId": "YJ7FU71C1OAIijOrEs6l",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 177 credits are required for this request."
+        }
+      ],
+      "credits": 177,
+      "duration": 11.888616780045352,
+      "file": "src/assets/voices/ukr/voices-2/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-2",
+      "index": 3,
+      "speaker": "marta",
+      "text": "Кіптява, але застібку я замінила: люфт мені не сподобався. Стару залишу вам на столі, щоб не казали, ніби я вигадую роботу. Тепер можна летіти. І цього разу поверніть ремінь разом із драконом.",
+      "sessionId": "CfmqOOxYRJe170pbDk8e",
+      "generationId": "F3oaLQLSdlch97Yim96Q",
+      "status": "completed",
+      "requestedCredits": 192,
+      "previousAttempts": [
+        {
+          "sessionId": "8jM7VLPFRNCLWsE76hsG",
+          "generationId": "VeB0a9Ver6jwX3OYFlmV",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 192 credits are required for this request."
+        }
+      ],
+      "credits": 192,
+      "duration": 13.606893424036281,
+      "file": "src/assets/voices/ukr/voices-2/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-3",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Уфа прийняла запит із Самари ще до завершення нашого бою. Тут передають не лише команди, а й списки резервів. Частину запису розібрала, решта поки звучить як сварка двох чайників.",
+      "sessionId": "9mLyiQ9sNvDfVx61pdaQ",
+      "generationId": "O2fdvMLUFU7N1GC8jwFn",
+      "status": "completed",
+      "requestedCredits": 179,
+      "previousAttempts": [
+        {
+          "sessionId": "wM2MQjOn1VFcpUQ7g8Fu",
+          "generationId": "3IDoU7uG4XCanqJtPwe0",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 179 credits are required for this request."
+        }
+      ],
+      "credits": 179,
+      "duration": 10.541859410430838,
+      "file": "src/assets/voices/ukr/voices-3/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-3",
+      "index": 1,
+      "speaker": "marta",
+      "text": "Чайники працюють за розкладом: між пакетами однакова пауза. Я виділила початок передачі. Якщо збережемо цей зразок, зможемо впізнати вузли, які поки не називають себе.",
+      "sessionId": "k1jZXJTUzmixavrtxARE",
+      "generationId": "8yMGCynD6vY4qI5cFkJq",
+      "status": "completed",
+      "requestedCredits": 167,
+      "previousAttempts": [
+        {
+          "sessionId": "PS15VleCbNSbLbVyU3tO",
+          "generationId": "cNGXpXRImHXpg0xP9tUa",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 167 credits are required for this request."
+        }
+      ],
+      "credits": 167.00000000000003,
+      "duration": 11.00625850340136,
+      "file": "src/assets/voices/ukr/voices-3/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-3",
+      "index": 2,
+      "speaker": "commander",
+      "text": "Зразок бережіть, а мою частоту не забивайте цифрами під час бою. Дайте коротке попередження, коли підніметься резерв. Решту розберемо на землі, де я зможу тримати олівець.",
+      "sessionId": "7LwB4g5sxXhlJ1va52Hb",
+      "generationId": "dYsehJe2QqUti4PVLwKx",
+      "status": "completed",
+      "requestedCredits": 171,
+      "previousAttempts": [
+        {
+          "sessionId": "Gz1VKiXF0PFr6KtqoJNa",
+          "generationId": "H8WDf5rXvFbwxuSGASGB",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 171 credits are required for this request."
+        }
+      ],
+      "credits": 171.00000000000003,
+      "duration": 11.656417233560092,
+      "file": "src/assets/voices/ukr/voices-3/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-3",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "Домовилися: напрямок, кількість, пауза для відповіді. Я вже підписала окрему доріжку для ваших доповідей. Ціль вильоту — прикриття вузла резервів; наступний сигнал шукатиму сама.",
+      "sessionId": "26D1m5u37dOJJzIXtKb9",
+      "generationId": "lAgcHvdDQ4CU9Y59r7nz",
+      "status": "completed",
+      "requestedCredits": 178,
+      "previousAttempts": [
+        {
+          "sessionId": "Nb54PLYZIDhKLtyuk5ca",
+          "generationId": "kbZrRI7MltLdswHVNFEr",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 178 credits are required for this request."
+        }
+      ],
+      "credits": 177.99999999999997,
+      "duration": 10.216780045351474,
+      "file": "src/assets/voices/ukr/voices-3/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-4",
+      "index": 0,
+      "speaker": "commander",
+      "text": "Пермський район на карті виглядає порожнім, а розвідка бачить нові патрулі. Дарино, перш ніж ми полетимо перевіряти кожну хмару, поясни, що саме вони тут так старанно охороняють.",
+      "sessionId": "TdGv3U135kbMjeocunIa",
+      "generationId": "jpwTt78pwhmdpROzaMip",
+      "status": "completed",
+      "requestedCredits": 178,
+      "previousAttempts": [
+        {
+          "sessionId": "6NhFymSerLsfHpwkmmrI",
+          "generationId": "YRd4NoTAZB4zsfjzZe9C",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 178 credits are required for this request."
+        }
+      ],
+      "credits": 177.99999999999997,
+      "duration": 11.563537414965987,
+      "file": "src/assets/voices/ukr/voices-4/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-4",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "Вузол мовчить між сеансами. Я ледь не викреслила його зі списку, та запис з Уфи збігся з коротким пакетом на світанку. Він прокидається за розкладом і передає дані далі на схід.",
+      "sessionId": "Z1rF588EO9slU3T7wDab",
+      "generationId": "BEP9lfA7dWgtDHrtgp0A",
+      "status": "completed",
+      "requestedCredits": 177,
+      "previousAttempts": [
+        {
+          "sessionId": "oLZ7GYAm4HYOMRDWgkgU",
+          "generationId": "dz6mRHhPix6FUcI8IWUQ",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 177 credits are required for this request."
+        }
+      ],
+      "credits": 177,
+      "duration": 10.541859410430838,
+      "file": "src/assets/voices/ukr/voices-4/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-4",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Мовчання не означає, що обладнання вимкнене. Я так колись прийняла справний блок за зламаний і розібрала пів шафи. Зачекаємо наступного сеансу — цього разу без викрутки.",
+      "sessionId": "ufcpIsPtSRNkqhmtfK4L",
+      "generationId": "DKlIFc1EFk5wZRSWKxai",
+      "status": "completed",
+      "requestedCredits": 169,
+      "previousAttempts": [
+        {
+          "sessionId": "Qe0RDp4D2cqnnQvXoeJc",
+          "generationId": "vOosV2tV6WPulYpKIMfq",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 169 credits are required for this request."
+        }
+      ],
+      "credits": 169.00000000000003,
+      "duration": 11.563537414965987,
+      "file": "src/assets/voices/ukr/voices-4/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-4",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Тоді виходимо за вашим розкладом. Перехоплюємо патрулі, поки вони прикривають передачу. Після бою перевірте східний канал: хочу знати, чи дійшов туди запит, а не просто бачити тихий екран.",
+      "sessionId": "jEZQVlarbZT2PAVGpPuD",
+      "generationId": "AGMShhqcWFXhHQOff5Bo",
+      "status": "completed",
+      "requestedCredits": 188,
+      "previousAttempts": [
+        {
+          "sessionId": "7GlosKndUSIX1q85UziY",
+          "generationId": "L2xCm9bEGPtDQSNh4Qto",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 188 credits are required for this request."
+        }
+      ],
+      "credits": 188,
+      "duration": 13.096054421768708,
+      "file": "src/assets/voices/ukr/voices-4/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-5",
+      "index": 0,
+      "speaker": "marta",
+      "text": "Томський вузол отримав копії всіх попередніх наказів. Це сховище черги: якщо один канал обривається, завдання підхоплює інший. Ми збивали прикриття, а система тим часом міняла маршрут.",
+      "sessionId": "EFL3NW8F1tCd9XK3fpvv",
+      "generationId": "tIYmV0eDyID1EJ7C4Y3t",
+      "status": "completed",
+      "requestedCredits": 184,
+      "previousAttempts": [
+        {
+          "sessionId": "mBu55aoXBiAQ0dR7ttY9",
+          "generationId": "3lH9ov3MFSWXoxuvXRJy",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 184 credits are required for this request."
+        }
+      ],
+      "credits": 184,
+      "duration": 11.517097505668934,
+      "file": "src/assets/voices/ukr/voices-5/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-5",
+      "index": 1,
+      "speaker": "commander",
+      "text": "Тобто після кожного вильоту вони могли почати спочатку? Добре, що з’ясували зараз. Я не поведу команду по другому колу, поки не зрозуміємо, як відрізати ці резервні шляхи.",
+      "sessionId": "feuLvabd5tFkU204kcLq",
+      "generationId": "BN4SpP85CscHMveWViXg",
+      "status": "completed",
+      "requestedCredits": 171,
+      "previousAttempts": [
+        {
+          "sessionId": "acecjs1RACIESnmPVlDf",
+          "generationId": "x0xNCkWCmgnqQ9DAIbhF",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 171 credits are required for this request."
+        }
+      ],
+      "credits": 171.00000000000003,
+      "duration": 11.00625850340136,
+      "file": "src/assets/voices/ukr/voices-5/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-5",
+      "index": 2,
+      "speaker": "chief_commander",
+      "text": "Розвідка зіставить ваші записи з переміщеннями авіації. Продовжуйте тиснути на військові вузли: кожне перекидання резервів видає новий зв’язок. Поспіх без перевірки нам зараз дорого коштуватиме.",
+      "sessionId": "vvNhLj53mEUJ2hAFkGJ9",
+      "generationId": "YLJo6plrnq9neXzyx0Gn",
+      "status": "completed",
+      "requestedCredits": 194,
+      "previousAttempts": [
+        {
+          "sessionId": "6YMWdTNwEvMxe1HOgWnn",
+          "generationId": "VxQDNZbtGGYwmO2mFa9F",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 194 credits are required for this request."
+        }
+      ],
+      "duration": 12.956734693877552,
+      "credits": 194,
+      "file": "src/assets/voices/ukr/voices-5/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-5",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "Позначила підтверджені зв’язки суцільною лінією, припущення — пунктиром. На карті стало менш красиво, зате чесніше. Після Томська перевіримо Омськ: саме звідти прийшов запит на відновлення черги.",
+      "sessionId": "ziWzs8t2GQixJ5ftWadW",
+      "generationId": "I4DIwBvJ6GJ6fffwSbvU",
+      "status": "completed",
+      "requestedCredits": 195,
+      "previousAttempts": [
+        {
+          "sessionId": "ES1cXqCqVpDt8mg8TlVq",
+          "generationId": "MVGIXEAQy4mnxpfL9BVC",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 195 credits are required for this request."
+        }
+      ],
+      "credits": 195.00000000000003,
+      "duration": 11.377777777777778,
+      "file": "src/assets/voices/ukr/voices-5/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-6",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Омськ видав довгий пакет із позначкою центрального вузла. Адреса й ритм збігаються з нашими записами. Схоже, ми нарешті знайшли короткий шлях. Я перевірила заголовок тричі.",
+      "sessionId": "pGew1oq5UEXiatk7cUNO",
+      "generationId": "UD8TJzPIbqSnu6Q0ChMD",
+      "status": "completed",
+      "requestedCredits": 172,
+      "previousAttempts": [
+        {
+          "sessionId": "ACeoK6L6lMeekQekoms2",
+          "generationId": "pzldF3vkeaHPVVzsrpPI",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 172 credits are required for this request."
+        }
+      ],
+      "credits": 171.99999999999997,
+      "duration": 10.170340136054422,
+      "file": "src/assets/voices/ukr/voices-6/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-6",
+      "index": 1,
+      "speaker": "marta",
+      "text": "Заголовок правильний, але відповідь прийшла надто швидко. Наче її підготували заздалегідь. Може, це кеш; може, приманка. Без другого зразка я не поставлю під цим свій підпис.",
+      "sessionId": "dHNbTUHK9BD9oVozUl8g",
+      "generationId": "qSkxVB6uRamX0LICWUAv",
+      "status": "completed",
+      "requestedCredits": 174,
+      "previousAttempts": [
+        {
+          "sessionId": "LLSWdX0Rpx8DYwVrNzel",
+          "generationId": "Tw7M2b1EAOGNkF9MEU8r",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 174 credits are required for this request."
+        }
+      ],
+      "credits": 173.99999999999997,
+      "duration": 10.727619047619047,
+      "file": "src/assets/voices/ukr/voices-6/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-6",
+      "index": 2,
+      "speaker": "commander",
+      "text": "Перевіримо район, але маршрут відходу лишається відкритим. Дарино, твоя версія робоча, не остаточна. Марто, щойно побачиш розбіжність — перебивай мене, навіть посеред наказу.",
+      "sessionId": "9oYfZYvjUunLDKAnYLEA",
+      "generationId": "HT8omWe6kprIGf46pv31",
+      "status": "completed",
+      "requestedCredits": 174,
+      "previousAttempts": [
+        {
+          "sessionId": "4oIUu2yIkk6vVpfXCP52",
+          "generationId": "8lZYNgY9FmVnihI40UmW",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 174 credits are required for this request."
+        }
+      ],
+      "credits": 173.99999999999997,
+      "duration": 12.956734693877552,
+      "file": "src/assets/voices/ukr/voices-6/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-6",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "Прийняла. Окремий запис уже йде, запасна частота перевірена. Дуже хочеться, щоб це був центр, але бажання в журнал не внесеш. Підтвердження доповім тільки після другого сеансу.",
+      "sessionId": "855o1MZvy3aOfjC5iLqw",
+      "generationId": "pfYly5pcJuTLUZkx63j5",
+      "status": "completed",
+      "requestedCredits": 176,
+      "previousAttempts": [
+        {
+          "sessionId": "naZEwEsH2wSUoC4QfCDf",
+          "generationId": "w5VvHU3fZz2VEG95qPIM",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 176 credits are required for this request."
+        }
+      ],
+      "credits": 175.99999999999997,
+      "duration": 10.077460317460318,
+      "file": "src/assets/voices/ukr/voices-6/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-7",
+      "index": 0,
+      "speaker": "commander",
+      "text": "В Омську нас чекали. Замість слабкого прикриття отримали засідку, ледве відірвалися. Дарино, розбираємо помилку зараз. Не для пошуку винного — наступний виліт не витримає такого сюрпризу.",
+      "sessionId": "8ahVx9cwu4rPfmwxjGOh",
+      "generationId": "IlQaMEJfwDeGyeM1mz0Z",
+      "status": "completed",
+      "requestedCredits": 187,
+      "previousAttempts": [
+        {
+          "sessionId": "8qaMNUs6x56PzQmnJo9r",
+          "generationId": "kA5wmN8rqemQfKX9aBk0",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 187 credits are required for this request."
+        }
+      ],
+      "credits": 187,
+      "duration": 13.56045351473923,
+      "file": "src/assets/voices/ukr/voices-7/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-7",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "Я прийняла знайомий заголовок за підтвердження джерела. Друга передача повторила першу до останнього збою. Це був запис. Треба було сказати раніше, а я ще шукала пояснення збігу.",
+      "sessionId": "GG3YAXnklMhigcbpQDJ0",
+      "generationId": "1wIjy3CtdopZ5NXchd9c",
+      "status": "completed",
+      "requestedCredits": 178,
+      "previousAttempts": [
+        {
+          "sessionId": "FaCwfYhPeyxC9FcixGEz",
+          "generationId": "YkxY6n595spGZKT7ymkK",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 178 credits are required for this request."
+        }
+      ],
+      "credits": 177.99999999999997,
+      "duration": 10.263219954648527,
+      "file": "src/assets/voices/ukr/voices-7/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-7",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Запис прийшов через Тулу. Справжня відповідь змінюється після кожного запиту, а підробка носить старий номер. Я додала цю перевірку. І замінила обпалений захист — руками він гріє гірше, ніж чаєм.",
+      "sessionId": "GwBdqVfHW9idDPs7C3yf",
+      "generationId": "g7aKRCleRZuU5Wzexw2T",
+      "status": "completed",
+      "requestedCredits": 195,
+      "previousAttempts": [
+        {
+          "sessionId": "pId0boHDTUL7qGsgUssK",
+          "generationId": "BR15jb1GfYXBWy55qoZ3",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 195 credits are required for this request."
+        }
+      ],
+      "credits": 195.00000000000003,
+      "duration": 13.653333333333334,
+      "file": "src/assets/voices/ukr/voices-7/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-7",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Рішення йти на перевірку було моїм. Тепер летимо до тульського ретранслятора з перевіркою Марти й без коротких шляхів. Якщо даних бракує, так і кажемо. Усі повернулися — маємо шанс зробити краще.",
+      "sessionId": "ZaIxEzTeqUR6j3XZA6Sy",
+      "generationId": "t6DGQYKsxeDElU1gI9B3",
+      "status": "completed",
+      "requestedCredits": 195,
+      "previousAttempts": [
+        {
+          "sessionId": "V3aNDKYYoZcQtu2MEzNo",
+          "generationId": "lRFRq8Cj6SAfoNX35zVm",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 195 credits are required for this request."
+        }
+      ],
+      "credits": 195.00000000000003,
+      "duration": 13.978412698412699,
+      "file": "src/assets/voices/ukr/voices-7/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-8",
+      "index": 0,
+      "speaker": "marta",
+      "text": "Підготувала для Пскова два зразки: живий обмін і повтор із засідки. Різниця помітна навіть без розшифрування змісту. Дарино, спробуй сама — я поки не скажу, який із них справжній.",
+      "sessionId": "tuAoOZiHHmbqYxQvX8g6",
+      "generationId": "z2vzK5F4aOctFiZtoWJl",
+      "status": "completed",
+      "requestedCredits": 179,
+      "previousAttempts": [
+        {
+          "sessionId": "FGYYZzJ4Aud7X827OeKc",
+          "generationId": "qj9fhzJWb1Tx6vPQ4kHx",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 179 credits are required for this request."
+        }
+      ],
+      "credits": 179,
+      "duration": 12.445895691609977,
+      "file": "src/assets/voices/ukr/voices-8/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-8",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "Другий. Номер відповіді змінився, а час узгоджується з новим запитом. Перший лише прикидається свіжим. Нарешті в мене є перевірка, а не відчуття, що голос у навушниках знайомий.",
+      "sessionId": "gIJAES5MjjCgiPyzcvhA",
+      "generationId": "Zet52Pugb4pL4LC56aaF",
+      "status": "completed",
+      "requestedCredits": 177,
+      "previousAttempts": [
+        {
+          "sessionId": "9rLUsU9hhfqW28ohMLDS",
+          "generationId": "nU1GflS3m3Bz3VUwWRzc",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 177 credits are required for this request."
+        }
+      ],
+      "credits": 177,
+      "duration": 10.402539682539683,
+      "file": "src/assets/voices/ukr/voices-8/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-8",
+      "index": 2,
+      "speaker": "commander",
+      "text": "Добре. Тоді веди нас на підтверджений канал і залиш приманки на записі. Розберемо їх після бою. Дракон уже тягне мене до виходу; здається, технічний семінар йому затягнувся.",
+      "sessionId": "5Q2KogYJpIZfCtKiqQ5s",
+      "generationId": "e55RqUyEKEUZGLduilM8",
+      "status": "completed",
+      "requestedCredits": 173,
+      "previousAttempts": [
+        {
+          "sessionId": "wRWpWjA4XonelZjoUCTY",
+          "generationId": "BEmeKpOWKUj9EWLGREAi",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 173 credits are required for this request."
+        }
+      ],
+      "credits": 173,
+      "duration": 12.167256235827665,
+      "file": "src/assets/voices/ukr/voices-8/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-8",
+      "index": 3,
+      "speaker": "marta",
+      "text": "Він тягне до сумки з їжею. Але спорядження готове, тож можете обидва вважати себе правими. У Пскові перехопіть охорону справжнього ретранслятора; його відповіді покажуть наступний резервний вузол.",
+      "sessionId": "XWWmRaBpU2c40hcbdZhz",
+      "generationId": "YyBhB9vITX9TordsHCcg",
+      "status": "completed",
+      "requestedCredits": 196,
+      "previousAttempts": [
+        {
+          "sessionId": "Vr3J2sTCk2Q0gTYw30CJ",
+          "generationId": "kVcJnumRZPiC7niq0ag2",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 196 credits are required for this request."
+        }
+      ],
+      "credits": 196,
+      "duration": 14.117732426303855,
+      "file": "src/assets/voices/ukr/voices-8/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-9",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Тверський канал пройшов обидві перевірки. Псков передав йому чергу, і номер відповіді оновився. Вперше після засідки я готова назвати маршрут підтвердженим, а не просто найбільш схожим.",
+      "sessionId": "RsOK78NI9PwBMnVEh9GE",
+      "generationId": "HIQzZJrjyAQ13ImKCLLN",
+      "status": "completed",
+      "requestedCredits": 185,
+      "previousAttempts": [
+        {
+          "sessionId": "PRQKcbCM8Bs1mkLy9BBu",
+          "generationId": "vFxWlezrHPjwdPogUdDz",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 185 credits are required for this request."
+        }
+      ],
+      "credits": 185,
+      "duration": 10.588299319727891,
+      "file": "src/assets/voices/ukr/voices-9/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-9",
+      "index": 1,
+      "speaker": "commander",
+      "text": "Почув. І все ж тримай запасний варіант: підтверджений маршрут теж можуть прикрити. Як у вас справи на землі? У навушниках третю годину хтось відкриває ту саму шухляду.",
+      "sessionId": "8c1wEjgfzjxCf34hKE1n",
+      "generationId": "mcB1GGR1nbX0vfdrQABe",
+      "status": "completed",
+      "requestedCredits": 167,
+      "previousAttempts": [
+        {
+          "sessionId": "mn9jKemD0TMSCdmp4dz5",
+          "generationId": "xINek1yHRUY4q27eYpWC",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 167 credits are required for this request."
+        }
+      ],
+      "credits": 167.00000000000003,
+      "duration": 11.284897959183674,
+      "file": "src/assets/voices/ukr/voices-9/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-9",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Шукаю запасну застібку. Знайшла три олівці, вашу ложку й записку «не чіпати». Застібка, звісно, була в кишені. Захист тримається, але після Твері потрібен повний огляд, без торгу.",
+      "sessionId": "XFVXS9dQDZvECtOjCJtT",
+      "generationId": "yOrar4IrqYkAXZGOIanb",
+      "status": "completed",
+      "requestedCredits": 179,
+      "previousAttempts": [
+        {
+          "sessionId": "YH5az9DjQhznaioborj7",
+          "generationId": "d8WyhAoAzXgp7Mt1gCF4",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 179 credits are required for this request."
+        }
+      ],
+      "credits": 179,
+      "duration": 13.699773242630386,
+      "file": "src/assets/voices/ukr/voices-9/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-9",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Без торгу. Прибираємо прикриття вузла й повертаємося на огляд, навіть якщо в ефірі намалюється ще одна спокуслива ціль. Ложку не губіть: вона поки єдина готова до обіцяного сніданку.",
+      "sessionId": "Ca3ZKFHsIZI25xpUJQOv",
+      "generationId": "Fun6YtWC7K1j9rzZnJ8z",
+      "status": "completed",
+      "requestedCredits": 182,
+      "previousAttempts": [
+        {
+          "sessionId": "1DZCs1LW5Y8YUTgmQFdj",
+          "generationId": "G2QsUFhiIHKzp4KZPQEr",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 182 credits are required for this request."
+        }
+      ],
+      "credits": 181.99999999999997,
+      "duration": 13.142494331065759,
+      "file": "src/assets/voices/ukr/voices-9/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-10",
+      "index": 0,
+      "speaker": "marta",
+      "text": "Огляд завершено. Пошкоджень крила немає, захист замінено, запасні кріплення підписані. Дракон дозволив працювати лише після того, як я прибрала холодні інструменти. Вимогливий замовник, зате чесний.",
+      "sessionId": "OHaD0PBoZUKXXrm9UagX",
+      "generationId": "LYjbo5zbDGEir2lHoQ12",
+      "status": "completed",
+      "requestedCredits": 198,
+      "previousAttempts": [
+        {
+          "sessionId": "uYPZW3Sxj7Ojn8moWl18",
+          "generationId": "KfDkm9yzLdxEnLM9qAfK",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 198 credits are required for this request."
+        }
+      ],
+      "credits": 198,
+      "duration": 13.188934240362812,
+      "file": "src/assets/voices/ukr/voices-10/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-10",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "В Іркутську знайшла віддалену копію черги. Вона досі готує пакети, хоча частина вузлів уже не відповідає. Якщо залишимо її, «Контур» знову розішле накази, щойно відновиться зв’язок.",
+      "sessionId": "r0Oj8HWpzLF2HpHqHMMT",
+      "generationId": "ctnvE5mdre5CR1IKghZO",
+      "status": "completed",
+      "requestedCredits": 181,
+      "previousAttempts": [
+        {
+          "sessionId": "TOL5svHTL1ovRmqg5TqB",
+          "generationId": "LTDpcLZmapfAO4UA8Ka4",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 181 credits are required for this request."
+        }
+      ],
+      "credits": 181,
+      "duration": 11.42421768707483,
+      "file": "src/assets/voices/ukr/voices-10/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-10",
+      "index": 2,
+      "speaker": "chief_commander",
+      "text": "Після цього вильоту переходимо до ізоляції центру. Розвідка підтвердила решту резервних маршрутів. Ваше завдання — не дати авіації прикриття втримати цей канал і виграти час для передачі черги.",
+      "sessionId": "pJmqxhedQjKyggPzqzZM",
+      "generationId": "DoJlyRFcQeIgx1Stid20",
+      "status": "completed",
+      "requestedCredits": 193,
+      "previousAttempts": [
+        {
+          "sessionId": "0fvQO1OhoIXAfTjWURev",
+          "generationId": "7XZl2NMcWO62eOVxUgni",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 193 credits are required for this request."
+        }
+      ],
+      "credits": 193.00000000000003,
+      "duration": 14.257052154195012,
+      "file": "src/assets/voices/ukr/voices-10/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-10",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Вилітаємо після останньої перевірки зв’язку. Дарино, якщо копія спробує втекти іншим маршрутом, доповідай одразу. Цього разу ми знаємо, за чим дивитися, і не залишимо їм запасного початку.",
+      "sessionId": "5Shsl2EODNfRUL6CEPBB",
+      "generationId": "7DuUyKlSozgYZEz6EjG0",
+      "status": "completed",
+      "requestedCredits": 188,
+      "previousAttempts": [
+        {
+          "sessionId": "nO43Wpj5SLsOYuS4jD6T",
+          "generationId": "px3zqIFARNSQRlU6lM3s",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 188 credits are required for this request."
+        }
+      ],
+      "credits": 188,
+      "duration": 12.585215419501134,
+      "file": "src/assets/voices/ukr/voices-10/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-11",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Іркутська черга більше не оновлюється. У Кірові резервний вузол тричі просив її повторити й не отримав відповіді. Це ще не кінець мережі, але тепер видно, де саме вона намагається з’єднатися.",
+      "sessionId": "ljxizIojIKpK8kdoP3B6",
+      "generationId": "yh3YwRBLAIAf9UwAkwu2",
+      "status": "completed",
+      "requestedCredits": 191,
+      "previousAttempts": [
+        {
+          "sessionId": "WxmRhO1r45KCFnODHVaI",
+          "generationId": "WFEXJfFdcyoxPQ3mrje8",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 191 credits are required for this request."
+        }
+      ],
+      "credits": 191,
+      "duration": 10.448979591836734,
+      "file": "src/assets/voices/ukr/voices-11/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-11",
+      "index": 1,
+      "speaker": "marta",
+      "text": "Підтверджую по другому запису. Кіров працює як перемичка між резервами. Приберемо його прикриття — наступне перекидання авіації стане значно складнішим. Схема нарешті почала втрачати зайві стрілки.",
+      "sessionId": "chnPwIAgii1EOeiCIC6O",
+      "generationId": "blUQy0Ap84cFsMW8usX4",
+      "status": "completed",
+      "requestedCredits": 197,
+      "previousAttempts": [
+        {
+          "sessionId": "09MmR0Si1KJss0tcMavz",
+          "generationId": "KoicKcv0jzxmzkiQpgDi",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 197 credits are required for this request."
+        }
+      ],
+      "credits": 197.00000000000003,
+      "duration": 13.56045351473923,
+      "file": "src/assets/voices/ukr/voices-11/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-11",
+      "index": 2,
+      "speaker": "commander",
+      "text": "Люблю карти, на яких меншає роботи. Але не оголошуйте успіх завчасно: після бою дочекайтеся нового запиту й перевірте відповідь. Я краще посиджу зайву хвилину в тиші, ніж повернуся сюди ще раз.",
+      "sessionId": "mQArN8EA7Q5NQdv1IYS3",
+      "generationId": "i0RiLRwnewMGpaJR0C2e",
+      "status": "completed",
+      "requestedCredits": 193,
+      "previousAttempts": [
+        {
+          "sessionId": "f8ijvfUVbc70fjp0ONDk",
+          "generationId": "r7F44Tp600knr1ROcXI0",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 193 credits are required for this request."
+        }
+      ],
+      "credits": 193.00000000000003,
+      "duration": 14.164172335600908,
+      "file": "src/assets/voices/ukr/voices-11/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-11",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "Так і зроблю. У журналі вже є окрема графа для підтвердження після бою. Раніше я хотіла швидше заповнити карту, тепер хочу бути певною, що можу стерти з неї хоча б одну лінію.",
+      "sessionId": "cvb4JJU79onRzKDUyxxL",
+      "generationId": "TlhDNV7JGXC02BleLiNU",
+      "status": "completed",
+      "requestedCredits": 175,
+      "previousAttempts": [
+        {
+          "sessionId": "isBhwB2lZoHEjMHjIt0Z",
+          "generationId": "fUHIcA6XauVkSi9UGeam",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 175 credits are required for this request."
+        }
+      ],
+      "credits": 175,
+      "duration": 9.984580498866213,
+      "file": "src/assets/voices/ukr/voices-11/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-12",
+      "index": 0,
+      "speaker": "commander",
+      "text": "Вологда наступна. На попередньому вильоті резерв прийшов пізніше, ніж зазвичай. Хочу зрозуміти: ми справді порушили їхню координацію чи вони знову готують нам виставу?",
+      "sessionId": "MVFiOqDlReMc41YjR7eU",
+      "generationId": "n1W6bSbwj5iiEv8CdIFh",
+      "status": "completed",
+      "requestedCredits": 167,
+      "previousAttempts": [
+        {
+          "sessionId": "BZgo9Iwk4eu7ZVnLlwSu",
+          "generationId": "LOWCPF1tbCTCoANH9uRG",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 167 credits are required for this request."
+        }
+      ],
+      "credits": 167.00000000000003,
+      "duration": 11.795736961451247,
+      "file": "src/assets/voices/ukr/voices-12/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-12",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "Затримка справжня: запити йшли новим шляхом, номери змінювалися. Вологодський вузол перебрав навантаження й не встигає. Я звірила це з рухом літаків, а не лише з красивою схемою.",
+      "sessionId": "vQm8oRrPq0EjC1cE62HZ",
+      "generationId": "fzktB18UTvP9inaTX5Bx",
+      "status": "completed",
+      "requestedCredits": 178,
+      "previousAttempts": [
+        {
+          "sessionId": "3dlC7e2PlETMVe74kiZH",
+          "generationId": "8LEjzgFbvcX8yZNF43KM",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 178 credits are required for this request."
+        }
+      ],
+      "credits": 177.99999999999997,
+      "duration": 10.263219954648527,
+      "file": "src/assets/voices/ukr/voices-12/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-12",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Коли одну роботу роздають трьом резервам, хтось обов’язково починає чекати. Тут чекають підтвердження. Скористаємося паузою, поки вони не перебудували порядок. Приймач налаштований на всі три канали.",
+      "sessionId": "XTqBF4WS8xnwnZ8pAVrn",
+      "generationId": "T4QRDW82z4yqQvLmoz2z",
+      "status": "completed",
+      "requestedCredits": 199,
+      "previousAttempts": [
+        {
+          "sessionId": "ZAQQBA6pgafgrggH4Beg",
+          "generationId": "PJOoJQAFKFp1MqOPZHCW",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 199 credits are required for this request."
+        }
+      ],
+      "credits": 199.00000000000003,
+      "duration": 12.445895691609977,
+      "file": "src/assets/voices/ukr/voices-12/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-12",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Тоді перехоплюємо групу, яка прикриває перевантажений вузол. Марто, після повернення сама перевіриш приймач: він учора дзенькнув на посадці. Дракон удає, що це була ваша ложка, але я свою вже знайшов.",
+      "sessionId": "7LmLnCe49lJUyHkpxVub",
+      "generationId": "AFkio4uiOhuYFedjAYDn",
+      "status": "completed",
+      "requestedCredits": 200,
+      "previousAttempts": [
+        {
+          "sessionId": "XZErpJ2XgtedhIMt5zAa",
+          "generationId": "XF4hJou5ym5w79wI4qbj",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 200 credits are required for this request."
+        }
+      ],
+      "credits": 200,
+      "duration": 13.978412698412699,
+      "file": "src/assets/voices/ukr/voices-12/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-13",
+      "index": 0,
+      "speaker": "chief_commander",
+      "text": "Рязань — останній підтверджений маршрут до авіаційних резервів центру. Розвідка бачить підготовку нового угруповання. Потрібно перехопити його до з’єднання з основними силами.",
+      "sessionId": "DTN6sox80R0i06bM3CVL",
+      "generationId": "0p6JyuBacIHE1GBXod0Z",
+      "status": "completed",
+      "requestedCredits": 175,
+      "previousAttempts": [
+        {
+          "sessionId": "Fqze06sVOxyYsM5wNTT8",
+          "generationId": "Vz4RuybeOVXwRCEOb0kZ",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 175 credits are required for this request."
+        }
+      ],
+      "credits": 175,
+      "duration": 11.795736961451247,
+      "file": "src/assets/voices/ukr/voices-13/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-13",
+      "index": 1,
+      "speaker": "commander",
+      "text": "Прийняв. Команда втомлена, але спорядження готове. Прошу не додавати цілей під час вильоту без крайньої потреби. Доведемо цю справу до кінця, якщо збережемо сили на останні два райони.",
+      "sessionId": "t4mUF4rBMLYDxjhzRCrR",
+      "generationId": "XpwYMgwiplvAbziyp5XA",
+      "status": "completed",
+      "requestedCredits": 184,
+      "previousAttempts": [
+        {
+          "sessionId": "wkakhMM4I2xBzzrkKXVn",
+          "generationId": "xQcXl7Go0tCjJKjwr3T0",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 184 credits are required for this request."
+        }
+      ],
+      "credits": 184,
+      "duration": 12.445895691609977,
+      "file": "src/assets/voices/ukr/voices-13/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-13",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Я обмежила роботу приймача потрібними каналами, щоб він не перегрівався. Вам раджу те саме: слухайте Дарину, а не кожен тріск в ефірі. За обладнання відповідаю я, можете хоч про нього не хвилюватися.",
+      "sessionId": "y3FLAyrO4DkKerPzMXf4",
+      "generationId": "IRbUCRtJ4l2SBNFDq9te",
+      "status": "completed",
+      "requestedCredits": 199,
+      "previousAttempts": [
+        {
+          "sessionId": "gCpGRh6jDzDMmxyMtU5M",
+          "generationId": "QMAu4cW4VEP67feNZmV4",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 199 credits are required for this request."
+        }
+      ],
+      "credits": 199.00000000000003,
+      "duration": 12.167256235827665,
+      "file": "src/assets/voices/ukr/voices-13/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-13",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "Триматиму доповіді короткими. Ударну групу бачу, маршрут підтверджений. Після перехоплення перевірю, чи центр викличе останній резерв у Ярославлі. Тепер кожна відповідь звужує йому вибір.",
+      "sessionId": "O6Ar48GmOBY66GZFaTzx",
+      "generationId": "egN5owhn1ZMBO7UZFEK1",
+      "status": "completed",
+      "requestedCredits": 187,
+      "previousAttempts": [
+        {
+          "sessionId": "O9jxAdyxFizCiUZQdoI4",
+          "generationId": "XrTQJvi77JvD770zSMcC",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 187 credits are required for this request."
+        }
+      ],
+      "credits": 187,
+      "duration": 11.377777777777778,
+      "file": "src/assets/voices/ukr/voices-13/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-14",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Ярославль відповів центру напряму. Обхідних маршрутів більше не видно, а перевірені резерви мовчать. Залишився цей вузол синхронізації: він тримає разом останні групи прикриття.",
+      "sessionId": "NwWRXl7en3bx4LTWE8h7",
+      "generationId": "5O27rD3wKH4OeR1zQdq3",
+      "status": "completed",
+      "requestedCredits": 177,
+      "previousAttempts": [
+        {
+          "sessionId": "f5aLDDfUeOLY0l2oYHjv",
+          "generationId": "XC3fpbgQQwgiMKzxWD8U",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 177 credits are required for this request."
+        }
+      ],
+      "credits": 177,
+      "duration": 10.356099773242631,
+      "file": "src/assets/voices/ukr/voices-14/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-14",
+      "index": 1,
+      "speaker": "marta",
+      "text": "Записала послідовність до й після відповіді. Якщо вузол втратить прикриття, центр муситиме керувати сам. Саме тоді ми зможемо підтвердити його канал без здогадок про заголовки.",
+      "sessionId": "KuMtApa3NWtIuM0X53lD",
+      "generationId": "jFgBaNmebI3FVFwXnXCW",
+      "status": "completed",
+      "requestedCredits": 176,
+      "previousAttempts": [
+        {
+          "sessionId": "WngIABVJvgTq97I5a6DV",
+          "generationId": "BcqNruDX0WQNDRsQrd5D",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 176 credits are required for this request."
+        }
+      ],
+      "credits": 175.99999999999997,
+      "duration": 11.749297052154194,
+      "file": "src/assets/voices/ukr/voices-14/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-14",
+      "index": 2,
+      "speaker": "commander",
+      "text": "Значить, сьогодні закриваємо останній обхід. Дарино, не відходь від запису після бою. Марто, приготуй усе для фінального огляду. Я хочу почути від вас обох, що ми готові, а не просто дуже поспішаємо.",
+      "sessionId": "fielue4q8Fi7MSfFFLas",
+      "generationId": "PBud9typ8Fc4ee9BzylU",
+      "status": "completed",
+      "requestedCredits": 199,
+      "previousAttempts": [
+        {
+          "sessionId": "tImNDbNemU95qtap3CXb",
+          "generationId": "NmegYyVHDnb3vYj7LL7x",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 199 credits are required for this request."
+        }
+      ],
+      "credits": 199.00000000000003,
+      "duration": 14.117732426303855,
+      "file": "src/assets/voices/ukr/voices-14/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-14",
+      "index": 3,
+      "speaker": "marta",
+      "text": "Почуєте, коли перевірю. На дошці поруч зі сніданком уже є список огляду, і жоден пункт я не пропущу. Дракон, до речі, теж перевіряє дошку. Мабуть, запам’ятав, де написано про їжу.",
+      "sessionId": "cTCT26I39tCcAaJFd6t0",
+      "generationId": "2Ipoapg8DxTC2rbhgfkc",
+      "status": "completed",
+      "requestedCredits": 179,
+      "previousAttempts": [
+        {
+          "sessionId": "KwiY7eXiKFd4UZFUHbV2",
+          "generationId": "IyxiGR9M6hIBZ11bnlU4",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 179 credits are required for this request."
+        }
+      ],
+      "credits": 179,
+      "duration": 11.842176870748299,
+      "file": "src/assets/voices/ukr/voices-14/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-15",
+      "index": 0,
+      "speaker": "chief_commander",
+      "text": "Центральний військовий комплекс у московському районі підтверджено. «Контур» утратив резервні маршрути й збирає останню авіагрупу для прикриття. Перехопіть її: сьогодні завершуємо зрив цієї повітряної операції.",
+      "sessionId": "ndnOVIihRzZ7j5c9YDb2",
+      "generationId": "e0A0dCf27jWw39KUDp2o",
+      "status": "completed",
+      "requestedCredits": 210,
+      "previousAttempts": [
+        {
+          "sessionId": "HzUtoD4OMoLDXMWWRsh4",
+          "generationId": "CDCneQmoZJ3yeexZInzu",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 210 credits are required for this request."
+        }
+      ],
+      "credits": 210,
+      "duration": 14.02485260770975,
+      "file": "src/assets/voices/ukr/voices-15/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-15",
+      "index": 1,
+      "speaker": "daryna",
+      "text": "Канал справжній: нові запити, нові відповіді, збіг із даними розвідки. Підробки залишилися на сусідніх частотах, але нас уже не ведуть. Після бою перевірятиму весь цикл, поки не стане зрозуміло, чи є повтор.",
+      "sessionId": "aXcWCbFkKS1c0aUjQCWT",
+      "generationId": "LM2SVzEEhF2cwU78GDtg",
+      "status": "completed",
+      "requestedCredits": 207,
+      "previousAttempts": [
+        {
+          "sessionId": "QcY85lg6KFUi5eLRvRLT",
+          "generationId": "UkbvLeMEnqoeEJPgbd5f",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 207 credits are required for this request."
+        }
+      ],
+      "credits": 206.99999999999997,
+      "duration": 12.49233560090703,
+      "file": "src/assets/voices/ukr/voices-15/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-15",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Огляд закінчено. Кріплення цілі, приймач тримає зв’язок, захист готовий. Запасний ключ лишаю тут — уперше за операцію хочу зустріти вас без ремонту на порозі. Просто приземліться й дайте йому охолонути.",
+      "sessionId": "ouScF4cMXrGRvHVBQ2p0",
+      "generationId": "ejij78VMdVfxZIru1EWY",
+      "status": "completed",
+      "requestedCredits": 202,
+      "previousAttempts": [
+        {
+          "sessionId": "MM3X0sDAHVBsyXx4Vkpm",
+          "generationId": "ET5KtEThS2olsvQqsD7S",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 202 credits are required for this request."
+        }
+      ],
+      "credits": 202,
+      "duration": 13.978412698412699,
+      "file": "src/assets/voices/ukr/voices-15/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-15",
+      "index": 3,
+      "speaker": "commander",
+      "text": "Усі перевірки почув. Працюємо до підтвердження, потім повертаємося одним складом. І попередьте кухню: якщо знову перенесу сніданок, дракон, здається, сам піде розбиратися з командуванням.",
+      "sessionId": "F7A6xZuS1JAwyPrKZAyg",
+      "generationId": "BRE8Y87uhcrrISl7xMQV",
+      "status": "completed",
+      "requestedCredits": 187,
+      "previousAttempts": [
+        {
+          "sessionId": "p6BTcd2iaWU16Qxqlvos",
+          "generationId": "WjPVvrtBRRqbif5Ff61e",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 187 credits are required for this request."
+        }
+      ],
+      "credits": 187,
+      "duration": 11.842176870748299,
+      "file": "src/assets/voices/ukr/voices-15/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "daybreak-finale",
+      "index": 0,
+      "speaker": "daryna",
+      "text": "Повний цикл минув. Нових наказів немає, резервні вузли не відповідають, розвідка підтвердила зрив підготовленого нальоту. Я перевірила двічі. Можна повертатися — цього разу без наступної точки на карті.",
+      "sessionId": "hXEDLN2uawzzhxcoxomu",
+      "generationId": "YxTudhJD19AMGHRiIbxW",
+      "status": "completed",
+      "requestedCredits": 202,
+      "previousAttempts": [
+        {
+          "sessionId": "guh521tNghXQAlweKCcJ",
+          "generationId": "nwg0A7LHgeBL6OHyutHn",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 202 credits are required for this request."
+        }
+      ],
+      "credits": 202,
+      "duration": 11.377777777777778,
+      "file": "src/assets/voices/ukr/daybreak-finale/0.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "daybreak-finale",
+      "index": 1,
+      "speaker": "commander",
+      "text": "Ми вже на землі. Усі на місці, дракон біля ангара й дуже уважно дивиться на двері кухні. Марто, переконайся, що він цілий. Дарино, знімай навушники: я покличу, якщо справді будеш потрібна.",
+      "sessionId": "xDV6bi9MU7F6Z6jjSiTD",
+      "generationId": "fM4SKLn0yF3zsAo0Aonk",
+      "status": "completed",
+      "requestedCredits": 188,
+      "previousAttempts": [
+        {
+          "sessionId": "D2OqVCl16ZA8295uS90L",
+          "generationId": "REkd7dq2nCmSTOAwaKA8",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 188 credits are required for this request."
+        }
+      ],
+      "credits": 188,
+      "duration": 13.374693877551021,
+      "file": "src/assets/voices/ukr/daybreak-finale/1.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "daybreak-finale",
+      "index": 2,
+      "speaker": "marta",
+      "text": "Цілий. Тільки на захисті нова подряпина — покажете потім, де знайшли. Інструменти прибрала, руки вимила. Якщо зараз хтось попросить терміновий огляд, доведеться йому спершу посунути мені тарілку.",
+      "sessionId": "3Q6Ul1ezhiWH5QExbh31",
+      "generationId": "NGudCceBXAqjowMvoV6b",
+      "status": "completed",
+      "requestedCredits": 195,
+      "previousAttempts": [
+        {
+          "sessionId": "qAkc4CzZRnLNQhYZF0Zk",
+          "generationId": "PYeehR1JaM2tRSqwTbuk",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 195 credits are required for this request."
+        }
+      ],
+      "credits": 195.00000000000003,
+      "duration": 12.26013605442177,
+      "file": "src/assets/voices/ukr/daybreak-finale/2.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "daybreak-finale",
+      "index": 3,
+      "speaker": "daryna",
+      "text": "Зняла. Тепер чую, як у вас ложки дзенькають, без жодних перешкод. Приймач залишу черговій зміні. Збережіть мені місце біля вікна — хочу хоч раз побачити світанок, а не записати його час у журналі.",
+      "sessionId": "IC0zP9mpq5oCvQ0spYBn",
+      "generationId": "44ptJBO9vbO37mX409W7",
+      "status": "completed",
+      "requestedCredits": 196,
+      "previousAttempts": [
+        {
+          "sessionId": "bYZQZJgdcGkQhReBzzfp",
+          "generationId": "U3I5pKFGQNQZaFsCYLbO",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 196 credits are required for this request."
+        }
+      ],
+      "credits": 196,
+      "duration": 11.052698412698414,
+      "file": "src/assets/voices/ukr/daybreak-finale/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "daybreak-finale",
+      "index": 4,
+      "speaker": "commander",
+      "text": "Місце є. І сніданок уже на столі — той самий, із дошки, тільки гарячий. Сідайте, поки наш крилатий інспектор не перевірив усі порції. Сьогодні можна їсти повільно.",
+      "sessionId": "n4a927YEjQaOkW2WuaiT",
+      "generationId": "XM5PP9UWCcxEWn8JvCCl",
+      "status": "completed",
+      "requestedCredits": 163,
+      "previousAttempts": [
+        {
+          "sessionId": "v8SbmaQSYwrBOaxFeHQN",
+          "generationId": "OmtdIXwmVQoF9PPE1YbW",
+          "status": "failed",
+          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 163 credits are required for this request."
+        }
+      ],
+      "credits": 163,
+      "duration": 11.099138321995465,
+      "file": "src/assets/voices/ukr/daybreak-finale/4.mp3"
+    }
+  ]
+}

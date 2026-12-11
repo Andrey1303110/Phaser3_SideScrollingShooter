@@ -1,0 +1,26 @@
+[
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "The Tver channel passed both checks. Pskov transferred its queue, and the reply number updated. For the first time since the ambush, I can call a route verified rather than merely plausible.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Understood. Keep an alternative ready; even a verified route can be blocked. How are things on the ground? Someone has been opening the same drawer in my headphones for three hours."
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "Looking for a spare buckle. Found three pencils, your spoon and a note saying “leave alone.” The buckle was in my pocket, naturally. The guard is holding, but after Tver we need a full inspection. No bargaining.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "No bargaining. We clear the node’s air cover and return for inspection, even if another tempting target appears on the radio. Keep the spoon safe. It’s the only one of us ready for that promised breakfast."
+    }
+]

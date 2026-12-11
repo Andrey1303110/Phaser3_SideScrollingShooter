@@ -1,0 +1,98 @@
+import { StorageService } from './StorageService';
+import { DLC_LEVELS } from './constants';
+
+const STORY_VERSION = 'daybreak';
+const MISSION = 'voices.mission';
+const MAP_REVEALED = 'voices.mapRevealed';
+const LAST_MAP = 'campaign.lastMap';
+const EPILOGUE = 'voices.story';
+const FINALE = 'voices.finale';
+
+const briefingKey = mission => {
+    return 'voices.briefing.' + mission;
+};
+const recordKey = (mission, field) => {
+    return `voices.best.${mission}.${field}`;
+};
+
+export class VoicesProgress {
+    constructor() {
+        this.mission = StorageService.getInteger(MISSION, 1, 1, DLC_LEVELS.length + 1);
+    }
+
+    get complete() {
+        return this.mission > DLC_LEVELS.length;
+    }
+
+    get selectedMission() {
+        return Math.min(this.mission, DLC_LEVELS.length);
+    }
+
+    get mapRevealed() {
+        return Boolean(StorageService.get(MAP_REVEALED, ''));
+    }
+
+    get lastMapIsVoices() {
+        return StorageService.get(LAST_MAP, '') === 'voices';
+    }
+
+    selectMap(voices) {
+        StorageService.set(LAST_MAP, voices ? 'voices' : 'ukraine');
+        if (voices) {
+            StorageService.set(MAP_REVEALED, '1');
+        }
+    }
+
+    get epilogueSeen() {
+        return StorageService.get(EPILOGUE, '') === STORY_VERSION;
+    }
+
+    get finaleSeen() {
+        return StorageService.get(FINALE, '') === STORY_VERSION;
+    }
+
+    briefingSeen(mission) {
+        return StorageService.get(briefingKey(mission), '') === STORY_VERSION;
+    }
+
+    markEpilogueSeen() {
+        StorageService.set(EPILOGUE, STORY_VERSION);
+    }
+
+    markFinaleSeen() {
+        StorageService.set(FINALE, STORY_VERSION);
+    }
+
+    markBriefingSeen(mission) {
+        StorageService.set(briefingKey(mission), STORY_VERSION);
+    }
+
+    bestScore(mission) {
+        return StorageService.getInteger(recordKey(mission, 'score'), 0);
+    }
+
+    bestKills(mission, total) {
+        return StorageService.getInteger(recordKey(mission, 'kills'), 0, 0, total);
+    }
+
+    finish(mission, score, kills) {
+        StorageService.set(recordKey(mission, 'score'), Math.max(score, this.bestScore(mission)));
+        StorageService.set(recordKey(mission, 'kills'), Math.max(kills, this.bestKills(mission)));
+        if (mission === this.mission) {
+            this.mission++;
+            StorageService.set(MISSION, this.mission);
+        }
+    }
+
+    reset() {
+        this.mission = 1;
+        for (const key of [MISSION, MAP_REVEALED, LAST_MAP, EPILOGUE, FINALE]) {
+            StorageService.remove(key);
+        }
+        for (let mission = 1; mission <= DLC_LEVELS.length; mission++) {
+            StorageService.remove(briefingKey(mission));
+            StorageService.remove(recordKey(mission, 'score'));
+            StorageService.remove(recordKey(mission, 'kills'));
+        }
+    }
+}

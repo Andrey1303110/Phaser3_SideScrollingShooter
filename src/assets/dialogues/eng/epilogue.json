@@ -1,0 +1,32 @@
+[
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "I promised the team a morning without an alarm. The dragon has settled beside the hangar; the mechanics have gone. Daryna, tell me you called about a faulty receiver, not another deployment."
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "I wish I could. A station we thought destroyed is sending short pulses. Other nodes are answering. It’s a readiness check, Commander, and today there are more replies.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "Marta, engineering team. I matched the signal to recordings of the enemy’s Kontur system. It’s gathering surviving aircraft for another strike. While its nodes stay connected, a lost order can be sent again.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "chief_commander",
+        "voice": "Finley",
+        "language": "en",
+        "text": "Operation Daybreak begins now. Fifteen search areas behind enemy lines. Your targets are the military network and its air cover. The first confirmed node is near Kazan. Prepare to launch."
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Understood. Marta, check the equipment. Daryna, keep a backup channel open. And leave our breakfast order on the board. I’m not cancelling it, just postponing it until everyone is back."
+    }
+]

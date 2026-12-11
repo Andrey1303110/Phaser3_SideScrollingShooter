@@ -1,0 +1,26 @@
+[
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "They were waiting in Omsk. We found an ambush instead of light cover and barely broke away. Daryna, we review the mistake now. Not to assign blame. We can’t afford that surprise on the next sortie."
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "I treated a familiar header as proof of its source. The second transmission repeated the first down to its last glitch. It was a recording. I should have spoken sooner; I was still trying to explain the match.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "The recording came through Tula. A real reply changes with each request; the fake carries an old number. I’ve added that check and replaced the scorched guard. Holding hot metal is no substitute for tea.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "The decision to investigate was mine. Now we fly to the Tula relay with Marta’s check and no shortcuts. When evidence is missing, say so. Everyone made it back. We have a chance to do better."
+    }
+]

@@ -1,0 +1,26 @@
+[
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "The Irkutsk queue has stopped updating. A backup node in Kirov requested it three times without an answer. The network isn’t finished, but now we can see exactly where it’s trying to reconnect.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "Confirmed on the second recording. Kirov bridges the reserves. Remove its cover and the next aircraft transfer becomes much harder. The diagram is finally losing some of those extra arrows.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "I like maps that give us less work. But don’t call success early. Wait for a fresh request after the battle and check the reply. I’d rather spend a minute in silence than have to come back here."
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "I will. The log now has a separate column for post-combat verification. I used to want to fill the map faster. Now I want to be certain before I erase even one line from it.",
+        "voice": "Lucy"
+    }
+]

@@ -17,7 +17,6 @@ Balaklava is ahead. After your first sortie I rang that baker in Pechersk and he
 
 I can hear him. I’m thinking of that woman from Donetsk with the key in her pocket. I want her to open her own front door again, and I want the two of you back in your hangar. We’ll be waiting.
 
-
 COMMANDER-IN-CHIEF - finley
 ========================================
 
@@ -89,6 +88,15 @@ I remember. You were asking how to get him to listen. You could teach me a thing
 
 Two hundred and fifty targets over Balaklava. All three aircraft types will be in this wave, with shorter gaps than you’ve seen on any other sortie. I’m staying on the radio until you land.
 
+Operation Daybreak begins now. Fifteen search areas behind enemy lines. Your targets are the military network and its air cover. The first confirmed node is near Kazan. Prepare to launch.
+
+Intelligence will compare your recordings with aircraft movements. Keep pressure on the military nodes: every reserve transfer exposes another link. Rushing without verification would cost us dearly now.
+
+After this sortie we begin isolating the centre. Intelligence has confirmed the remaining backup routes. Your task is to prevent the defending aircraft from holding this channel long enough to transfer the queue.
+
+Ryazan is the last confirmed route to the centre’s air reserves. Intelligence sees a new formation being prepared. Intercept it before it joins the main force. We have confirmation from both reconnaissance and signals.
+
+The central military complex in the Moscow sector is confirmed. Kontur has lost its backup routes and is assembling its last covering force. Intercept it. Today we finish disrupting this air operation.
 
 BONDARENKO - edward
 ========================================
@@ -163,6 +171,53 @@ Quiet at last. Can you hear him breathing? One day I’d like to open my window 
 
 Understood. Well, my friend? One last sortie. Then home.
 
+I promised the team a morning without an alarm. The dragon has settled beside the hangar; the mechanics have gone. Daryna, tell me you called about a faulty receiver, not another deployment.
+
+Understood. Marta, check the equipment. Daryna, keep a backup channel open. And leave our breakfast order on the board. I’m not cancelling it, just postponing it until everyone is back.
+
+Then we clear its air cover and see who tries to replace it. No chasing stray signals. I need a route home, not an impressive arrow on the map. Keep the withdrawal channel clear.
+
+Spanner returned, but he’s lying on the cover. I’ll take that as approval. Daryna, record every exchange. Today we need to learn how Kontur responds when it loses its air cover.
+
+We meet them before that formation is ready. Marta, there’s a mark on the strap from the last sortie. Soot, or a reason to delay launch? I need the honest answer, even if it costs us time.
+
+Keep the sample safe, but don’t fill my channel with numbers during combat. A short warning when the reserves launch will do. We’ll study the rest on the ground, where I can hold a pencil.
+
+The Perm sector looks empty on the map, but reconnaissance reports fresh patrols. Daryna, before we inspect every cloud, tell me what they’re guarding so carefully out here.
+
+Then we fly on your schedule and intercept the patrols covering that transmission. Check the eastern channel afterwards. I need to know whether the request arrived, not just see a quiet screen.
+
+So they could start again after every sortie? Better to learn that now. I’m not sending the team around twice without knowing how we cut off those backup routes. Show me what we’ve missed.
+
+We’ll check the sector, but keep our withdrawal route open. Daryna, yours is a working theory, not a conclusion. Marta, interrupt me the moment you find a mismatch, even in the middle of an order.
+
+They were waiting in Omsk. We found an ambush instead of light cover and barely broke away. Daryna, we review the mistake now. Not to assign blame. We can’t afford that surprise on the next sortie.
+
+The decision to investigate was mine. Now we fly to the Tula relay with Marta’s check and no shortcuts. When evidence is missing, say so. Everyone made it back. We have a chance to do better.
+
+Good. Guide us along the verified channel and keep recording the decoys. We’ll study them after the fight. The dragon is already pulling me towards the exit. Apparently the technical seminar has run long enough.
+
+Understood. Keep an alternative ready; even a verified route can be blocked. How are things on the ground? Someone has been opening the same drawer in my headphones for three hours.
+
+No bargaining. We clear the node’s air cover and return for inspection, even if another tempting target appears on the radio. Keep the spoon safe. It’s the only one of us ready for that promised breakfast.
+
+We launch after one last communications check. Daryna, report immediately if that copy moves to another route. This time we know what to watch for. We won’t leave them another way to start over.
+
+I like maps that give us less work. But don’t call success early. Wait for a fresh request after the battle and check the reply. I’d rather spend a minute in silence than have to come back here.
+
+Vologda next. Their reserves arrived later than usual on the last sortie. I need to know: have we really disrupted their coordination, or are they staging another performance for us?
+
+Then we intercept the group covering the overloaded node. Marta, check the receiver when we return; it rattled on landing yesterday. The dragon blames your spoon, but I’ve already found mine.
+
+Understood. The team is tired, but the equipment is ready. Please don’t add targets during the sortie unless it’s essential. We can finish this if we save enough strength for the last two sectors.
+
+Then today we close the last detour. Daryna, stay on the recording after combat. Marta, prepare the final inspection. I want to hear from both of you that we’re ready, not merely in a hurry.
+
+Checks acknowledged. We stay until confirmation, then bring everyone home. Warn the kitchen: if I postpone breakfast again, I think the dragon will take it up with command himself. He knows where the door is.
+
+We’re on the ground. Everyone accounted for. The dragon is beside the hangar, watching the kitchen door very closely. Marta, check him over. Daryna, take your headphones off. I’ll call if we really need you.
+
+There’s a seat for you. Breakfast is on the table, exactly what we wrote on the board, only hot. Sit down before our winged inspector checks every portion. Today we can take our time.
 
 SKOBEEVA - alicia
 ========================================
@@ -178,3 +233,91 @@ That’s our aircraft making a scheduled turn. The camera has also caught a drag
 Our forces are clearing the airspace in an orderly fashion. You’ll agree that the farther they get from the dragon, the more space they’ve cleared. We showed you a map yesterday. That should suffice.
 
 As we have repeatedly reported, dragons do not exist. As one has just appeared on live television, we’re cutting the broadcast short. Put the weather on. Yesterday’s forecast, preferably.
+
+DARYNA - Lucy
+========================================
+
+I wish I could. A station we thought destroyed is sending short pulses. Other nodes are answering. It’s a readiness check, Commander, and today there are more replies.
+
+Kazan. A relay outside the city answered three checks. Aircraft appeared in its sector after each one. I’ve marked the military node, though I’m still checking its exact role in the network.
+
+But the repeat gave us a route. The Samara node is calling up a reserve air wing. I’ve separated its channel from the noise. Now we can hear when they start assembling a formation.
+
+Ufa received Samara’s request before our fight ended. They’re sharing reserve lists as well as orders. I decoded part of it. The rest still sounds like two kettles having an argument.
+
+Agreed: direction, numbers, then room for your reply. Your reports have their own recording track now. This sortie targets the reserve node’s air cover. I’ll handle the search for the next signal.
+
+The node is silent between sessions. I nearly crossed it off, but the Ufa sample matched a brief packet at dawn. It wakes on a schedule and forwards data farther east.
+
+Confirmed links are solid lines now; assumptions are dotted. The map looks less impressive but more honest. After Tomsk we check Omsk. That’s where the request to restore the queue came from.
+
+Omsk sent a long packet marked as a central node transmission. Its address and rhythm match our recordings. We may finally have a shortcut. I’ve checked the header three times.
+
+Understood. Separate recording running, backup frequency checked. I want this to be the centre, but wanting isn’t evidence. I’ll report confirmation only after the second session.
+
+I treated a familiar header as proof of its source. The second transmission repeated the first down to its last glitch. It was a recording. I should have spoken sooner; I was still trying to explain the match.
+
+The second. Its reply number changed, and its timing matches the new request. The first only pretends to be fresh. Finally, I have a test instead of a feeling that something in my headphones sounds familiar.
+
+The Tver channel passed both checks. Pskov transferred its queue, and the reply number updated. For the first time since the ambush, I can call a route verified rather than merely plausible.
+
+I found a remote copy of the queue in Irkutsk. It’s still preparing packets, though some nodes no longer answer. Leave it intact and Kontur will send those orders again as soon as communication returns.
+
+The Irkutsk queue has stopped updating. A backup node in Kirov requested it three times without an answer. The network isn’t finished, but now we can see exactly where it’s trying to reconnect.
+
+I will. The log now has a separate column for post-combat verification. I used to want to fill the map faster. Now I want to be certain before I erase even one line from it.
+
+The delay is real. Requests took a new route and their numbers changed. Vologda took over the load and can’t keep up. I checked it against aircraft movements, not just a convincing diagram.
+
+I’ll keep reports brief. Strike group located, route verified. After the interception I’ll check whether the centre calls its last reserve at Yaroslavl. Every reply narrows its options now.
+
+Yaroslavl answered the centre directly. No detours remain visible, and the verified backups are silent. This synchronisation node is all that’s left to coordinate the final covering groups.
+
+The channel is genuine: fresh requests, fresh replies, matching reconnaissance. Fakes remain on nearby frequencies, but we’re no longer following them. After combat I’ll monitor a full cycle for any repeat.
+
+A full cycle has passed. No new orders, no backup replies. Reconnaissance confirms the planned raid has been disrupted. I checked twice. You can come home, with no next waypoint waiting on the map.
+
+Headphones off. Now I can hear your spoons without any interference. The receiver belongs to the next shift. Save me a place by the window. For once, I’d like to see dawn instead of logging its time.
+
+MARTA - Khadija
+========================================
+
+Marta, engineering team. I matched the signal to recordings of the enemy’s Kontur system. It’s gathering surviving aircraft for another strike. While its nodes stay connected, a lost order can be sent again.
+
+The receiver is secured under its guard. I checked the mount twice. The dragon has inspected my tools three times; apparently he has his own checklist. If he takes the spanner, get it back before takeoff.
+
+After Kazan, the order didn’t vanish. A node near Samara repeated it. Kontur passes tasks around until someone confirms completion. One victory won’t end that conversation.
+
+Soot, but I replaced the buckle. I didn’t like the play in it. I’ll leave the old one on your desk so you can see why. You’re cleared to fly. Bring the strap back with the dragon this time.
+
+Those kettles keep a schedule: the same pause between packets. I’ve isolated the transmission header. Keep this sample and we can recognise nodes that haven’t identified themselves yet.
+
+Silence doesn’t mean the equipment is off. I once mistook a working unit for a broken one and dismantled half a cabinet. We’ll wait for its next session. No screwdriver this time.
+
+The Tomsk node received copies of every earlier order. It stores the queue: when one channel breaks, another takes over. We were removing air cover while the system kept changing routes.
+
+The header is right, but the reply came too quickly, as if it was prepared in advance. Could be a cache, could be bait. I won’t sign off on it without another sample.
+
+The recording came through Tula. A real reply changes with each request; the fake carries an old number. I’ve added that check and replaced the scorched guard. Holding hot metal is no substitute for tea.
+
+Two samples for Pskov: a live exchange and the ambush replay. You can spot the difference without decoding the content. Daryna, try them yourself. I won’t tell you which is real yet.
+
+He’s pulling towards the food bag. But the equipment is ready, so you can both claim to be right. Intercept the real relay’s escorts at Pskov. Its replies should reveal the next backup node.
+
+Looking for a spare buckle. Found three pencils, your spoon and a note saying “leave alone.” The buckle was in my pocket, naturally. The guard is holding, but after Tver we need a full inspection. No bargaining.
+
+Inspection complete. No wing damage, guard replaced, spare fittings labelled. The dragon only let me work after I put the cold tools away. A demanding customer, but at least he makes his complaints clear.
+
+Confirmed on the second recording. Kirov bridges the reserves. Remove its cover and the next aircraft transfer becomes much harder. The diagram is finally losing some of those extra arrows.
+
+Give one job to three backups and somebody ends up waiting. Here they’re waiting for confirmation. We can use that pause before they reorganise. The receiver is set to monitor all three channels.
+
+I’ve limited the receiver to essential channels so it won’t overheat. Take the same advice: listen to Daryna, not every crackle on the air. The equipment is my responsibility. That’s one worry you can hand over.
+
+I recorded the sequence before and after its reply. If the node loses its cover, the centre will have to take over directly. That’s when we can verify its channel without guessing from headers.
+
+You’ll hear it when I’ve checked. The inspection list is on the board beside breakfast, and I won’t skip a single item. The dragon checks that board too. I think he remembers where the food is written down.
+
+Inspection complete. Mounts intact, receiver connected, guard ready. I’m leaving the spare spanner here. For once, I want to meet you without starting repairs at the door. Just land and let him cool down.
+
+He’s fine. One new scratch on the guard; tell me where you got it later. Tools put away, hands washed. If anyone requests an urgent inspection now, they’ll have to pass me a plate first.

@@ -1,7 +1,12 @@
 import { TEXTURE_KEYS } from './identifiers';
 
 const ADULT = 4;
+const FINAL_FORM = 6;
 const BEATS = 12;
+
+export function dragonGrowthScale(age) {
+    return 1 + 0.18 * (age / (age + 3.5));
+}
 
 // Every scene animates the same flight frames. Replace only their pixels when the
 // youngest skill crosses a five-level milestone, keeping the animation phase and physics body.
@@ -13,7 +18,9 @@ export function refreshDragonAppearance(scene) {
     let flight;
     if (scene.textures.exists(TEXTURE_KEYS.DRAGON)) {
         flight = scene.textures.get(TEXTURE_KEYS.DRAGON);
-        if (flight.dragonAge === age) return;
+        if (flight.dragonAge === age) {
+            return;
+        }
     } else {
         flight = scene.textures.createCanvas(TEXTURE_KEYS.DRAGON, image.width, first.cutHeight + 2);
         for (let beat = 1; beat <= BEATS; beat++) {
@@ -28,8 +35,8 @@ export function refreshDragonAppearance(scene) {
         ctx.drawImage(image, 0, y, image.width, first.cutHeight, 0, 1, image.width, first.cutHeight);
     }
     ctx.clearRect(0, 0, flight.width, flight.height);
-    drawRow(Math.min(age, ADULT));
-    if (age > ADULT) {
+    drawRow(age >= FINAL_FORM ? FINAL_FORM : Math.min(age, ADULT));
+    if (age > ADULT && age < FINAL_FORM) {
         // The elder pigment shares the adult silhouette. Each subsequent milestone
         // brings out more gold on the crest and more rings on the horns.
         const elderStages = age - ADULT;

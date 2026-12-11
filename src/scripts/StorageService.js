@@ -1,4 +1,9 @@
 export class StorageService {
+    static getInteger(key, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
+        const value = this.get(key, fallback, raw => raw.trim() ? Number(raw) : NaN);
+        return Number.isSafeInteger(value) && value >= min && value <= max ? value : fallback;
+    }
+
     static get(key, def, parser) {
         let value;
         try {

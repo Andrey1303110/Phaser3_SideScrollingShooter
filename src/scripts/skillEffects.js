@@ -8,7 +8,9 @@ export function dragonMouth(sprite) {
     };
 }
 
-const clamp = value => Math.max(0, Math.min(1, value));
+const clamp = value => {
+    return Math.max(0, Math.min(1, value));
+};
 
 export function skillImage(scene, frame) {
     return scene.add.image(0, 0, TEXTURE_KEYS.SKILL_FX, frame);
@@ -29,7 +31,9 @@ export function poseSkillBeam(beam, x, y, length, width, strength, charge = 0) {
 
 export function poseSkillPulse(sprite, x, y, width, progress) {
     sprite.setVisible(progress >= 0 && progress < 1);
-    if (!sprite.visible) return;
+    if (!sprite.visible) {
+        return;
+    }
     const p = progress;
     const ease = 1 - (1 - p) ** 2;
     const isXp = sprite.frame.name === 'xp';
@@ -59,7 +63,9 @@ export function createLifeDrain(scene) {
 
 export function poseLifeDrain(effect, fromX, fromY, toX, toY, width, progress) {
     effect.setVisible(progress >= 0 && progress < 1);
-    if (!effect.visible) return;
+    if (!effect.visible) {
+        return;
+    }
     const [swirl, ...motes] = effect.list;
     const arrival = clamp((progress - 0.30) / 0.70);
     swirl.setPosition(toX, toY).setScale(width * (1.12 - arrival * 0.34) / swirl.width)
@@ -67,7 +73,9 @@ export function poseLifeDrain(effect, fromX, fromY, toX, toY, width, progress) {
     motes.forEach((mote, index) => {
         const t = (progress - index * 0.09) / 0.63;
         mote.setVisible(t >= 0 && t <= 1);
-        if (!mote.visible) return;
+        if (!mote.visible) {
+            return;
+        }
         const arc = Math.sin(Math.PI * t);
         mote.setPosition(fromX + (toX - fromX) * t, fromY + (toY - fromY) * t - arc * width * (0.23 + index * 0.12))
             .setScale(width * (0.12 + arc * 0.1) / mote.width).setAlpha(0.5 + arc * 0.5);
@@ -77,7 +85,124 @@ export function poseLifeDrain(effect, fromX, fromY, toX, toY, width, progress) {
 export function playLifeDrain(scene, fromX, fromY, player, duration, depth) {
     const effect = createLifeDrain(scene).setDepth(depth);
     return playEffect(scene, effect, duration, progress => {
-        if (player.active) poseLifeDrain(effect, fromX, fromY, player.x, player.y, player.displayWidth * 1.22, progress);
-        else effect.setVisible(false);
+        if (player.active) {
+            poseLifeDrain(effect, fromX, fromY, player.x, player.y, player.displayWidth * 1.22, progress);
+        }
+        else {
+            effect.setVisible(false);
+        }
+    });
+}
+
+const STORM_COLORS = { glow: 0x416bff, arc: 0x7bdcff, core: 0xedffff };
+const CHAIN_COLORS = { glow: 0xf68a20, arc: 0xffdb52, core: 0xfff8d7 };
+
+export function drawLightningIcon(graphics, size, storm) {
+    const colors = storm ? STORM_COLORS : CHAIN_COLORS;
+    if (storm) {
+        graphics.lineStyle(size * 0.05, colors.arc, 0.7).strokeCircle(0, 0, size * 0.39);
+        graphics.lineStyle(size * 0.025, colors.glow, 0.9).strokeCircle(0, 0, size * 0.48);
+    } else {
+        graphics.fillStyle(colors.arc, 0.86).fillCircle(-size * 0.36, -size * 0.31, size * 0.055)
+            .fillCircle(size * 0.36, size * 0.27, size * 0.04);
+        graphics.lineStyle(size * 0.035, colors.arc, 0.75).strokePoints([
+            { x: -size * 0.36, y: -size * 0.31 }, { x: -size * 0.2, y: -size * 0.23 },
+            { x: -size * 0.24, y: -size * 0.07 }, { x: 0, y: 0 },
+            { x: size * 0.19, y: size * 0.28 }, { x: size * 0.36, y: size * 0.27 },
+        ], false);
+    }
+    const bolt = [
+        { x: size * 0.09, y: -size * 0.45 }, { x: -size * 0.19, y: size * 0.04 },
+        { x: -size * 0.02, y: size * 0.04 }, { x: -size * 0.1, y: size * 0.44 },
+        { x: size * 0.21, y: -size * 0.1 }, { x: size * 0.035, y: -size * 0.1 },
+    ];
+    graphics.lineStyle(size * 0.08, colors.glow, 0.58).strokePoints(bolt, true);
+    graphics.fillStyle(colors.arc, 1).fillPoints(bolt, true);
+    graphics.lineStyle(size * 0.025, colors.core, 0.92).strokePoints(bolt, true);
+}
+
+export function drawLightning(graphics, { points, radius = 0, highGraphics, progress, scale = 1 }) {
+    if (progress < 0 || progress >= 1) {
+        return;
+    }
+    const colors = radius ? STORM_COLORS : CHAIN_COLORS;
+    const [origin] = points;
+    if (radius) {
+        const outward = 1 - (1 - clamp(progress / 0.58)) ** 2;
+        const opacity = (1 - progress) ** 2;
+        graphics.fillStyle(colors.glow, 0.12 * opacity).fillCircle(origin.x, origin.y, radius * outward);
+        graphics.lineStyle(13 * scale, colors.glow, 0.32 * opacity).strokeCircle(origin.x, origin.y, radius * outward);
+        graphics.lineStyle(3 * scale, colors.arc, 0.94 * opacity).strokeCircle(origin.x, origin.y, radius * outward);
+        graphics.lineStyle(scale, colors.core, 0.85 * opacity).strokeCircle(origin.x, origin.y, radius * outward * 0.92);
+        if (highGraphics) {
+            drawLightningSparks(graphics, origin, colors, progress, radius * 0.9, 18, scale);
+        }
+    }
+    for (let index = 1; index < points.length; index++) {
+        const from = radius ? origin : points[index - 1];
+        const to = points[index];
+        const delay = radius ? 0.17 * Math.hypot(to.x - from.x, to.y - from.y) / radius
+            : (index - 1) * Math.min(0.12, 0.42 / (points.length - 1));
+        const age = (progress - delay) / 0.56;
+        if (age >= 0 && age < 1) {
+            drawLightningArc(graphics, from, to, colors, age, index, scale, highGraphics);
+        }
+    }
+}
+
+function drawLightningArc(graphics, from, to, colors, age, seed, scale, highGraphics) {
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const length = Math.hypot(dx, dy);
+    const reveal = clamp(age * 6);
+    const fade = (1 - age) ** 1.5;
+    const segments = Math.max(2, Math.min(9, Math.ceil(length / (14 * scale))));
+    const points = [from];
+    for (let step = 1; step < segments; step++) {
+        const along = step * reveal / segments;
+        const flicker = 0.78 * Math.sin(step * 12.9 + seed * 3.8) + 0.22 * Math.sin(step * 5.1 + age * 26);
+        const offset = Math.sin(along * Math.PI) * flicker * Math.min(0.21, 13 * scale / Math.max(1, length));
+        points.push({ x: from.x + dx * along - dy * offset, y: from.y + dy * along + dx * offset });
+    }
+    points.push({ x: from.x + dx * reveal, y: from.y + dy * reveal });
+    graphics.lineStyle(14 * scale, colors.glow, fade * 0.2).strokePoints(points, false);
+    graphics.lineStyle(6 * scale, colors.arc, fade * 0.56).strokePoints(points, false);
+    graphics.lineStyle(2 * scale, colors.core, fade).strokePoints(points, false);
+    if (highGraphics && length > 24 * scale) {
+        const fork = points[Math.floor(points.length / 2)];
+        const side = seed % 2 ? 1 : -1;
+        graphics.lineStyle(scale, colors.arc, fade * 0.74).strokePoints([fork,
+            { x: fork.x + (dx - dy * side) * 0.13 * reveal, y: fork.y + (dy + dx * side) * 0.13 * reveal },
+            { x: fork.x + (dx - dy * side) * 0.24 * reveal, y: fork.y + (dy + dx * side) * 0.18 * reveal },
+        ], false);
+    }
+    if (reveal === 1) {
+        const impactAge = (age - 1 / 6) * 1.2;
+        graphics.fillStyle(colors.glow, fade * 0.38).fillCircle(to.x, to.y, (8 + age * 10) * scale);
+        graphics.fillStyle(colors.core, fade).fillCircle(to.x, to.y, (5 - impactAge * 4) * scale);
+        graphics.lineStyle(2 * scale, colors.arc, fade * 0.88).strokeCircle(to.x, to.y, (4 + impactAge * 20) * scale);
+        drawLightningSparks(graphics, to, colors, impactAge, 36 * scale, highGraphics ? 11 : 4, scale);
+    }
+}
+
+function drawLightningSparks(graphics, origin, colors, age, reach, count, scale) {
+    const progress = clamp(age);
+    const opacity = (1 - progress) ** 2;
+    for (let index = 0; index < count; index++) {
+        const angle = index * 2.39996;
+        const distance = reach * (0.45 + (index % 5) * 0.12) * (1 - (1 - progress) ** 2);
+        const x = origin.x + Math.cos(angle) * distance;
+        const y = origin.y + Math.sin(angle) * distance + progress ** 2 * 8 * scale;
+        graphics.fillStyle(index % 2 ? colors.core : colors.arc, opacity)
+            .fillCircle(x, y, (1.1 + (index % 3) * 0.42) * scale * (1 - progress * 0.55));
+    }
+}
+
+export function playLightning(scene, { points, radius, highGraphics, depth }) {
+    const positions = points.map(({ x, y }) => ({ x, y }));
+    const graphics = scene.add.graphics().setDepth(depth);
+    const duration = radius ? 520 : 360 + Math.min(200, (positions.length - 2) * 40);
+    return playEffect(scene, graphics, duration, progress => {
+        drawLightning(graphics.clear(), { points: positions, radius, highGraphics, progress });
     });
 }

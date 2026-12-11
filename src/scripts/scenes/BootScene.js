@@ -1,10 +1,10 @@
 import { TIMING } from '../timing';
 import { CACHE_KEYS, INPUT_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
-import { screenData, setEndpoints, tweenPromise } from '../Utils';
+import { screenData, tweenPromise } from '../Utils';
 import { SCENE_NAMES } from '../constants';
-import { config } from '../main';
 import { uiText } from '../ui';
 import { CommonScene } from './CommonScene';
+import { onViewportResize, resizeOverlay } from '../viewport';
 
 export class BootScene extends CommonScene {
     constructor() {
@@ -13,7 +13,6 @@ export class BootScene extends CommonScene {
 
     init(){
         super.init();
-        setEndpoints();
 
         this._buttons = {};
 
@@ -21,7 +20,10 @@ export class BootScene extends CommonScene {
     }
 
     async create() {
-        this._createBg();
+        if (this._assetLoadReport.show({ retry: () => this.scene.restart() })) {
+            return;
+        }
+        this.cameras.main.setBackgroundColor('#111111');
         this._createSounds();
         await this._createLogoAnimation();
         await this._createPressLabel();
@@ -31,25 +33,38 @@ export class BootScene extends CommonScene {
         super.preload();
     
         this.load.image(TEXTURE_KEYS.BOOT_SCENE_BG, './assets/sprites/boot_scene_bg.png');
+        this.load.atlas(TEXTURE_KEYS.DRAGON_FORMS, './assets/sprites/dragon.png', './assets/sprites/dragon.json');
+        this.load.audio(SOUND_KEYS.WINGS, './assets/sounds/wings.mp3');
         this.load.image(TEXTURE_KEYS.ENG, './assets/sprites/eng.png');
         this.load.image(TEXTURE_KEYS.UKR, './assets/sprites/ukr.png');
-        this.load.image(TEXTURE_KEYS.BUTTON, './assets/sprites/button_lang.png');
 
         this.load.audio(SOUND_KEYS.CLICK, `./assets/sounds/click.mp3`);
-        this.load.audio(SOUND_KEYS.WHOOSH, `./assets/sounds/whoosh.mp3`);
 
         this.load.json(CACHE_KEYS.INITIAL_TEXTS, `./assets/texts/initial_texts.json`);
     }
 
     _createLogoAnimation() {
-        const logo = this.add.image(this.scene.scene.cameras.main.midPoint.x, this.scene.scene.cameras.main.midPoint.y, TEXTURE_KEYS.BOOT_SCENE_BG).setAlpha(0);
-        const scaleX = this.cameras.main.width / logo.width;
-        const scaleY = this.cameras.main.height / logo.height;
-        const scale = Math.max(scaleX, scaleY);
-        logo.setScale(scale).setScrollFactor(0);
+        const logo = this.add.image(0, 0, TEXTURE_KEYS.BOOT_SCENE_BG).setAlpha(0);
+        const { PageTitle } = this.cache.json.get(CACHE_KEYS.INITIAL_TEXTS);
+        const title = this.add.text(0, 0, PageTitle, {
+            ...uiText(78, '#fff1d5', 'eng'),
+            stroke: '#26140e',
+            strokeThickness: 8,
+            shadow: { offsetY: 5, color: '#190d0b', blur: 10, stroke: true, fill: true },
+            padding: { left: 10, right: 10, top: 10, bottom: 16 },
+        }).setOrigin(0.5, 1).setAlpha(0);
+        const layout = () => {
+            const { width, height, bottom } = screenData;
+            logo.setPosition(width / 2, height / 2)
+                .setScale(Math.max(width / logo.width, height / logo.height));
+            title.setPosition(width / 2, bottom - 130)
+                .setScale(Math.min(1, width * 0.88 / title.width));
+        };
+        layout();
+        logo.once(Phaser.GameObjects.Events.DESTROY, onViewportResize(this, layout));
 
         return tweenPromise(this, {
-            targets: logo,
+            targets: [logo, title],
             alpha: 1,
             ease: 'Linear',
             duration: TIMING.BOOT_SCENE.CREATE_LOGO_ANIMATION_DURATION_MS,
@@ -58,12 +73,18 @@ export class BootScene extends CommonScene {
 
     async _createPressLabel() {
         const textStyle = {
-            ...uiText(22), align: 'center', wordWrap: { width: screenData.width * 0.85 },
+            ...uiText(44, undefined, 'eng'), align: 'center', wordWrap: { width: screenData.width * 0.85 },
         };
         
         const text = this.scene.scene.cache.json.get(CACHE_KEYS.INITIAL_TEXTS)['Press'];
-        const label = this.add.text(config.width * 0.5, screenData.bottom - config.width * 0.05, text, textStyle).setOrigin(0.5, 1).setAlpha(0);
-        const clickArea = this.add.rectangle(0, 0, config.width, config.height).setOrigin(0);
+        const label = this.add.text(0, 0, text, textStyle).setOrigin(0.5, 1).setAlpha(0);
+        const clickArea = this.add.rectangle();
+        const layout = () => {
+            label.setPosition(screenData.width / 2, screenData.bottom - 64).setWordWrapWidth(screenData.width * 0.85);
+            resizeOverlay(clickArea);
+        };
+        layout();
+        label.once(Phaser.GameObjects.Events.DESTROY, onViewportResize(this, layout));
 
         await tweenPromise(this, {
             targets: label,
@@ -90,7 +111,7 @@ export class BootScene extends CommonScene {
     }
 
     _click() {
-        this.sounds.click.play({ volume: 0.2 });
+        this.sounds.click.play({ volume: 0.3 });
         this.scene.start(SCENE_NAMES.DISCLAIMER);
     }
 
@@ -100,7 +121,6 @@ export class BootScene extends CommonScene {
         }
         this.sounds = {
             click: this.sound.add(SOUND_KEYS.CLICK),
-            whoosh: this.sound.add(SOUND_KEYS.WHOOSH),
         };
     }
 }

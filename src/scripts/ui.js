@@ -1,10 +1,9 @@
 import { INPUT_EVENTS, TEXTURE_KEYS } from './identifiers';
-import { screenData } from './Utils';
+import { getFontName, screenData } from './Utils';
 
 export const UI = {
-    font: 'Arial',
-    type: { title: 28, section: 22, body: 18, button: 18, caption: 16, dialogue: 23 },
-    dialogueButtonSize: 64,
+    type: { title: 28, section: 24, body: 20, button: 25, caption: 20, dialogue: 35 },
+    dialogueButtonSize: 96,
     buttonHeight: 44,
     gap: 12,
     padding: 16,
@@ -18,92 +17,128 @@ export const UI = {
     },
 };
 
-export const uiUnit = () => screenData.width / document.body.clientWidth;
-
-export function uiText(size = UI.type.body, color = UI.colors.text) {
-    return { fontFamily: UI.font, fontSize: size * uiUnit(), color,
-        resolution: Math.max(1, (window.devicePixelRatio || 1) / uiUnit()) };
+export function uiText(size = UI.type.body, color = UI.colors.text, language) {
+    return { fontFamily: getFontName(language) + ', sans-serif', fontSize: size, color,
+        resolution: Math.max(1, window.devicePixelRatio || 1) };
 }
 
-export function createButton(scene, { x, y, width, height = UI.buttonHeight * uiUnit(), text,
+export function createButton(scene, { x, y, width, height = UI.buttonHeight, text,
     onPress, parent, variant = 'secondary', enabled = true, canPress = () => true,
     fontSize = UI.type.button, round = false }) {
-    const u = uiUnit();
     const root = scene.add.container(x, y);
-    if (parent) parent.add(root);
+    if (parent) {
+        parent.add(root);
+    }
     const background = scene.add.graphics();
     const label = scene.add.text(0, 0, text, {
-        ...uiText(fontSize), align: 'center', padding: { top: 2 * u, bottom: 2 * u },
+        ...uiText(fontSize), align: 'center', padding: { top: 2, bottom: 2 },
     }).setOrigin(0.5);
     const hitArea = scene.add.zone(0, 0, width, height).setInteractive({ useHandCursor: true });
     root.add([background, label, hitArea]);
     let pointerId = null;
     let selected = false;
-    const draw = (pressed = false) => {
+    let hovered = false;
+    const draw = () => {
         const style = selected ? 'primary' : variant;
-        const color = !enabled ? UI.colors.disabled : UI.colors[style + (pressed ? 'Pressed' : '')];
-        background.clear().fillStyle(color).lineStyle(u, round && enabled ? 0xc5a36c : UI.colors.border, 0.9);
-        if (round) {
-            const radius = Math.min(width, height) * 0.37;
-            background.fillCircle(0, 0, radius).strokeCircle(0, 0, radius);
-        } else background
-            .fillRoundedRect(-width / 2, -height / 2, width, height, UI.radius * u)
-            .strokeRoundedRect(-width / 2, -height / 2, width, height, UI.radius * u);
-        label.setColor(enabled ? (round ? UI.colors.accent : UI.colors.text) : UI.colors.disabledText);
-    };
-    const fit = () => {
-        // Wrap localized labels first; never shrink a button into unreadable text.
-        label.setWordWrapWidth(width - 16 * u, true).setFontSize(fontSize * u);
-        const minimum = Math.min(fontSize, UI.type.caption) * u;
-        while ((label.width > width - 12 * u || label.height > height - 4 * u)
-            && parseFloat(label.style.fontSize) > minimum) {
-            label.setFontSize(Math.max(minimum, parseFloat(label.style.fontSize) - u));
-        }
+        const highlight = hovered || pointerId !== null;
+        const color = enabled ? UI.colors[style + (highlight ? 'Pressed' : '')] : UI.colors.disabled;
+        const rim = enabled && (round || hovered) ? 0xb79a6a : UI.colors.border;
+        paintButton(background, { width, height, round, enabled, color, rim });
     };
     const control = {
         root, background, label, hitArea,
         setEnabled(value) {
             enabled = value;
             pointerId = null;
+            hovered = false;
             hitArea.input.enabled = enabled;
+            label.setColor(enabled ? (round ? UI.colors.accent : UI.colors.text) : UI.colors.disabledText);
             draw();
             return control;
         },
-        setText(value) { label.setText(value); fit(); return control; },
-        setSelected(value) { selected = value; draw(); return control; },
+        setText(value) {
+            label.setText(value);
+            fitButtonLabel(label, { width, height, fontSize });
+            return control;
+        },
+        setSelected(value) {
+            selected = value;
+            draw();
+            return control;
+        },
     };
-    hitArea.on(INPUT_EVENTS.POINTERDOWN, pointer => {
-        if (!enabled || !canPress()) return;
-        pointerId = pointer.id;
-        draw(true);
+    hitArea.on(INPUT_EVENTS.POINTEROVER, () => {
+        hovered = enabled && canPress();
+        draw();
     });
-    hitArea.on(INPUT_EVENTS.POINTEROUT, () => { pointerId = null; draw(); });
+    hitArea.on(INPUT_EVENTS.POINTERDOWN, pointer => {
+        if (!enabled || !canPress()) {
+            return;
+        }
+        pointerId = pointer.id;
+        draw();
+    });
+    hitArea.on(INPUT_EVENTS.POINTEROUT, () => {
+        pointerId = null;
+        hovered = false;
+        draw();
+    });
     hitArea.on(INPUT_EVENTS.POINTERUP, pointer => {
-        if (pointerId !== pointer.id || !enabled || !canPress()) return;
+        if (pointerId !== pointer.id) {
+            return;
+        }
         pointerId = null;
         draw();
-        onPress();
+        if (enabled && canPress()) {
+            onPress();
+        }
     });
-    fit();
+    fitButtonLabel(label, { width, height, fontSize });
     control.setEnabled(enabled);
     return control;
 }
 
-export function createBackArrow(scene, { parent, canPress = () => true } = {}) {
-    const u = uiUnit();
-    const root = scene.add.container(screenData.left + 24 * u, screenData.top + 24 * u);
-    if (parent) parent.add(root);
-    const icon = scene.add.image(0, 0, TEXTURE_KEYS.RETURN);
-    icon.setScale(24 * u / icon.height).setAlpha(0.9);
-    const hitArea = scene.add.zone(0, 0, 44 * u, 44 * u).setInteractive({ useHandCursor: true });
-    root.add([icon, hitArea]);
-    let pointerId = null;
-    hitArea.on(INPUT_EVENTS.POINTERDOWN, pointer => { if (canPress()) pointerId = pointer.id; });
-    hitArea.on(INPUT_EVENTS.POINTEROUT, () => { pointerId = null; });
-    hitArea.on(INPUT_EVENTS.POINTERUP, pointer => {
-        if (pointerId !== pointer.id || !canPress()) return;
-        pointerId = null;
-        scene._onReturnButtonClick();
+function paintButton(background, { width, height, round, enabled, color, rim }) {
+    background.clear();
+    if (round) {
+        const radius = Math.min(width, height) * 0.37;
+        background.fillStyle(0x0c1919, enabled ? 0.65 : 0.3).fillCircle(0, 2, radius)
+            .fillStyle(color).lineStyle(1, rim, 0.88)
+            .fillCircle(0, 0, radius).strokeCircle(0, 0, radius);
+        return;
+    }
+    const x = -width / 2;
+    const y = -height / 2;
+    const radius = Math.min(UI.radius, height / 4);
+    background.fillStyle(0x0c1919, enabled ? 0.62 : 0.28)
+        .fillRoundedRect(x, y + 2, width, height, radius)
+        .fillStyle(color).lineStyle(1, rim, 0.9)
+        .fillRoundedRect(x, y, width, height, radius)
+        .strokeRoundedRect(x, y, width, height, radius);
+}
+
+function fitButtonLabel(label, { width, height, fontSize }) {
+    const availableWidth = width - 12;
+    const availableHeight = height - 4;
+    const minimum = Math.min(fontSize, UI.type.caption);
+    let size = fontSize;
+    label.setScale(1).setWordWrapWidth(width - 16, true).setFontSize(size);
+    while (size > minimum && (label.width > availableWidth || label.height > availableHeight)) {
+        size = Math.max(minimum, size - 1);
+        label.setFontSize(size);
+    }
+    label.setScale(Math.min(1, availableWidth / Math.max(1, label.width), availableHeight / Math.max(1, label.height)));
+}
+
+export function createBackArrow(scene, { parent, canPress, x, y, size } = {}) {
+    const width = size ?? 78;
+    const button = createButton(scene, {
+        x: x ?? screenData.left + 49, y: y ?? screenData.top + 49,
+        width, height: width, text: '', round: true, parent, canPress,
+        onPress: () => scene._onReturnButtonClick(),
     });
-    return { root, icon, hitArea };
+    const icon = scene.add.image(0, 0, TEXTURE_KEYS.RETURN).setTintFill(0xe4c284);
+    icon.setScale(width * 0.42 / Math.max(icon.width, icon.height));
+    button.root.add(icon);
+    return { ...button, icon };
 }

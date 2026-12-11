@@ -10,7 +10,7 @@ export const TIMING = Object.freeze({
     DIALOG_BOX_CONTROLLER: Object.freeze({
         DEFAULT_MIN_SHOW_DURATION_MS: 2500,
         DEFAULT_READING_MS_PER_CHARACTER_MS: 65,
-        DEFAULT_SHOW_DELAY_MS: 200,
+        NEXT_LINE_DELAY_MS: 500,
         TOGGLE_SHOWING_BG_DURATION_MS: 250,
         VOICE_SECONDS_TO_MS: 1000,
     }),
@@ -22,6 +22,8 @@ export const TIMING = Object.freeze({
         CREATE_ANIMATION_FRAME_RATE_FPS: 8,
     }),
     ENEMIES: Object.freeze({
+        GROUP_GAP_MIN_MS: 180,
+        GROUP_GAP_MAX_MS: 450,
         DEFAULT_FIRST_ENEMY_DELAY_MS: 1500,
         SPAWN_INTERVAL_MIN_PERCENT: 50,
         SPAWN_INTERVAL_MAX_PERCENT: 150,
@@ -31,6 +33,8 @@ export const TIMING = Object.freeze({
         RELOAD_INTERVAL_MIN_PERCENT: 70,
         RELOAD_INTERVAL_MAX_PERCENT: 130,
         PERCENT_TO_RATIO: 0.01,
+        FIGHTER_RELOAD_START_FACTOR: 2.2,
+        FIGHTER_RELOAD_END_FACTOR: 1.4,
     }),
     FIRE: Object.freeze({
         OFFSCREEN_SOUND_FADE_MS: 260,
@@ -57,14 +61,12 @@ export const TIMING = Object.freeze({
     DISCLAIMER_SCENE: Object.freeze({
         CREATE_TEXT_LABEL_DURATION_MS: 500,
         CREATE_PRESS_LABEL_DURATION_MS: 350,
-        PLAY_CTA_DURATION_MS: 1600,
         TWEEN_HIDE_SCENE_DURATION_MS: 500,
     }),
     GAME_SCENE: Object.freeze({
         ON_PLAYER_HIT_DURATION_MS: 125,
-        SOUND_SECONDS_TO_MS: 1000,
-        END_TRANSITION_SOUND_FRACTION: 0.85,
-        INCREASE_LEVEL_DURATION_MS: 500,
+        VICTORY_EXIT_MS: 1050,
+        VICTORY_SILENT_DISPLAY_MS: 2000,
     }),
     GAME_TYPE_SELECT: Object.freeze({
         BUILD_DURATION_MS: 480,

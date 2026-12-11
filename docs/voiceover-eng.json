@@ -3,589 +3,930 @@
     {
       "scene": 0,
       "index": 0,
-      "voice": "Edward",
       "language": "en",
       "text": "Russia has invaded. In the Kyiv metro, people made room on the benches so the children could lie down. Someone even brought pillows from home. We’re here in Kyiv and we’re keeping the lines open."
     },
     {
       "scene": 1,
       "index": 0,
-      "voice": "Edward",
       "language": "en",
       "text": "A baker in Pechersk just called. The bread’s in the oven and his customers are in the shelter across the street. He left me his number. He wants to know as soon as it’s safe for them to come out."
     },
     {
       "scene": 1,
       "index": 3,
-      "voice": "Edward",
       "language": "en",
       "text": "Open them. Until now, hardly anyone besides his keepers has seen that dragon. Today all of Kyiv will. Bondarenko, his keeper says a hand on his neck will steady him when he hears the engines."
     },
     {
       "scene": 1,
       "index": 7,
-      "voice": "Edward",
       "language": "en",
       "text": "I’ll keep the radio on. I’d like to hear from you myself when you land. Then I owe a baker a phone call. Glory to Ukraine!"
     },
     {
       "scene": 5,
       "index": 6,
-      "voice": "Edward",
       "language": "en",
       "text": "When that medic calls back, thank him for me, and thank the people with him. Even if all he has time to say is ‘we’re here’, make sure he knows you heard him."
     },
     {
       "scene": 11,
       "index": 1,
-      "voice": "Edward",
       "language": "en",
       "text": "A woman from Donetsk wrote to me. She’s moved three times over the years, and she still carries her old house key. Every morning before she goes out, she pats that pocket to make sure it’s there."
     },
     {
       "scene": 15,
       "index": 0,
-      "voice": "Edward",
       "language": "en",
       "text": "Balaklava is ahead. After your first sortie I rang that baker in Pechersk and heard him unbolt his door. Now Crimea is waiting for the all-clear. Bondarenko, this is our chance to finish freeing our land."
     },
     {
       "scene": 15,
       "index": 5,
-      "voice": "Edward",
       "language": "en",
       "text": "I can hear him. I’m thinking of that woman from Donetsk with the key in her pocket. I want her to open her own front door again, and I want the two of you back in your hangar. We’ll be waiting."
-    }
-  ],
-  "commander": [
-    {
-      "scene": 0,
-      "index": 1,
-      "voice": "George",
-      "language": "en",
-      "text": "Bondarenko here. My people are at the shelter entrance, helping everyone down the stairs. Go ahead."
-    },
-    {
-      "scene": 0,
-      "index": 3,
-      "voice": "George",
-      "language": "en",
-      "text": "A dragon? All right. How do I get him to listen?"
-    },
-    {
-      "scene": 0,
-      "index": 6,
-      "voice": "George",
-      "language": "en",
-      "text": "What do I do with a crystal? I can already picture him trying to bite into the first one."
-    },
-    {
-      "scene": 0,
-      "index": 8,
-      "voice": "George",
-      "language": "en",
-      "text": "Understood. I’ll go say hello. If you see smoke rolling out of the hangar, I’ve found him."
-    },
-    {
-      "scene": 1,
-      "index": 5,
-      "voice": "George",
-      "language": "en",
-      "text": "Both doors are wide open, but he’s dug his feet in. He’s looking right at me. Let me get this glove off. Coming, little fellow?"
-    },
-    {
-      "scene": 2,
-      "index": 0,
-      "voice": "George",
-      "language": "en",
-      "text": "Pechersk is covered. The dragon is safe. So is the hangar. Though the doorway is a little wider now."
-    },
-    {
-      "scene": 2,
-      "index": 2,
-      "voice": "George",
-      "language": "en",
-      "text": "Will they hover before firing again?"
-    },
-    {
-      "scene": 2,
-      "index": 4,
-      "voice": "George",
-      "language": "en",
-      "text": "If you see that fisherman, tell him we’ll try not to scare off the fish. Can’t speak for the helicopters."
-    },
-    {
-      "scene": 3,
-      "index": 1,
-      "voice": "George",
-      "language": "en",
-      "text": "Eleven. Good thing he has learned to count things other than pigeons."
-    },
-    {
-      "scene": 3,
-      "index": 3,
-      "voice": "George",
-      "language": "en",
-      "text": "I’ll decide when we land. Those people at the bus stop look up every time an engine goes over. I’d like them to be able to hear their bus coming."
-    },
-    {
-      "scene": 4,
-      "index": 0,
-      "voice": "George",
-      "language": "en",
-      "text": "Back to Kyiv? He caught sight of the Dnipro and turned towards the hangar all on his own. How do I tell him it’s a bit early for dinner?"
-    },
-    {
-      "scene": 4,
-      "index": 2,
-      "voice": "George",
-      "language": "en",
-      "text": "Then we will keep the greetings short. Cover Podil, then get him some dinner. We could use some ourselves."
-    },
-    {
-      "scene": 5,
-      "index": 1,
-      "voice": "George",
-      "language": "en",
-      "text": "Any word from our people on the ground? Last time we spoke, the radio cut out halfway through a sentence."
-    },
-    {
-      "scene": 5,
-      "index": 4,
-      "voice": "George",
-      "language": "en",
-      "text": "He just sneezed at your broadcast. The spare could never do that."
-    },
-    {
-      "scene": 6,
-      "index": 0,
-      "voice": "George",
-      "language": "en",
-      "text": "He’s been by the kitchen door since Mariupol. The cook dropped a pot lid and he didn’t even lift his head. Can we give him another minute?"
-    },
-    {
-      "scene": 6,
-      "index": 2,
-      "voice": "George",
-      "language": "en",
-      "text": "Is the enemy taking a break as well?"
-    },
-    {
-      "scene": 7,
-      "index": 1,
-      "voice": "George",
-      "language": "en",
-      "text": "He does. He cocks his head for a helicopter and stretches his neck out for a jet. At first I thought he had an earache. Now I find myself listening for the difference too."
-    },
-    {
-      "scene": 7,
-      "index": 3,
-      "voice": "George",
-      "language": "en",
-      "text": "Yesterday he was the spare. Today he doesn’t exist. I miss one broadcast and I’m completely behind."
-    },
-    {
-      "scene": 8,
-      "index": 0,
-      "voice": "George",
-      "language": "en",
-      "text": "A barista was grinding coffee on Rynok Square. My friend stretched his neck clear over the railing for a sniff. For a moment I forgot what brought us to Lviv. I’d like those people to get to finish their coffee."
-    },
-    {
-      "scene": 8,
-      "index": 2,
-      "voice": "George",
-      "language": "en",
-      "text": "Understood. Coffee after landing. No fire in his cup. The barista asked specifically."
-    },
-    {
-      "scene": 9,
-      "index": 1,
-      "voice": "George",
-      "language": "en",
-      "text": "We’re ready. Ever since Lviv he’s had to sniff every sack by the gate. Nothing but nuts and bolts today, much to his disappointment."
-    },
-    {
-      "scene": 9,
-      "index": 3,
-      "voice": "George",
-      "language": "en",
-      "text": "Have you ever flown on someone who picks his own rhythm?"
-    },
-    {
-      "scene": 9,
-      "index": 5,
-      "voice": "George",
-      "language": "en",
-      "text": "Then here’s my report. He flicked a wing, I ducked, and for once we got through the hangar doors without so much as scratching the paint. The caretaker came out to shake my hand."
-    },
-    {
-      "scene": 10,
-      "index": 1,
-      "voice": "George",
-      "language": "en",
-      "text": "The big ones, carrying the new missiles?"
-    },
-    {
-      "scene": 10,
-      "index": 4,
-      "voice": "George",
-      "language": "en",
-      "text": "They can keep the whole picture. I’ll settle for those planes staying well clear of Henichesk."
-    },
-    {
-      "scene": 11,
-      "index": 0,
-      "voice": "George",
-      "language": "en",
-      "text": "Donetsk. I spent the whole trip thinking up something to say when those rooftops came into view. Now I haven’t got a word. Even the dragon’s gone quiet."
-    },
-    {
-      "scene": 11,
-      "index": 3,
-      "voice": "George",
-      "language": "en",
-      "text": "All three aircraft types up there?"
-    },
-    {
-      "scene": 12,
-      "index": 1,
-      "voice": "George",
-      "language": "en",
-      "text": "I checked his upgrades while he had a rest. He used to tuck his head under my elbow when he heard that noise. Today he stretched his wings and gave me a look that said I was the one holding things up."
-    },
-    {
-      "scene": 13,
-      "index": 1,
-      "voice": "George",
-      "language": "en",
-      "text": "Understood. My father always left the kitchen light on until I got home. I’d like to see lights in those windows down there tonight."
-    },
-    {
-      "scene": 13,
-      "index": 4,
-      "voice": "George",
-      "language": "en",
-      "text": "Understood. When we get back, let’s make that call together."
-    },
-    {
-      "scene": 14,
-      "index": 0,
-      "voice": "George",
-      "language": "en",
-      "text": "Luhansk. Even as a kid I could find it on a map in a second. I had no idea the way home could take this long."
-    },
-    {
-      "scene": 14,
-      "index": 2,
-      "voice": "George",
-      "language": "en",
-      "text": "I don’t even try anymore. I lay a hand on his neck and he turns. Remember when I did that in Pechersk to steady him? These days I wonder which one of us it steadies."
-    },
-    {
-      "scene": 15,
-      "index": 1,
-      "voice": "George",
-      "language": "en",
-      "text": "I remember him digging his feet in at the hangar doors. Today I was still buttoning my jacket when he lowered a wing for me to climb on."
-    },
-    {
-      "scene": 15,
-      "index": 4,
-      "voice": "George",
-      "language": "en",
-      "text": "Quiet at last. Can you hear him breathing? One day I’d like to open my window in Kyiv and just listen to the city waking up."
-    },
-    {
-      "scene": 15,
-      "index": 6,
-      "voice": "George",
-      "language": "en",
-      "text": "Understood. Well, my friend? One last sortie. Then home."
     }
   ],
   "chief_commander": [
     {
       "scene": 0,
       "index": 2,
-      "voice": "Daniel",
       "language": "en",
       "text": "Let them stay. You’ve got a dragon waiting for you at the hangar in Pechersk. You’ll fly together and bring down enemy aircraft over the city. Stay airborne until the wave is over."
     },
     {
       "scene": 0,
       "index": 4,
-      "voice": "Daniel",
       "language": "en",
       "text": "Steer with the left joystick and hold the button on the right to breathe fire. You can keep firing through a turn. Just give yourself time to get used to those wings."
     },
     {
       "scene": 0,
       "index": 5,
-      "voice": "Daniel",
       "language": "en",
       "text": "His fire can bring down missiles too. In the campaign, you earn experience for every missile you intercept and every aircraft you bring down. Each time you level up, you get one crystal."
     },
     {
       "scene": 0,
       "index": 7,
-      "voice": "Daniel",
       "language": "en",
       "text": "Take it to Upgrade. Spend crystals there to give him more health, bigger or faster fireballs, or a shorter reload. After your first victory in Kharkiv, you’ll also get to choose Attack or Defense for the rest of the campaign."
     },
     {
       "scene": 1,
       "index": 2,
-      "voice": "Daniel",
       "language": "en",
       "text": "Five helicopters over Pechersk. It’ll be a while before the all-clear. Mr President, Bondarenko’s in position. Shall we open the hangar?"
     },
     {
       "scene": 1,
       "index": 4,
-      "voice": "Daniel",
       "language": "en",
       "text": "Bondarenko, have your troops hold the doors so he doesn’t catch a wing. Once you’re airborne, the sky over Pechersk is yours to look after."
     },
     {
       "scene": 1,
       "index": 6,
-      "voice": "Daniel",
       "language": "en",
       "text": "Give him a moment. Tell me what worked when you get back. I’ve checked our flight manuals, Bondarenko, and we haven’t got a single page on dragons yet."
     },
     {
       "scene": 2,
       "index": 1,
-      "voice": "Daniel",
       "language": "en",
       "text": "We’ll get the doors fixed. Word from Odesa is that eight helicopters are coming in off the sea. A fisherman on the pier counted them."
     },
     {
       "scene": 2,
       "index": 3,
-      "voice": "Daniel",
       "language": "en",
       "text": "Yes, they hover for a moment before they fire. Even after a rocket is in the air, your dragon can still shoot it down. There’s a patch in the achievement hall for intercepting twenty helicopter rockets, by the way."
     },
     {
       "scene": 3,
       "index": 0,
-      "voice": "Daniel",
       "language": "en",
       "text": "Eleven helicopters over Kharkiv. One’s still over the city when the next one clears the rooftops. How’s your partner at counting?"
     },
     {
       "scene": 3,
       "index": 2,
-      "voice": "Daniel",
       "language": "en",
       "text": "Open the skill tree after your first victory here. With Attack, he’ll breathe two fireballs at once. With Defense, he’ll have a shield that can stop one projectile per sortie. You only get to choose your branch once."
     },
     {
       "scene": 4,
       "index": 1,
-      "voice": "Daniel",
       "language": "en",
       "text": "You’ll see the hangar soon enough. There are fifteen helicopters over Podil and they take aim faster than the ones you met in Pechersk."
     },
     {
       "scene": 5,
       "index": 0,
-      "voice": "Daniel",
       "language": "en",
       "text": "Mariupol. For the first time, jets have joined the helicopters above Azovstal. If you’re expecting a jet to hover, it’ll be past you before you know it. Its missiles are faster and hit harder, too."
     },
     {
       "scene": 5,
       "index": 2,
-      "voice": "Daniel",
       "language": "en",
       "text": "They’re holding on. A medic just got through. All I caught was ‘we’re here’ before another plane drowned him out. I’d like to hear him finish that sentence."
     },
     {
       "scene": 5,
       "index": 5,
-      "voice": "Daniel",
       "language": "en",
       "text": "Switch it off. Mariupol is waiting for help."
     },
     {
       "scene": 6,
       "index": 1,
-      "voice": "Daniel",
       "language": "en",
       "text": "Let him sleep. After your first win in Vinnytsia, each fireball on the Attack branch can hit up to two targets. On the Defense branch, every four aircraft you bring down will restore a tenth of his maximum health."
     },
     {
       "scene": 6,
       "index": 3,
-      "voice": "Daniel",
       "language": "en",
       "text": "No. There are already jets and helicopters near the tower in Vinnytsia. Take a seat anyway, Bondarenko. While he sleeps, you might as well put your feet up."
     },
     {
       "scene": 7,
       "index": 0,
-      "voice": "Daniel",
       "language": "en",
       "text": "Kyiv again. There’s less and less time between rocket launches over Voskresenka. Which of you hears the engines first these days?"
     },
     {
       "scene": 7,
       "index": 4,
-      "voice": "Daniel",
       "language": "en",
       "text": "Better keep up with the missiles. Voskresenka is below us."
     },
     {
       "scene": 8,
       "index": 1,
-      "voice": "Daniel",
       "language": "en",
       "text": "Remember where that coffee shop is. There are fifty aircraft on their way to Lviv. It’s a long wave, so keep an eye on his health."
     },
     {
       "scene": 9,
       "index": 0,
-      "voice": "Daniel",
       "language": "en",
       "text": "One last sortie over Dnipro before we head south. Your first win here unlocks your branch’s final skill. Attack adds an automatic beam every ten seconds. Defense doubles the experience you earn from campaign targets."
     },
     {
       "scene": 9,
       "index": 2,
-      "voice": "Daniel",
       "language": "en",
       "text": "Well, I hope he can stay awake without it. A jet will be long gone while the helicopter ahead of you is still settling into a hover. Are you keeping time for him up there?"
     },
     {
       "scene": 9,
       "index": 4,
-      "voice": "Daniel",
       "language": "en",
       "text": "No. That is why I listen to your reports."
     },
     {
       "scene": 10,
       "index": 0,
-      "voice": "Daniel",
       "language": "en",
       "text": "We’re starting the push to free the south. People on the shore in Henichesk can hear a low rumble. Those are strategic bombers, Bondarenko. This will be your first encounter with them."
     },
     {
       "scene": 10,
       "index": 2,
-      "voice": "Daniel",
       "language": "en",
       "text": "Yes. Their missiles are faster and hit harder than any you’ve seen. If there’s no time for the dragon to shoot one down, change altitude."
     },
     {
       "scene": 11,
       "index": 2,
-      "voice": "Daniel",
       "language": "en",
       "text": "I’d like to hear that key turn in the lock. For now there are enemy aircraft over the city. What do you need to know, Bondarenko?"
     },
     {
       "scene": 11,
       "index": 4,
-      "voice": "Daniel",
       "language": "en",
       "text": "All three. An even hundred this time, so pace yourself all the way to the last one. And call in when you land. I’ve got used to hearing your partner breathing into the microphone."
     },
     {
       "scene": 12,
       "index": 0,
-      "voice": "Daniel",
       "language": "en",
       "text": "You can hear engines over Zaporizhzhia again. The enemy moved some of its aircraft here after Donetsk. How’s your partner doing after that last hundred?"
     },
     {
       "scene": 12,
       "index": 2,
-      "voice": "Daniel",
       "language": "en",
       "text": "You’d better not keep him waiting. Tell him he’s cleared for takeoff and to look after those wings. You’ve got Kakhovka after Zaporizhzhia."
     },
     {
       "scene": 13,
       "index": 0,
-      "voice": "Daniel",
       "language": "en",
       "text": "Kakhovka dam. You can see the streets and houses just beyond it. Your job is to intercept the aircraft over this area. Keep your fire clear of the dam itself."
     },
     {
       "scene": 13,
       "index": 3,
-      "voice": "Daniel",
       "language": "en",
       "text": "Let them talk. I’ve got the number of a local electrician. When you land, I’ll give him a ring and ask if the lights are on."
     },
     {
       "scene": 14,
       "index": 1,
-      "voice": "Daniel",
       "language": "en",
       "text": "Two hundred aircraft ahead. There’s hardly a pause between rocket launches now. Tell me honestly, do you still have time to call out every turn?"
     },
     {
       "scene": 14,
       "index": 3,
-      "voice": "Daniel",
       "language": "en",
       "text": "I remember. You were asking how to get him to listen. You could teach me a thing or two now. Get back from Luhansk, and then we’ll talk about Crimea."
     },
     {
       "scene": 15,
       "index": 2,
-      "voice": "Daniel",
       "language": "en",
       "text": "Two hundred and fifty targets over Balaklava. All three aircraft types will be in this wave, with shorter gaps than you’ve seen on any other sortie. I’m staying on the radio until you land."
+    },
+    {
+      "scene": "epilogue",
+      "index": 3,
+      "language": "en",
+      "text": "Operation Daybreak begins now. Fifteen search areas behind enemy lines. Your targets are the military network and its air cover. The first confirmed node is near Kazan. Prepare to launch."
+    },
+    {
+      "scene": "voices-5",
+      "index": 2,
+      "language": "en",
+      "text": "Intelligence will compare your recordings with aircraft movements. Keep pressure on the military nodes: every reserve transfer exposes another link. Rushing without verification would cost us dearly now."
+    },
+    {
+      "scene": "voices-10",
+      "index": 2,
+      "language": "en",
+      "text": "After this sortie we begin isolating the centre. Intelligence has confirmed the remaining backup routes. Your task is to prevent the defending aircraft from holding this channel long enough to transfer the queue."
+    },
+    {
+      "scene": "voices-13",
+      "index": 0,
+      "language": "en",
+      "text": "Ryazan is the last confirmed route to the centre’s air reserves. Intelligence sees a new formation being prepared. Intercept it before it joins the main force. We have confirmation from both reconnaissance and signals."
+    },
+    {
+      "scene": "voices-15",
+      "index": 0,
+      "language": "en",
+      "text": "The central military complex in the Moscow sector is confirmed. Kontur has lost its backup routes and is assembling its last covering force. Intercept it. Today we finish disrupting this air operation."
+    }
+  ],
+  "commander": [
+    {
+      "scene": 0,
+      "index": 1,
+      "language": "en",
+      "text": "Bondarenko here. My people are at the shelter entrance, helping everyone down the stairs. Go ahead."
+    },
+    {
+      "scene": 0,
+      "index": 3,
+      "language": "en",
+      "text": "A dragon? All right. How do I get him to listen?"
+    },
+    {
+      "scene": 0,
+      "index": 6,
+      "language": "en",
+      "text": "What do I do with a crystal? I can already picture him trying to bite into the first one."
+    },
+    {
+      "scene": 0,
+      "index": 8,
+      "language": "en",
+      "text": "Understood. I’ll go say hello. If you see smoke rolling out of the hangar, I’ve found him."
+    },
+    {
+      "scene": 1,
+      "index": 5,
+      "language": "en",
+      "text": "Both doors are wide open, but he’s dug his feet in. He’s looking right at me. Let me get this glove off. Coming, little fellow?"
+    },
+    {
+      "scene": 2,
+      "index": 0,
+      "language": "en",
+      "text": "Pechersk is covered. The dragon is safe. So is the hangar. Though the doorway is a little wider now."
+    },
+    {
+      "scene": 2,
+      "index": 2,
+      "language": "en",
+      "text": "Will they hover before firing again?"
+    },
+    {
+      "scene": 2,
+      "index": 4,
+      "language": "en",
+      "text": "If you see that fisherman, tell him we’ll try not to scare off the fish. Can’t speak for the helicopters."
+    },
+    {
+      "scene": 3,
+      "index": 1,
+      "language": "en",
+      "text": "Eleven. Good thing he has learned to count things other than pigeons."
+    },
+    {
+      "scene": 3,
+      "index": 3,
+      "language": "en",
+      "text": "I’ll decide when we land. Those people at the bus stop look up every time an engine goes over. I’d like them to be able to hear their bus coming."
+    },
+    {
+      "scene": 4,
+      "index": 0,
+      "language": "en",
+      "text": "Back to Kyiv? He caught sight of the Dnipro and turned towards the hangar all on his own. How do I tell him it’s a bit early for dinner?"
+    },
+    {
+      "scene": 4,
+      "index": 2,
+      "language": "en",
+      "text": "Then we will keep the greetings short. Cover Podil, then get him some dinner. We could use some ourselves."
+    },
+    {
+      "scene": 5,
+      "index": 1,
+      "language": "en",
+      "text": "Any word from our people on the ground? Last time we spoke, the radio cut out halfway through a sentence."
+    },
+    {
+      "scene": 5,
+      "index": 4,
+      "language": "en",
+      "text": "He just sneezed at your broadcast. The spare could never do that."
+    },
+    {
+      "scene": 6,
+      "index": 0,
+      "language": "en",
+      "text": "He’s been by the kitchen door since Mariupol. The cook dropped a pot lid and he didn’t even lift his head. Can we give him another minute?"
+    },
+    {
+      "scene": 6,
+      "index": 2,
+      "language": "en",
+      "text": "Is the enemy taking a break as well?"
+    },
+    {
+      "scene": 7,
+      "index": 1,
+      "language": "en",
+      "text": "He does. He cocks his head for a helicopter and stretches his neck out for a jet. At first I thought he had an earache. Now I find myself listening for the difference too."
+    },
+    {
+      "scene": 7,
+      "index": 3,
+      "language": "en",
+      "text": "Yesterday he was the spare. Today he doesn’t exist. I miss one broadcast and I’m completely behind."
+    },
+    {
+      "scene": 8,
+      "index": 0,
+      "language": "en",
+      "text": "A barista was grinding coffee on Rynok Square. My friend stretched his neck clear over the railing for a sniff. For a moment I forgot what brought us to Lviv. I’d like those people to get to finish their coffee."
+    },
+    {
+      "scene": 8,
+      "index": 2,
+      "language": "en",
+      "text": "Understood. Coffee after landing. No fire in his cup. The barista asked specifically."
+    },
+    {
+      "scene": 9,
+      "index": 1,
+      "language": "en",
+      "text": "We’re ready. Ever since Lviv he’s had to sniff every sack by the gate. Nothing but nuts and bolts today, much to his disappointment."
+    },
+    {
+      "scene": 9,
+      "index": 3,
+      "language": "en",
+      "text": "Have you ever flown on someone who picks his own rhythm?"
+    },
+    {
+      "scene": 9,
+      "index": 5,
+      "language": "en",
+      "text": "Then here’s my report. He flicked a wing, I ducked, and for once we got through the hangar doors without so much as scratching the paint. The caretaker came out to shake my hand."
+    },
+    {
+      "scene": 10,
+      "index": 1,
+      "language": "en",
+      "text": "The big ones, carrying the new missiles?"
+    },
+    {
+      "scene": 10,
+      "index": 4,
+      "language": "en",
+      "text": "They can keep the whole picture. I’ll settle for those planes staying well clear of Henichesk."
+    },
+    {
+      "scene": 11,
+      "index": 0,
+      "language": "en",
+      "text": "Donetsk. I spent the whole trip thinking up something to say when those rooftops came into view. Now I haven’t got a word. Even the dragon’s gone quiet."
+    },
+    {
+      "scene": 11,
+      "index": 3,
+      "language": "en",
+      "text": "All three aircraft types up there?"
+    },
+    {
+      "scene": 12,
+      "index": 1,
+      "language": "en",
+      "text": "I checked his upgrades while he had a rest. He used to tuck his head under my elbow when he heard that noise. Today he stretched his wings and gave me a look that said I was the one holding things up."
+    },
+    {
+      "scene": 13,
+      "index": 1,
+      "language": "en",
+      "text": "Understood. My father always left the kitchen light on until I got home. I’d like to see lights in those windows down there tonight."
+    },
+    {
+      "scene": 13,
+      "index": 4,
+      "language": "en",
+      "text": "Understood. When we get back, let’s make that call together."
+    },
+    {
+      "scene": 14,
+      "index": 0,
+      "language": "en",
+      "text": "Luhansk. Even as a kid I could find it on a map in a second. I had no idea the way home could take this long."
+    },
+    {
+      "scene": 14,
+      "index": 2,
+      "language": "en",
+      "text": "I don’t even try anymore. I lay a hand on his neck and he turns. Remember when I did that in Pechersk to steady him? These days I wonder which one of us it steadies."
+    },
+    {
+      "scene": 15,
+      "index": 1,
+      "language": "en",
+      "text": "I remember him digging his feet in at the hangar doors. Today I was still buttoning my jacket when he lowered a wing for me to climb on."
+    },
+    {
+      "scene": 15,
+      "index": 4,
+      "language": "en",
+      "text": "Quiet at last. Can you hear him breathing? One day I’d like to open my window in Kyiv and just listen to the city waking up."
+    },
+    {
+      "scene": 15,
+      "index": 6,
+      "language": "en",
+      "text": "Understood. Well, my friend? One last sortie. Then home."
+    },
+    {
+      "scene": "epilogue",
+      "index": 0,
+      "language": "en",
+      "text": "I promised the team a morning without an alarm. The dragon has settled beside the hangar; the mechanics have gone. Daryna, tell me you called about a faulty receiver, not another deployment."
+    },
+    {
+      "scene": "epilogue",
+      "index": 4,
+      "language": "en",
+      "text": "Understood. Marta, check the equipment. Daryna, keep a backup channel open. And leave our breakfast order on the board. I’m not cancelling it, just postponing it until everyone is back."
+    },
+    {
+      "scene": "voices-1",
+      "index": 1,
+      "language": "en",
+      "text": "Then we clear its air cover and see who tries to replace it. No chasing stray signals. I need a route home, not an impressive arrow on the map. Keep the withdrawal channel clear."
+    },
+    {
+      "scene": "voices-1",
+      "index": 3,
+      "language": "en",
+      "text": "Spanner returned, but he’s lying on the cover. I’ll take that as approval. Daryna, record every exchange. Today we need to learn how Kontur responds when it loses its air cover."
+    },
+    {
+      "scene": "voices-2",
+      "index": 2,
+      "language": "en",
+      "text": "We meet them before that formation is ready. Marta, there’s a mark on the strap from the last sortie. Soot, or a reason to delay launch? I need the honest answer, even if it costs us time."
+    },
+    {
+      "scene": "voices-3",
+      "index": 2,
+      "language": "en",
+      "text": "Keep the sample safe, but don’t fill my channel with numbers during combat. A short warning when the reserves launch will do. We’ll study the rest on the ground, where I can hold a pencil."
+    },
+    {
+      "scene": "voices-4",
+      "index": 0,
+      "language": "en",
+      "text": "The Perm sector looks empty on the map, but reconnaissance reports fresh patrols. Daryna, before we inspect every cloud, tell me what they’re guarding so carefully out here."
+    },
+    {
+      "scene": "voices-4",
+      "index": 3,
+      "language": "en",
+      "text": "Then we fly on your schedule and intercept the patrols covering that transmission. Check the eastern channel afterwards. I need to know whether the request arrived, not just see a quiet screen."
+    },
+    {
+      "scene": "voices-5",
+      "index": 1,
+      "language": "en",
+      "text": "So they could start again after every sortie? Better to learn that now. I’m not sending the team around twice without knowing how we cut off those backup routes. Show me what we’ve missed."
+    },
+    {
+      "scene": "voices-6",
+      "index": 2,
+      "language": "en",
+      "text": "We’ll check the sector, but keep our withdrawal route open. Daryna, yours is a working theory, not a conclusion. Marta, interrupt me the moment you find a mismatch, even in the middle of an order."
+    },
+    {
+      "scene": "voices-7",
+      "index": 0,
+      "language": "en",
+      "text": "They were waiting in Omsk. We found an ambush instead of light cover and barely broke away. Daryna, we review the mistake now. Not to assign blame. We can’t afford that surprise on the next sortie."
+    },
+    {
+      "scene": "voices-7",
+      "index": 3,
+      "language": "en",
+      "text": "The decision to investigate was mine. Now we fly to the Tula relay with Marta’s check and no shortcuts. When evidence is missing, say so. Everyone made it back. We have a chance to do better."
+    },
+    {
+      "scene": "voices-8",
+      "index": 2,
+      "language": "en",
+      "text": "Good. Guide us along the verified channel and keep recording the decoys. We’ll study them after the fight. The dragon is already pulling me towards the exit. Apparently the technical seminar has run long enough."
+    },
+    {
+      "scene": "voices-9",
+      "index": 1,
+      "language": "en",
+      "text": "Understood. Keep an alternative ready; even a verified route can be blocked. How are things on the ground? Someone has been opening the same drawer in my headphones for three hours."
+    },
+    {
+      "scene": "voices-9",
+      "index": 3,
+      "language": "en",
+      "text": "No bargaining. We clear the node’s air cover and return for inspection, even if another tempting target appears on the radio. Keep the spoon safe. It’s the only one of us ready for that promised breakfast."
+    },
+    {
+      "scene": "voices-10",
+      "index": 3,
+      "language": "en",
+      "text": "We launch after one last communications check. Daryna, report immediately if that copy moves to another route. This time we know what to watch for. We won’t leave them another way to start over."
+    },
+    {
+      "scene": "voices-11",
+      "index": 2,
+      "language": "en",
+      "text": "I like maps that give us less work. But don’t call success early. Wait for a fresh request after the battle and check the reply. I’d rather spend a minute in silence than have to come back here."
+    },
+    {
+      "scene": "voices-12",
+      "index": 0,
+      "language": "en",
+      "text": "Vologda next. Their reserves arrived later than usual on the last sortie. I need to know: have we really disrupted their coordination, or are they staging another performance for us?"
+    },
+    {
+      "scene": "voices-12",
+      "index": 3,
+      "language": "en",
+      "text": "Then we intercept the group covering the overloaded node. Marta, check the receiver when we return; it rattled on landing yesterday. The dragon blames your spoon, but I’ve already found mine."
+    },
+    {
+      "scene": "voices-13",
+      "index": 1,
+      "language": "en",
+      "text": "Understood. The team is tired, but the equipment is ready. Please don’t add targets during the sortie unless it’s essential. We can finish this if we save enough strength for the last two sectors."
+    },
+    {
+      "scene": "voices-14",
+      "index": 2,
+      "language": "en",
+      "text": "Then today we close the last detour. Daryna, stay on the recording after combat. Marta, prepare the final inspection. I want to hear from both of you that we’re ready, not merely in a hurry."
+    },
+    {
+      "scene": "voices-15",
+      "index": 3,
+      "language": "en",
+      "text": "Checks acknowledged. We stay until confirmation, then bring everyone home. Warn the kitchen: if I postpone breakfast again, I think the dragon will take it up with command himself. He knows where the door is."
+    },
+    {
+      "scene": "daybreak-finale",
+      "index": 1,
+      "language": "en",
+      "text": "We’re on the ground. Everyone accounted for. The dragon is beside the hangar, watching the kitchen door very closely. Marta, check him over. Daryna, take your headphones off. I’ll call if we really need you."
+    },
+    {
+      "scene": "daybreak-finale",
+      "index": 4,
+      "language": "en",
+      "text": "There’s a seat for you. Breakfast is on the table, exactly what we wrote on the board, only hot. Sit down before our winged inspector checks every portion. Today we can take our time."
     }
   ],
   "skobeeva": [
     {
       "scene": 1,
       "index": 1,
-      "voice": "Emilia",
       "language": "en",
       "text": "Our camera crew has found a hangar in Pechersk. We have yet to establish what’s inside. We can confirm that the word ‘biolab’ fits on the news ticker. Stay with us."
     },
     {
       "scene": 5,
       "index": 3,
-      "voice": "Emilia",
       "language": "en",
       "text": "A dragon over the steelworks? As we reported yesterday, the dragon was destroyed. Our editors have examined today’s footage. Since this one is flying, yesterday’s must have been the spare."
     },
     {
       "scene": 7,
       "index": 2,
-      "voice": "Emilia",
       "language": "en",
       "text": "Our newsroom has taken further calls from pilots. Once again, dragons do not exist. Pilots wishing to look up must first obtain written permission from their commanding officer. Forms are available upon landing."
     },
     {
       "scene": 10,
       "index": 3,
-      "voice": "Emilia",
       "language": "en",
       "text": "That’s our aircraft making a scheduled turn. The camera has also caught a dragon in the left corner. Could we crop that corner, please? Yes, right on schedule."
     },
     {
       "scene": 13,
       "index": 2,
-      "voice": "Emilia",
       "language": "en",
       "text": "Our forces are clearing the airspace in an orderly fashion. You’ll agree that the farther they get from the dragon, the more space they’ve cleared. We showed you a map yesterday. That should suffice."
     },
     {
       "scene": 15,
       "index": 3,
-      "voice": "Emilia",
       "language": "en",
       "text": "As we have repeatedly reported, dragons do not exist. As one has just appeared on live television, we’re cutting the broadcast short. Put the weather on. Yesterday’s forecast, preferably."
+    }
+  ],
+  "daryna": [
+    {
+      "scene": "epilogue",
+      "index": 1,
+      "language": "en",
+      "text": "I wish I could. A station we thought destroyed is sending short pulses. Other nodes are answering. It’s a readiness check, Commander, and today there are more replies."
+    },
+    {
+      "scene": "voices-1",
+      "index": 0,
+      "language": "en",
+      "text": "Kazan. A relay outside the city answered three checks. Aircraft appeared in its sector after each one. I’ve marked the military node, though I’m still checking its exact role in the network."
+    },
+    {
+      "scene": "voices-2",
+      "index": 1,
+      "language": "en",
+      "text": "But the repeat gave us a route. The Samara node is calling up a reserve air wing. I’ve separated its channel from the noise. Now we can hear when they start assembling a formation."
+    },
+    {
+      "scene": "voices-3",
+      "index": 0,
+      "language": "en",
+      "text": "Ufa received Samara’s request before our fight ended. They’re sharing reserve lists as well as orders. I decoded part of it. The rest still sounds like two kettles having an argument."
+    },
+    {
+      "scene": "voices-3",
+      "index": 3,
+      "language": "en",
+      "text": "Agreed: direction, numbers, then room for your reply. Your reports have their own recording track now. This sortie targets the reserve node’s air cover. I’ll handle the search for the next signal."
+    },
+    {
+      "scene": "voices-4",
+      "index": 1,
+      "language": "en",
+      "text": "The node is silent between sessions. I nearly crossed it off, but the Ufa sample matched a brief packet at dawn. It wakes on a schedule and forwards data farther east."
+    },
+    {
+      "scene": "voices-5",
+      "index": 3,
+      "language": "en",
+      "text": "Confirmed links are solid lines now; assumptions are dotted. The map looks less impressive but more honest. After Tomsk we check Omsk. That’s where the request to restore the queue came from."
+    },
+    {
+      "scene": "voices-6",
+      "index": 0,
+      "language": "en",
+      "text": "Omsk sent a long packet marked as a central node transmission. Its address and rhythm match our recordings. We may finally have a shortcut. I’ve checked the header three times."
+    },
+    {
+      "scene": "voices-6",
+      "index": 3,
+      "language": "en",
+      "text": "Understood. Separate recording running, backup frequency checked. I want this to be the centre, but wanting isn’t evidence. I’ll report confirmation only after the second session."
+    },
+    {
+      "scene": "voices-7",
+      "index": 1,
+      "language": "en",
+      "text": "I treated a familiar header as proof of its source. The second transmission repeated the first down to its last glitch. It was a recording. I should have spoken sooner; I was still trying to explain the match."
+    },
+    {
+      "scene": "voices-8",
+      "index": 1,
+      "language": "en",
+      "text": "The second. Its reply number changed, and its timing matches the new request. The first only pretends to be fresh. Finally, I have a test instead of a feeling that something in my headphones sounds familiar."
+    },
+    {
+      "scene": "voices-9",
+      "index": 0,
+      "language": "en",
+      "text": "The Tver channel passed both checks. Pskov transferred its queue, and the reply number updated. For the first time since the ambush, I can call a route verified rather than merely plausible."
+    },
+    {
+      "scene": "voices-10",
+      "index": 1,
+      "language": "en",
+      "text": "I found a remote copy of the queue in Irkutsk. It’s still preparing packets, though some nodes no longer answer. Leave it intact and Kontur will send those orders again as soon as communication returns."
+    },
+    {
+      "scene": "voices-11",
+      "index": 0,
+      "language": "en",
+      "text": "The Irkutsk queue has stopped updating. A backup node in Kirov requested it three times without an answer. The network isn’t finished, but now we can see exactly where it’s trying to reconnect."
+    },
+    {
+      "scene": "voices-11",
+      "index": 3,
+      "language": "en",
+      "text": "I will. The log now has a separate column for post-combat verification. I used to want to fill the map faster. Now I want to be certain before I erase even one line from it."
+    },
+    {
+      "scene": "voices-12",
+      "index": 1,
+      "language": "en",
+      "text": "The delay is real. Requests took a new route and their numbers changed. Vologda took over the load and can’t keep up. I checked it against aircraft movements, not just a convincing diagram."
+    },
+    {
+      "scene": "voices-13",
+      "index": 3,
+      "language": "en",
+      "text": "I’ll keep reports brief. Strike group located, route verified. After the interception I’ll check whether the centre calls its last reserve at Yaroslavl. Every reply narrows its options now."
+    },
+    {
+      "scene": "voices-14",
+      "index": 0,
+      "language": "en",
+      "text": "Yaroslavl answered the centre directly. No detours remain visible, and the verified backups are silent. This synchronisation node is all that’s left to coordinate the final covering groups."
+    },
+    {
+      "scene": "voices-15",
+      "index": 1,
+      "language": "en",
+      "text": "The channel is genuine: fresh requests, fresh replies, matching reconnaissance. Fakes remain on nearby frequencies, but we’re no longer following them. After combat I’ll monitor a full cycle for any repeat."
+    },
+    {
+      "scene": "daybreak-finale",
+      "index": 0,
+      "language": "en",
+      "text": "A full cycle has passed. No new orders, no backup replies. Reconnaissance confirms the planned raid has been disrupted. I checked twice. You can come home, with no next waypoint waiting on the map."
+    },
+    {
+      "scene": "daybreak-finale",
+      "index": 3,
+      "language": "en",
+      "text": "Headphones off. Now I can hear your spoons without any interference. The receiver belongs to the next shift. Save me a place by the window. For once, I’d like to see dawn instead of logging its time."
+    }
+  ],
+  "marta": [
+    {
+      "scene": "epilogue",
+      "index": 2,
+      "language": "en",
+      "text": "Marta, engineering team. I matched the signal to recordings of the enemy’s Kontur system. It’s gathering surviving aircraft for another strike. While its nodes stay connected, a lost order can be sent again."
+    },
+    {
+      "scene": "voices-1",
+      "index": 2,
+      "language": "en",
+      "text": "The receiver is secured under its guard. I checked the mount twice. The dragon has inspected my tools three times; apparently he has his own checklist. If he takes the spanner, get it back before takeoff."
+    },
+    {
+      "scene": "voices-2",
+      "index": 0,
+      "language": "en",
+      "text": "After Kazan, the order didn’t vanish. A node near Samara repeated it. Kontur passes tasks around until someone confirms completion. One victory won’t end that conversation."
+    },
+    {
+      "scene": "voices-2",
+      "index": 3,
+      "language": "en",
+      "text": "Soot, but I replaced the buckle. I didn’t like the play in it. I’ll leave the old one on your desk so you can see why. You’re cleared to fly. Bring the strap back with the dragon this time."
+    },
+    {
+      "scene": "voices-3",
+      "index": 1,
+      "language": "en",
+      "text": "Those kettles keep a schedule: the same pause between packets. I’ve isolated the transmission header. Keep this sample and we can recognise nodes that haven’t identified themselves yet."
+    },
+    {
+      "scene": "voices-4",
+      "index": 2,
+      "language": "en",
+      "text": "Silence doesn’t mean the equipment is off. I once mistook a working unit for a broken one and dismantled half a cabinet. We’ll wait for its next session. No screwdriver this time."
+    },
+    {
+      "scene": "voices-5",
+      "index": 0,
+      "language": "en",
+      "text": "The Tomsk node received copies of every earlier order. It stores the queue: when one channel breaks, another takes over. We were removing air cover while the system kept changing routes."
+    },
+    {
+      "scene": "voices-6",
+      "index": 1,
+      "language": "en",
+      "text": "The header is right, but the reply came too quickly, as if it was prepared in advance. Could be a cache, could be bait. I won’t sign off on it without another sample."
+    },
+    {
+      "scene": "voices-7",
+      "index": 2,
+      "language": "en",
+      "text": "The recording came through Tula. A real reply changes with each request; the fake carries an old number. I’ve added that check and replaced the scorched guard. Holding hot metal is no substitute for tea."
+    },
+    {
+      "scene": "voices-8",
+      "index": 0,
+      "language": "en",
+      "text": "Two samples for Pskov: a live exchange and the ambush replay. You can spot the difference without decoding the content. Daryna, try them yourself. I won’t tell you which is real yet."
+    },
+    {
+      "scene": "voices-8",
+      "index": 3,
+      "language": "en",
+      "text": "He’s pulling towards the food bag. But the equipment is ready, so you can both claim to be right. Intercept the real relay’s escorts at Pskov. Its replies should reveal the next backup node."
+    },
+    {
+      "scene": "voices-9",
+      "index": 2,
+      "language": "en",
+      "text": "Looking for a spare buckle. Found three pencils, your spoon and a note saying “leave alone.” The buckle was in my pocket, naturally. The guard is holding, but after Tver we need a full inspection. No bargaining."
+    },
+    {
+      "scene": "voices-10",
+      "index": 0,
+      "language": "en",
+      "text": "Inspection complete. No wing damage, guard replaced, spare fittings labelled. The dragon only let me work after I put the cold tools away. A demanding customer, but at least he makes his complaints clear."
+    },
+    {
+      "scene": "voices-11",
+      "index": 1,
+      "language": "en",
+      "text": "Confirmed on the second recording. Kirov bridges the reserves. Remove its cover and the next aircraft transfer becomes much harder. The diagram is finally losing some of those extra arrows."
+    },
+    {
+      "scene": "voices-12",
+      "index": 2,
+      "language": "en",
+      "text": "Give one job to three backups and somebody ends up waiting. Here they’re waiting for confirmation. We can use that pause before they reorganise. The receiver is set to monitor all three channels."
+    },
+    {
+      "scene": "voices-13",
+      "index": 2,
+      "language": "en",
+      "text": "I’ve limited the receiver to essential channels so it won’t overheat. Take the same advice: listen to Daryna, not every crackle on the air. The equipment is my responsibility. That’s one worry you can hand over."
+    },
+    {
+      "scene": "voices-14",
+      "index": 1,
+      "language": "en",
+      "text": "I recorded the sequence before and after its reply. If the node loses its cover, the centre will have to take over directly. That’s when we can verify its channel without guessing from headers."
+    },
+    {
+      "scene": "voices-14",
+      "index": 3,
+      "language": "en",
+      "text": "You’ll hear it when I’ve checked. The inspection list is on the board beside breakfast, and I won’t skip a single item. The dragon checks that board too. I think he remembers where the food is written down."
+    },
+    {
+      "scene": "voices-15",
+      "index": 2,
+      "language": "en",
+      "text": "Inspection complete. Mounts intact, receiver connected, guard ready. I’m leaving the spare spanner here. For once, I want to meet you without starting repairs at the door. Just land and let him cool down."
+    },
+    {
+      "scene": "daybreak-finale",
+      "index": 2,
+      "language": "en",
+      "text": "He’s fine. One new scratch on the guard; tell me where you got it later. Tools put away, hands washed. If anyone requests an urgent inspection now, they’ll have to pass me a plate first."
     }
   ]
 }

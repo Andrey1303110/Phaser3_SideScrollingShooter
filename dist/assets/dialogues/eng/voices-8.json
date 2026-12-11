@@ -1,0 +1,26 @@
+[
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "Two samples for Pskov: a live exchange and the ambush replay. You can spot the difference without decoding the content. Daryna, try them yourself. I won’t tell you which is real yet.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "The second. Its reply number changed, and its timing matches the new request. The first only pretends to be fresh. Finally, I have a test instead of a feeling that something in my headphones sounds familiar.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Good. Guide us along the verified channel and keep recording the decoys. We’ll study them after the fight. The dragon is already pulling me towards the exit. Apparently the technical seminar has run long enough."
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "He’s pulling towards the food bag. But the equipment is ready, so you can both claim to be right. Intercept the real relay’s escorts at Pskov. Its replies should reveal the next backup node.",
+        "voice": "Khadija"
+    }
+]

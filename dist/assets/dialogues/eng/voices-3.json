@@ -1,0 +1,26 @@
+[
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "Ufa received Samara’s request before our fight ended. They’re sharing reserve lists as well as orders. I decoded part of it. The rest still sounds like two kettles having an argument.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "Those kettles keep a schedule: the same pause between packets. I’ve isolated the transmission header. Keep this sample and we can recognise nodes that haven’t identified themselves yet.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Keep the sample safe, but don’t fill my channel with numbers during combat. A short warning when the reserves launch will do. We’ll study the rest on the ground, where I can hold a pencil."
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "Agreed: direction, numbers, then room for your reply. Your reports have their own recording track now. This sortie targets the reserve node’s air cover. I’ll handle the search for the next signal.",
+        "voice": "Lucy"
+    }
+]

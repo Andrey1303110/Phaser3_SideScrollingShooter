@@ -1,8 +1,8 @@
 # Dragon flight and app artwork
 
-The high-resolution ImageGen masters are `flight-parts.png` and `icon-master.png`. Run `node art/source/dragon/pack.cjs` with the art-tool dependency `sharp` available to rebuild the flight atlas, platform icon sizes and the multi-resolution favicon. `src/assets/icons/google-play-512.png` is the upload file for the Google Play listing.
+The high-resolution ImageGen masters are `flight-parts.png`, `final-form-parts.png` and `icon-master.png`. Run `node art/source/dragon/pack.cjs` with the art-tool dependency `sharp` available to rebuild the flight atlas, platform icon sizes and the multi-resolution favicon. Use `--final-form-only` to repack the final row while retaining the existing flight rows. `src/assets/icons/google-play-512.png` is the upload file for the Google Play listing.
 
-The five painted bodies share shoulder pivots and a mouth anchor at (261, 122) in a 306 × 238 frame. The flight cycle runs at sixteen frames per second. The sixth atlas row supplies the gold coloration used after the adult stage.
+The painted bodies share shoulder pivots and a mouth anchor at (261, 122) in a 306 × 238 frame. The flight cycle runs at sixteen frames per second. The sixth atlas row supplies the adult's gold coloration at level 25 across all four stats. The seventh row is the separate copper-and-gold body and wing used at level 30 and above.
 
 ## ImageGen prompts
 

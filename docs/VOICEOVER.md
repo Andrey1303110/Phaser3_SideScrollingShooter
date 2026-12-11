@@ -1,0 +1,45 @@
+# Voiceover scripts
+
+Run `npm run voiceover:export` after editing dialogue JSON files. Run
+`npm run voiceover:check` to check that all exports match the game.
+
+- `voiceover-eng.txt` and `voiceover-ukr.txt`: the complete campaign and DLC,
+  grouped by character (153 lines per language).
+- `voiceover-dlc-eng.txt` and `voiceover-dlc-ukr.txt`: only the new DLC recordings
+  (70 lines per language). Use these to avoid re-recording the main campaign.
+- Matching JSON files map each phrase to its `scene`, zero-based `index`,
+  spoken `language`, and `text`. Repeated phrases retain their separate indices.
+
+Copy the paragraphs under a character's heading into ElevenLabs; do not copy
+the heading or separator. Voice names in headings preserve the original TXT
+assignments. Daryna uses Lucy (English) and Oksana Pomohailo (Ukrainian); Marta
+uses Khadija (English) and Ольга Південь (Ukrainian). The Russian-language
+Skobeeva lines in the Ukrainian campaign remain Russian.
+
+## Connecting DLC recordings
+
+The shared catalog is `src/scripts/dialogueCatalog.json`. DLC dialogues use
+`epilogue`, `voices-1` through `voices-15`, and `daybreak-finale` as their scene
+identifiers. Dialogue files live in `src/assets/dialogues/{eng|ukr}/{scene}.json`.
+
+1. Save each recording as `src/assets/voices/{eng|ukr}/{scene}/{index}.mp3`.
+   For example, the first English DLC introduction line belongs at
+   `src/assets/voices/eng/epilogue/0.mp3`.
+2. Remove `"audio": false` from that line only after its audio file is present.
+3. Rebuild the game. The shared loader and dialogue player use the same
+   `level{scene}_text{index}_{lang}` sound keys as the main campaign.
+
+Lines with `audio: false` play as text with reading time and the existing skip control.
+The main campaign recordings and dialogue metadata are unchanged. No speech
+generation is performed by the export command.
+
+## Generation progress
+
+All 140 DLC recordings (70 English and 70 Ukrainian) are generated, downloaded, and enabled in the game. The initial quota failures are retained in previousAttempts for audit; successful recordings were not regenerated.
+
+`dlc-voiceover-generation.json` records exact voice IDs, model, scene/line mapping,
+generation and session IDs, completion status, and service errors. `requestedCredits`
+is the quoted cost of a submitted request, not proof of a charge. `credits` on
+completed records is the provider's reported generation price, not an account
+billing statement. Resume only failed records after credits become available;
+do not regenerate completed recordings.

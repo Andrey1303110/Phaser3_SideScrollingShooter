@@ -28,7 +28,9 @@ export class HelicopterRotors extends Phaser.GameObjects.Graphics {
         // Physics commits sprite positions in POST_UPDATE. Follow afterwards so
         // the rotor stays attached even when the helicopter moves quickly.
         scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.update, this);
-        const remove = () => this.destroy();
+        const remove = () => {
+            return this.destroy();
+        };
         helicopter.once(LIFECYCLE_EVENTS.DESTROY, remove);
         this.once(LIFECYCLE_EVENTS.DESTROY, () => {
             scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.update, this);
@@ -49,9 +51,11 @@ export class HelicopterRotors extends Phaser.GameObjects.Graphics {
             .setDepth(helicopter.depth + 0.01);
         this.clear();
 
-        for (const rotor of ROTORS[helicopter.frame.name]) {
-            const x = rotor.x - helicopter.displayOriginX / ACTOR_ART_DENSITY;
-            const y = rotor.y - helicopter.displayOriginY / ACTOR_ART_DENSITY;
+        for (const rotor of helicopter.rotorConfig ?? ROTORS[helicopter.frame.name]) {
+            const x = (rotor.normalized ? rotor.x * helicopter.width / ACTOR_ART_DENSITY : rotor.x)
+                - helicopter.displayOriginX / ACTOR_ART_DENSITY;
+            const y = (rotor.normalized ? rotor.y * helicopter.height / ACTOR_ART_DENSITY : rotor.y)
+                - helicopter.displayOriginY / ACTOR_ART_DENSITY;
             this.fillStyle(0xbac9c7, 0.16);
             this.fillEllipse(x, y, rotor.radius * 2, rotor.depth * 2);
             this.lineStyle(1.5, 0x35433f, 0.75);
