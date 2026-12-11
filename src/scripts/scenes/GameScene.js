@@ -357,7 +357,7 @@ export class GameScene extends CommonScene {
         if ((!aircraft || target.category === 'drone') && this.skills.blockHit()) {
             return;
         }
-        const damage = aircraft ? target.contactDamage : target.damage;
+        const damage = (aircraft ? target.contactDamage : target.damage) / this.model.player.defense;
         const shakeMagnitude = damage * 2 / this._player.maxHealth * 0.05;
         const duration = TIMING.GAME_SCENE.ON_PLAYER_HIT_DURATION_MS;
         const color = [255, 0, 0];

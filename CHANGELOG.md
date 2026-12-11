@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.2
+
+- Add dragon defense as a workshop stat. It starts at 100%, increases by 3% per upgrade, and reduces incoming damage. Existing saves carry their fourth stat’s level over to defense.
+- Update the workshop, the guide, and the English and Ukrainian opening briefings to describe dragon defense.
+- Increase the base fireball size by 10%.
+
 ## 2.1.1
 
 - Animate all 30 city backgrounds with location-specific details, including drifting smoke, working cranes, blinking beacons, lighthouse beams, bridge traffic, boats, flags, and fountains.
@@ -184,7 +190,7 @@
 ## 1.6.1
 
 - Added a card highlight, icon pulse and a sparkling dragon effect when applying an upgrade.
-- Made upgrade effects brighter and matched their colors to the icons: red health, lime reload, yellow speed and blue fire size.
+- Made upgrade effects brighter and matched their colors to the icons.
 
 ## 1.6.0
 

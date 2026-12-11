@@ -3,7 +3,7 @@ import { createCrystal } from './components/crystal';
 import { StorageService } from '../StorageService';
 import { TIMING } from '../timing';
 import { ANIMATION_KEYS, FRAME_KEYS, LIFECYCLE_EVENTS, STORAGE_KEYS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
-import { FIRE_WEAPON_DEFAULT_SCALE, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
+import { SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
 import { CommonScene } from './CommonScene';
 import { delayInMSec, getSceneTexts, screenData } from '../Utils';
 import { UI, createButton } from '../ui';
@@ -16,16 +16,21 @@ import { onViewportResize } from '../viewport';
 
 const STATS = {
     health: TEXT_KEYS.HEALTH_TITLE, reload: TEXT_KEYS.RELOAD_TITLE,
-    velocity: TEXT_KEYS.VELOCITY_TITLE, scale: TEXT_KEYS.SCALE_TITLE,
+    velocity: TEXT_KEYS.VELOCITY_TITLE, defense: TEXT_KEYS.DEFENSE_TITLE,
 };
 
-// Match the dominant colors of the corresponding icon textures.
 const UPGRADE_COLORS = {
     health: 0xee000d,
     reload: 0x9cdd05,
     velocity: 0xffdc45,
-    scale: 0x0291f7,
+    defense: 0x46b3ec,
 };
+
+function shieldOutline(x, y, size) {
+    return [[-0.95, -0.70], [0, -1], [0.95, -0.70], [0.8, 0.24],
+        [0.36, 0.78], [0, 1.02], [-0.36, 0.78], [-0.8, 0.24]]
+        .map(([dx, dy]) => ({ x: x + dx * size, y: y + dy * size }));
+}
 
 export class UpgradeScene extends CommonScene {
     constructor() {
@@ -210,8 +215,9 @@ export class UpgradeScene extends CommonScene {
                 new Phaser.Math.Vector2(-a, a)]);
             g.fillTriangle(-a * 0.22, -a, a, 0, -a * 0.22, a);
         } else {
-            g.fillTriangle(0, -a * 1.25, a, a * 0.38, -a, a * 0.38).fillCircle(0, a * 0.28, a * 0.74);
-            g.fillStyle(color).fillTriangle(0, -a * 0.22, a * 0.36, a * 0.61, -a * 0.36, a * 0.61);
+            g.fillStyle(color, 0.46).fillPoints(shieldOutline(0, 0, a), true)
+                .strokePoints(shieldOutline(0, 0, a), true)
+                .lineBetween(0, -a * 0.47, 0, a * 0.45);
         }
         return root.add(g);
     }
@@ -266,7 +272,7 @@ export class UpgradeScene extends CommonScene {
     }
 
     _formatAbilityValue(key, value) {
-        return Math.round(key === TEXTURE_KEYS.SCALE ? value * FIRE_WEAPON_DEFAULT_SCALE * 100 : value);
+        return key === 'defense' ? `${Math.round(value * 100)}%` : Math.round(value);
     }
 
     _refresh() {
@@ -381,11 +387,9 @@ export class UpgradeScene extends CommonScene {
                     layer.lineBetween(x - size * 1.8, py, x + size * (1 - Math.abs(index) * 0.23), py);
                 }
             } else {
-                layer.strokeCircle(x, y, size).strokeCircle(x, y, size * 0.72);
-                for (let index = 0; index < 8; index++) {
-                    const a = index * Math.PI / 4;
-                    layer.fillCircle(x + Math.cos(a) * size, y + Math.sin(a) * size, 4 * unit * alpha);
-                }
+                layer.strokePoints(shieldOutline(x, y, size), true)
+                    .lineStyle(unit, color, alpha * 0.5)
+                    .strokePoints(shieldOutline(x, y, size * 0.84), true);
             }
         };
         draw();

@@ -80,7 +80,6 @@ export const DEPTH_LAYERS = {
     MAX: 5,
 }
 
-export const FIRE_WEAPON_DEFAULT_SCALE = 2.5;
 export const GAME_ACTOR_SCALE_MULTIPLIER = 1.5;
 export const UPGRADE_MULTIPLIER = 0.03;
 export const JOYSTICK_RADIUS = 90;
@@ -93,6 +92,7 @@ export const LEVEL_REQUIRED_SCORE_MULTIPLIER = 1.275;
 export const PLAYER = {
     maxHealth: 100,
     currentHealth: 100,
+    defense: 1,
     velocity: 350,
     scale: 0.6,
 };
@@ -137,7 +137,7 @@ export const WEAPONS = {
             tint: [0xffff00, 0xff8000, 0xff0000],
             angle: { min: -25, max: 25 },
         },
-        scale: 0.4,
+        scale: 0.44,
         reward: 0,
         texture: TEXTURE_KEYS.FIRE,
         sound: SOUND_KEYS.FIRE_LAUNCH,

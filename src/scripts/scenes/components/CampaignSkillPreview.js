@@ -86,8 +86,7 @@ function createTarget(scene, { px, py, scale, width }, fraction, vertical) {
 
 function createFlameShot(scene, { dragon, scale }) {
     const shot = scene.add.image(0, 0, TEXTURE_KEYS.FIRE);
-    const flameScale = scale * scene.model.fireWeapon.scale / WEAPONS.FIRE.scale;
-    shot.setScale(flameScale * 0.18 / shot.width);
+    shot.setScale(scale * WEAPONS.FIRE.scale * 0.45 / shot.width);
     scene.children.moveBelow(shot, dragon);
     return shot;
 }

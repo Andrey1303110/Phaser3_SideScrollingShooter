@@ -1,5 +1,5 @@
 import languageCatalog from '../assets/texts/languages.json';
-import { STORAGE_KEYS, STORAGE_PREFIXES, TEXTURE_KEYS } from './identifiers';
+import { STORAGE_KEYS, STORAGE_PREFIXES } from './identifiers';
 import { StorageService } from "./StorageService";
 import { CAMPAIGN_LEVELS, DLC_LEVELS, LEVEL_HI_SCORES_SEPARATOR, LEVEL_REQUIRED_SCORE, LEVEL_REQUIRED_SCORE_MULTIPLIER, MOVEMENT_CONTROL_MODES, PLAYER, UPGRADE_MULTIPLIER, WEAPONS } from "./constants";
 import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS, DLC_SKILL_TIER } from './campaignSkills';
@@ -7,6 +7,13 @@ import { ACHIEVEMENTS, AchievementBook } from './achievements';
 import { VoicesProgress } from './VoicesProgress';
 
 const ABILITY_PREFIX = STORAGE_PREFIXES.PLAYER_ABILITY_LEVEL_;
+const LEGACY_DEFENSE_LEVEL = ABILITY_PREFIX + 'scale';
+const UPGRADABLE_STATS = {
+    health: ['player', 'maxHealth', PLAYER.maxHealth],
+    reload: ['fireWeapon', 'reload', WEAPONS.FIRE.reload],
+    velocity: ['fireWeapon', 'velocity', WEAPONS.FIRE.velocity],
+    defense: ['player', 'defense', PLAYER.defense],
+};
 const CASUALTIES_PREFIX = STORAGE_PREFIXES.CASUALTIES_;
 const CASUALTY_TYPES = ['drone', 'jet', 'helicopter', 'rocket', 'missile'];
 const clampOpacity = value => {
@@ -28,7 +35,7 @@ export class GameModel {
         this._loadWallet();
         this.player = { ...PLAYER };
         this.fireWeapon = { ...WEAPONS.FIRE };
-        this.currentUpgradableStats = { health: 1, reload: 1, velocity: 1, scale: 1 };
+        this.currentUpgradableStats = Object.fromEntries(Object.keys(UPGRADABLE_STATS).map(key => [key, 1]));
         this.casualties = Object.fromEntries(CASUALTY_TYPES.map(type =>
             [type, StorageService.getInteger(CASUALTIES_PREFIX + type, 0)]));
         this._loadSettings();
@@ -389,45 +396,39 @@ export class GameModel {
             return;
         }
         this._abilitiesInitialized = true;
-        for (const key of Object.keys(this.currentUpgradableStats)) {
-            const level = StorageService.getInteger(`${ABILITY_PREFIX}${key}`, 1, 1);
-            const base = key === TEXTURE_KEYS.HEALTH ? PLAYER.maxHealth : WEAPONS.FIRE[key];
-            const multiplier = key === TEXTURE_KEYS.RELOAD ? 1 - UPGRADE_MULTIPLIER : 1 + UPGRADE_MULTIPLIER;
-            const value = base * Math.pow(multiplier, level - 1);
+        for (const [key, [group, property, base]] of Object.entries(UPGRADABLE_STATS)) {
+            // Carry over purchased levels from the stat that defense replaces.
+            const fallback = key === 'defense' ? StorageService.getInteger(LEGACY_DEFENSE_LEVEL, 1, 1) : 1;
+            const level = StorageService.getInteger(ABILITY_PREFIX + key, fallback, 1);
+            const value = base * this._abilityMultiplier(key) ** (level - 1);
             const valid = Number.isFinite(value) && value > 0;
             this.currentUpgradableStats[key] = valid ? level : 1;
-            if (key === TEXTURE_KEYS.HEALTH) {
-                this.player.maxHealth = valid ? value : base;
-            }
-            else {
-                this.fireWeapon[key] = valid ? value : base;
-            }
+            this[group][property] = valid ? value : base;
         }
         this.fireWeapon.maxSpeed = this.fireWeapon.velocity;
     }
 
     getAbilityValue(key) {
-        if (!Object.hasOwn(this.currentUpgradableStats, key)) {
+        if (!Object.hasOwn(UPGRADABLE_STATS, key)) {
             throw new Error('Unknown ability: ' + key);
         }
-        return key === TEXTURE_KEYS.HEALTH ? this.player.maxHealth : this.fireWeapon[key];
+        const [group, property] = UPGRADABLE_STATS[key];
+        return this[group][property];
     }
 
     getUpgradedAbilityValue(key) {
-        const current = this.getAbilityValue(key);
-        const change = current * UPGRADE_MULTIPLIER;
-        return key === TEXTURE_KEYS.RELOAD ? current - change : current + change;
+        return this.getAbilityValue(key) * this._abilityMultiplier(key);
+    }
+
+    _abilityMultiplier(key) {
+        return 1 + (key === 'reload' ? -UPGRADE_MULTIPLIER : UPGRADE_MULTIPLIER);
     }
 
     upgradePlayerAbility(key) {
         const value = this.getUpgradedAbilityValue(key);
-        if (key === TEXTURE_KEYS.HEALTH) {
-            this.player.maxHealth = value;
-        }
-        else {
-            this.fireWeapon[key] = value;
-        }
-        if (key === TEXTURE_KEYS.VELOCITY) {
+        const [group, property] = UPGRADABLE_STATS[key];
+        this[group][property] = value;
+        if (key === 'velocity') {
             this.fireWeapon.maxSpeed = value;
         }
 

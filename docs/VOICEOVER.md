@@ -30,8 +30,7 @@ identifiers. Dialogue files live in `src/assets/dialogues/{eng|ukr}/{scene}.json
    `level{scene}_text{index}_{lang}` sound keys as the main campaign.
 
 Lines with `audio: false` play as text with reading time and the existing skip control.
-The main campaign recordings and dialogue metadata are unchanged. No speech
-generation is performed by the export command.
+The export command reads the dialogue metadata and generates the text scripts.
 
 ## Generation progress
 
@@ -40,6 +39,9 @@ All 140 DLC recordings (70 English and 70 Ukrainian) are generated, downloaded, 
 When episode 12 moved to Kaliningrad, lines 0 and 1 in both languages were
 trimmed to remove the old city references. The generation ledger retains the
 original takes and the dialogue exports reflect the edited clips.
+
+Update 2.1.2 edits line 7 of the opening briefing in both languages to
+introduce dragon defense.
 
 `dlc-voiceover-generation.json` records exact voice IDs, model, scene/line mapping,
 generation and session IDs, completion status, and service errors. `requestedCredits`
