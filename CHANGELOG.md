@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0
+
+- Move Operation Daybreak mission 12, Overload, from Vologda to Kaliningrad. Replace the scrolling waterfront, move the map marker, and edit the Ukrainian and English briefings and voice recordings.
+- Halve background music in combat and on the campaign map. Fade the music back in over 900 ms after dialogue and boost Marta's voice with gentle peak limiting.
+- Name the commander-in-chief Ostap Vernyhora and move speaker labels farther from portraits. Add language-specific interface settings and widen the English Introduction button to fit on one line.
+- Give helicopters a 75% chance to attempt a dodge when incoming player fire is detected. Speed up fighters, slow down strategic aircraft, and extend homing missile flight time and guidance.
+- Let Chain Lightning arc from the Scorching Beam to aircraft within 35 pixels on either side of its centerline, including when the beam misses them directly.
+- Add a blinking green light to FPV drones, speed up their approach and dash by about 12%, and raise their dash motor playback rate by 30%.
+
 ## 2.0.1
 
 - Apply fixed collision damage to the dragon. Helicopters deal 80 damage, fighters deal 105, and strategic aircraft deal 125.

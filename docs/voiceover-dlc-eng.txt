@@ -48,7 +48,7 @@ We launch after one last communications check. Daryna, report immediately if tha
 
 I like maps that give us less work. But don’t call success early. Wait for a fresh request after the battle and check the reply. I’d rather spend a minute in silence than have to come back here.
 
-Vologda next. Their reserves arrived later than usual on the last sortie. I need to know: have we really disrupted their coordination, or are they staging another performance for us?
+Their reserves arrived later than usual on the last sortie. I need to know: have we really disrupted their coordination, or are they staging another performance for us?
 
 Then we intercept the group covering the overloaded node. Marta, check the receiver when we return; it rattled on landing yesterday. The dragon blames your spoon, but I’ve already found mine.
 
@@ -95,7 +95,7 @@ The Irkutsk queue has stopped updating. A backup node in Kirov requested it thre
 
 I will. The log now has a separate column for post-combat verification. I used to want to fill the map faster. Now I want to be certain before I erase even one line from it.
 
-The delay is real. Requests took a new route and their numbers changed. Vologda took over the load and can’t keep up. I checked it against aircraft movements, not just a convincing diagram.
+The delay is real. Requests took a new route and their numbers changed. I checked it against aircraft movements, not just a convincing diagram.
 
 I’ll keep reports brief. Strike group located, route verified. After the interception I’ll check whether the centre calls its last reserve at Yaroslavl. Every reply narrows its options now.
 

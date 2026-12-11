@@ -37,7 +37,7 @@ export class FpvMotorAudio {
         const nearest = drones.reduce((a, b) => Math.abs(a.x - player.x) < Math.abs(b.x - player.x) ? a : b);
         const proximity = 1 - Math.min(1, Math.abs(nearest.x - player.x) / screenData.width);
         const targetVolume = Math.min(0.24, 0.09 + proximity * 0.12 + (drones.length - 1) * 0.015);
-        const rate = nearest.flight.state === 'dash' ? 1.33 : 1.15;
+        const rate = nearest.flight.state === 'dash' ? 1.33 * 1.3 : 1.15;
         if (this.sound.isPaused) {
             this.sound.resume();
         }

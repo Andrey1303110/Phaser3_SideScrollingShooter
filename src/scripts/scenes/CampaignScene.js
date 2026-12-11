@@ -8,6 +8,7 @@ import { CommonScene } from './CommonScene';
 import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS } from '../campaignSkills';
 import { getDlcEnemyCounts } from '../dlcEnemies';
 import { UI, uiText, createButton, createBackArrow } from '../ui';
+import { getUiLayout } from '../uiConfig';
 import { CampaignMap, addCurrentMissionHalo } from './components/CampaignMap';
 import { VoicesMap } from './components/VoicesMap';
 import dialogueCatalog from '../dialogueCatalog.json';
@@ -20,7 +21,8 @@ const CASUALTIES = {
     rocket: TEXT_KEYS.TOTAL_CASUALTIES_ROCKETS,
     missile: TEXT_KEYS.TOTAL_CASUALTIES_MISSILES,
 };
-const DIALOGUE_MUSIC_VOLUME = 0.025;
+const CAMPAIGN_MUSIC_VOLUME = 0.075;
+const DIALOGUE_MUSIC_VOLUME = 0.0125;
 
 export class CampaignScene extends CommonScene {
     constructor() {
@@ -35,6 +37,7 @@ export class CampaignScene extends CommonScene {
         this._openedEpisode = null;
         this._returnToVoices = !!data?.voices;
         super.init();
+        this._layout = getUiLayout('campaign', this.model.lang);
         this._returnEpisode = this.model.canFlyVoices(data?.voices) ? data.voices : undefined;
         this._voicesMap = this.model.currentLevelScene > CAMPAIGN_LEVELS.length
             && this.model.voices.mapRevealed
@@ -56,7 +59,7 @@ export class CampaignScene extends CommonScene {
         this._dialogBoxController = new DialogBoxController(this);
         this._music = this.model.currentLevelScene > CAMPAIGN_LEVELS.length
             ? this.sounds.campaign_complete_song : this.sounds.map_theme;
-        this._music.play({ loop: true, volume: 0.15 });
+        this._music.play({ loop: true, volume: CAMPAIGN_MUSIC_VOLUME });
         this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, () => this._onResize()));
         this._showOpeningStory(newMission);
     }
@@ -104,26 +107,30 @@ export class CampaignScene extends CommonScene {
             };
             removeTweens(this._ui);
         } else {
-            this.tweens.killAll();
+            for (const tween of this.tweens.getTweens()) {
+                if (!tween.hasTarget(this._music)) {
+                    tween.destroy();
+                }
+            }
         }
         this._closeModal();
         this._ui?.destroy();
         this._ui = this.add.container();
         const background = this.add.image(screenData.width / 2, screenData.height / 2, TEXTURE_KEYS.BG);
         background.setScale(Math.max(screenData.width / background.width, screenData.height / background.height));
-        this._ui.add([background, this.add.rectangle(0, 0, screenData.width, screenData.height, 0x102323, 0.78).setOrigin(0)]);
-        const panelWidth = Math.min(432, Math.max(258, screenData.width * 0.34));
-        const panelMargin = 16;
-        const headerHeight = 84;
+        const { background: backdrop, panel, map } = this._layout;
+        this._ui.add([background, this.add.rectangle(0, 0, screenData.width, screenData.height,
+            backdrop.tint, backdrop.opacity).setOrigin(0)]);
+        const panelWidth = Phaser.Math.Clamp(screenData.width * panel.widthRatio, panel.minWidth, panel.maxWidth);
         this._panel = {
-            x: screenData.right - panelWidth - panelMargin,
-            y: screenData.top + headerHeight + panelMargin,
+            x: screenData.right - panelWidth - panel.margin,
+            y: screenData.top + panel.top + panel.margin,
             width: panelWidth,
-            height: screenData.height - headerHeight - 2 * panelMargin,
+            height: screenData.height - panel.top - 2 * panel.margin,
         };
-        const mapFooterHeight = 120;
-        this._mapView = { x: screenData.left + 16, y: screenData.top + 66,
-            width: this._panel.x - screenData.left - 32, height: screenData.height - 66 - mapFooterHeight };
+        this._mapView = { x: screenData.left + map.x, y: screenData.top + map.y,
+            width: this._panel.x - screenData.left - map.x - map.rightGap,
+            height: screenData.height - map.y - map.footerHeight };
         this._createHeader();
         this._map = new CampaignMap(this, this._mapView, this._selected,
             level => {
@@ -173,9 +180,10 @@ export class CampaignScene extends CommonScene {
         return label;
     }
 
-    _button(parent, x, y, width, height, text, action, enabled = true, primary = false, round = false) {
+    _button(parent, x, y, width, height, text, action,
+        { enabled = true, primary = false, round = false, fontSize, wrap } = {}) {
         return createButton(this, {
-            x, y, width, height, text, parent, enabled, round,
+            x, y, width, height, text, parent, enabled, round, fontSize, wrap,
             variant: primary ? 'primary' : 'secondary',
             canPress: () => !this._busy,
             onPress: () => {
@@ -186,31 +194,35 @@ export class CampaignScene extends CommonScene {
     }
 
     _createHeader() {
-        const left = screenData.left;
-        const top = screenData.top;
-        this._backButton = createBackArrow(this, { parent: this._ui, canPress: () => !this._busy });
-        this._text(left + 101, top + 19, this._getText(TEXT_KEYS.TITLE), UI.type.title);
+        const { left, top, width } = screenData;
+        const { headerBack, headerTitle, headerProgress, headerWallet, introduction, report } = this._layout;
+        this._backButton = createBackArrow(this, { parent: this._ui, canPress: () => !this._busy,
+            x: left + headerBack.x, y: top + headerBack.y, size: headerBack.size });
+        this._text(left + headerTitle.x, top + headerTitle.y,
+            this._getText(TEXT_KEYS.TITLE), headerTitle.fontSize, headerTitle.color);
         const completed = Math.min(this.model.currentLevelScene - 1, CAMPAIGN_LEVELS.length);
-        this._text(left + 101, top + 53,
-            this._getText(TEXT_KEYS.PROGRESS).replace('{done}', completed).replace('{total}', CAMPAIGN_LEVELS.length), 12, '#a3b9aa');
-        const buttonWidth = Math.min(156, screenData.width * 0.18);
-        const buttonHeight = 72;
-        const buttonGap = 12;
-        const reportX = this._panel.x + this._panel.width - buttonWidth / 2;
-        const introX = reportX - buttonWidth - buttonGap;
-        const actionsLeft = introX - buttonWidth / 2;
-        const wallet = this._text(0, top + 38,
-            String(this.model.money), 47, '#efd99f').setOrigin(0, 0.5);
-        const center = Math.min(screenData.width / 2, actionsLeft - 28 - wallet.width / 2);
-        const ruby = createCrystal(this, center - 12 - wallet.width / 2, top + 38, 58);
-        wallet.setX(center + 18 - wallet.width / 2);
+        this._text(left + headerProgress.x, top + headerProgress.y,
+            this._getText(TEXT_KEYS.PROGRESS).replace('{done}', completed).replace('{total}', CAMPAIGN_LEVELS.length),
+            headerProgress.fontSize, headerProgress.color);
+        const reportWidth = Math.min(report.maxWidth, width * report.widthRatio);
+        const introWidth = Math.min(introduction.maxWidth, width * introduction.widthRatio);
+        const reportLeft = this._panel.x + this._panel.width - report.right - reportWidth;
+        const introLeft = reportLeft - introduction.gap - introWidth;
+        const wallet = this._text(0, top + headerWallet.y,
+            String(this.model.money), headerWallet.fontSize, headerWallet.color).setOrigin(0, 0.5);
+        const center = Math.min(left + width / 2, introLeft - headerWallet.gap - wallet.width / 2);
+        const ruby = createCrystal(this, center + headerWallet.rubyOffsetX - wallet.width / 2,
+            top + headerWallet.y, headerWallet.rubySize);
+        wallet.setX(center + headerWallet.textOffsetX - wallet.width / 2);
         this._ui.add(ruby);
         this.tweens.add({ targets: ruby, y: ruby.y - 3, duration: 900, ease: 'Sine.InOut', yoyo: true, repeat: -1 });
-        this._introButton = this._button(this._ui, introX, top + 51, buttonWidth, buttonHeight,
-            this._getText(TEXT_KEYS.INTRO_BRIEFING), () => this._playBriefing(0), this.model.campaignIntroSeen);
+        this._introButton = this._button(this._ui, introLeft + introWidth / 2, top + introduction.y,
+            introWidth, introduction.height, this._getText(TEXT_KEYS.INTRO_BRIEFING), () => this._playBriefing(0),
+            { enabled: this.model.campaignIntroSeen, wrap: introduction.wrap, fontSize: introduction.fontSize });
         this._introButton.root.setVisible(this.model.campaignIntroSeen);
-        this._reportButton = this._button(this._ui, reportX, top + 51, buttonWidth, buttonHeight,
-            this._getText(TEXT_KEYS.REPORT), () => this._openReport());
+        this._reportButton = this._button(this._ui, reportLeft + reportWidth / 2, top + report.y,
+            reportWidth, report.height, this._getText(TEXT_KEYS.REPORT), () => this._openReport(),
+            { wrap: report.wrap, fontSize: report.fontSize });
     }
 
     async _revealVoices() {
@@ -397,7 +409,7 @@ export class CampaignScene extends CommonScene {
             const enabled = target >= 1 && target <= total;
             const buttonX = direction < 0 ? x + 43 : x + width - 43;
             const button = this._button(root, buttonX, navY, 74, 74,
-                '', () => select(target), enabled, false, true);
+                '', () => select(target), { enabled, round: true });
             const chevron = this.add.graphics().lineStyle(2.75, enabled ? 0xe4c284 : 0x85978e);
             chevron.strokePoints([
                 { x: -direction * 3.5, y: -7 },
@@ -498,10 +510,11 @@ export class CampaignScene extends CommonScene {
         const briefingKey = this._lastBriefingLevel === briefing ? TEXT_KEYS.REPLAY_BRIEFING : TEXT_KEYS.BRIEFING;
         const briefingLabel = finale ? this._voices.REPLAY_FINALE : this._getText(briefingKey);
         this._button(root, center - offset, p.y + p.height - (sideBySide ? 48 : 132),
-            width, 76, briefingLabel, () => finale ? this._playVoicesFinale() : this._playBriefing(number, dlc), available);
+            width, 76, briefingLabel, () => finale ? this._playVoicesFinale() : this._playBriefing(number, dlc),
+            { enabled: available });
         this._button(root, center + offset, p.y + p.height - 48,
             width, 76, this._getText(available ? TEXT_KEYS.START : TEXT_KEYS.LOCKED),
-            () => this._launchPanelMission(dlc, level), available, true);
+            () => this._launchPanelMission(dlc, level), { enabled: available, primary: true });
     }
 
     _launchPanelMission(dlc, level) {
@@ -562,8 +575,8 @@ export class CampaignScene extends CommonScene {
 
     async _showStory(id) {
         const music = this._music;
-        const volume = music.volume;
-        music.setVolume(Math.min(volume, DIALOGUE_MUSIC_VOLUME));
+        this.tweens.killTweensOf(music);
+        music.setVolume(DIALOGUE_MUSIC_VOLUME);
         try {
             return await this._dialogBoxController.flowShow(id);
         } catch (error) {
@@ -571,7 +584,12 @@ export class CampaignScene extends CommonScene {
             return false;
         } finally {
             if (this.sys.isActive() && this._music === music) {
-                music.setVolume(volume);
+                this.tweens.add({
+                    targets: music,
+                    volume: CAMPAIGN_MUSIC_VOLUME,
+                    duration: TIMING.CAMPAIGN_SCENE.RESTORE_MUSIC_DURATION_MS,
+                    ease: 'Sine.InOut',
+                });
             }
         }
     }
@@ -586,19 +604,22 @@ export class CampaignScene extends CommonScene {
 
     _modalFrame(title, height) {
         this._closeModal();
-        const width = Math.min(620, screenData.width - 32);
-        const x = (screenData.left + screenData.right) / 2;
-        const y = (screenData.top + screenData.bottom) / 2;
+        const modal = this._layout.modal;
+        const width = Math.min(modal.maxWidth, screenData.width - 2 * modal.margin);
+        const centerX = (screenData.left + screenData.right) / 2;
+        const centerY = (screenData.top + screenData.bottom) / 2;
+        const x = centerX + modal.offsetX;
+        const y = centerY + modal.offsetY;
         const root = this.add.container().setDepth(DEPTH_LAYERS.UI);
         this._modal = root;
-        const cover = this.add.rectangle(x, y, screenData.width, screenData.height, 0x071616, 0.8).setInteractive();
+        const cover = this.add.rectangle(centerX, centerY, screenData.width, screenData.height, 0x071616, 0.8).setInteractive();
         cover.on(INPUT_EVENTS.POINTERUP, () => this._closeModal());
         const panel = this.add.rectangle(x, y, width, height, 0x203a38).setInteractive();
         root.add([cover, panel]);
-        this._text(x - width / 2 + 18, y - height / 2 + 23, title, 29, '#f3ead6', root);
-        this._modalClose = this._button(root, x + width / 2 - 47, y - height / 2 + 46,
-            80, 80, '×', () => this._closeModal());
-        this._modalClose.label.setFontSize(32);
+        this._text(x - width / 2 + modal.titleX, y - height / 2 + modal.titleY,
+            title, modal.titleFontSize, '#f3ead6', root);
+        this._modalClose = this._button(root, x + width / 2 - modal.closeRight, y - height / 2 + modal.closeY,
+            modal.closeSize, modal.closeSize, '×', () => this._closeModal(), { fontSize: modal.closeFontSize });
         return { root, left: x - width / 2, top: y - height / 2, width };
     }
 
@@ -622,7 +643,7 @@ export class CampaignScene extends CommonScene {
             frame.left + frame.width / 2, frame.top + (135 + index * 90),
             frame.width - 40, 80,
             level.index + ' · ' + this._getText(TEXT_KEYS.LEVEL_ + level.index + '_NAME'),
-            () => this._selectMission(level), true, level.index === this._selected.index));
+            () => this._selectMission(level), { primary: level.index === this._selected.index }));
     }
 
     _openReport() {

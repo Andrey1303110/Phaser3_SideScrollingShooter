@@ -115,7 +115,8 @@ export class Enemy extends MovableObject {
         }
 
         this._nextThreatCheck = time + Phaser.Math.Between(1400, 2400);
-        if (Phaser.Math.Between(1, 100) <= 65) {
+        const evadeChance = this.category === 'helicopter' ? 75 : 65;
+        if (Phaser.Math.Between(1, 100) <= evadeChance) {
             this._evade(this._dodgeHeight(), time);
         }
     }

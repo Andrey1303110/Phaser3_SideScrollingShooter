@@ -22,6 +22,7 @@ export const CAMPAIGN_SKILL_BALANCE = {
     vampirismKills: 4,
     vampirismHealFraction: 0.1,
     experienceMultiplier: 2,
+    beamLightningHalfWidth: 35,
     lightningInitialRange: 140,
     stormRadius: 340,
     stormIntervalMs: 10000,

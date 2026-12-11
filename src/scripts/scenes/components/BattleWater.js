@@ -3,6 +3,7 @@ const WATERLINE = {
     bg1: 371, bg2: 407, bg4: 411, bg5: 400, bg6: 424, bg7: 413,
     bg9: 401, bg10: 410, bg12: 446, bg13: 408, bg14: 406, bg15: 430,
     'voices-city-irkutsk': 317,
+    'voices-city-kaliningrad': 310,
     'voices-city-kazan': 291,
     'voices-city-kirov': 311,
     'voices-city-moscow': 281,
@@ -13,7 +14,6 @@ const WATERLINE = {
     'voices-city-tomsk': 302,
     'voices-city-tver': 293,
     'voices-city-ufa': 305,
-    'voices-city-vologda': 307,
     'voices-city-yaroslavl': 282,
 };
 

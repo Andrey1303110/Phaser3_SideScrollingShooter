@@ -126,7 +126,7 @@ export class VoicesMap extends Phaser.GameObjects.Container {
     _drawEpisodeMarkers(shape) {
         const { x: left, width } = this._mapFrame;
         const cities = [[49.1,55.8],[50.1,53.2],[56,54.7],[56.2,58],[85,56.5],[73.4,55],[37.6,54.2],
-            [28.3,57.8],[35.9,56.9],[104.3,52.3],[49.7,58.6],[39.9,59.2],[39.7,54.6],[39.9,57.6],[37.6,55.8]];
+            [28.3,57.8],[35.9,56.9],[104.3,52.3],[49.7,58.6],[20.45,54.71],[39.7,54.6],[39.9,57.6],[37.6,55.8]];
         // Offset controls so nearby stations remain individually selectable.
         this._episodes = cities.map((city, i) => {
             const point = this._projectOverview(city);

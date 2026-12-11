@@ -234,7 +234,7 @@ export class GameScene extends CommonScene {
 
     _playBattleCall() {
         const { battleCall, battleBeat } = this.sounds;
-        battleCall.once(Phaser.Sound.Events.COMPLETE, () => battleBeat.play({ volume: 0.42 }));
+        battleCall.once(Phaser.Sound.Events.COMPLETE, () => battleBeat.play({ volume: 0.21 }));
         battleCall.play({ volume: 0.65 });
     }
 
@@ -383,25 +383,37 @@ export class GameScene extends CommonScene {
 
     _applyBeamDamage(band, origin) {
         const targets = this._skillTargets();
-        const directHits = new Set(targets.filter(({ body }) =>
-            body.right > band.left && body.left < band.right && body.bottom > band.top && body.top < band.bottom));
-        let chain = [];
+        const withinBeamLength = ({ body }) => body.right > band.left && body.left < band.right;
+        const directHits = new Set(targets.filter(target => withinBeamLength(target)
+            && target.body.bottom > band.top && target.body.top < band.bottom));
+        const electricHits = new Set();
         if (this.skills.fireTier >= DLC_SKILL_TIER) {
             const aircraft = targets.filter(target => this._enemies.contains(target) && target.visible
                 && target.body.right > screenData.left && target.body.left < screenData.right
                 && target.body.bottom > screenData.top && target.body.top < screenData.bottom);
             const struck = aircraft.filter(target => directHits.has(target));
+            const nearby = aircraft.filter(target => !directHits.has(target) && withinBeamLength(target)
+                && target.body.bottom >= origin.y - SKILLS.beamLightningHalfWidth
+                && target.body.top <= origin.y + SKILLS.beamLightningHalfWidth);
+            const showLightning = points => playLightning(this, { points, highGraphics: this.model.highGraphics,
+                depth: DEPTH_LAYERS.UI - 0.1 });
+            for (const target of nearby) {
+                electricHits.add(target);
+                const x = Phaser.Math.Clamp(target.x, band.left, band.right);
+                showLightning([{ x, y: origin.y }, target]);
+            }
             const distance = actor => (actor.x - origin.x) ** 2 + (actor.y - origin.y) ** 2;
-            const source = struck.reduce((nearest, target) => !nearest || distance(target) < distance(nearest) ? target : nearest, null);
+            const sources = struck.length ? struck : nearby;
+            const source = sources.reduce((nearest, target) => !nearest || distance(target) < distance(nearest) ? target : nearest, null);
             if (source) {
-                chain = selectLightningChain(source, aircraft.filter(target => !directHits.has(target)));
+                const chain = selectLightningChain(source, aircraft.filter(target => !directHits.has(target) && !electricHits.has(target)));
                 if (chain.length) {
-                    playLightning(this, { points: [source, ...chain], highGraphics: this.model.highGraphics,
-                        depth: DEPTH_LAYERS.UI - 0.1 });
+                    showLightning([source, ...chain]);
+                    chain.forEach(target => electricHits.add(target));
                 }
             }
         }
-        this._applySkillHits([...directHits, ...chain], new Set(chain));
+        this._applySkillHits([...directHits, ...electricHits], electricHits);
     }
 
     _applyStormDamage(x, y) {

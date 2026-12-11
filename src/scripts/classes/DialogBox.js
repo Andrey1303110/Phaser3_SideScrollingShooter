@@ -1,6 +1,7 @@
 import { TIMING } from '../timing';
 import { tweenPromise } from '../Utils';
 import { UI, uiText, createButton } from '../ui';
+import { getUiLayout } from '../uiConfig';
 import { DEPTH_LAYERS } from '../constants';
 import { onViewportResize, screenData } from '../viewport';
 
@@ -15,13 +16,16 @@ export class DialogBox extends Phaser.GameObjects.Container {
         });
 
         this._bg = scene.add.graphics();
+        const language = scene.model.lang;
+        this._style = getUiLayout('dialogue', language);
+        const { speaker, body, skip } = this._style;
         this._person = scene.add.image(0, 0, image).setOrigin(0.5, 1);
-        this._name = scene.add.text(0, 0, name, uiText(55, UI.colors.accent));
-        this._role = scene.add.text(0, 0, role, uiText(34, UI.colors.muted));
-        this._text = scene.add.text(0, 0, text, { ...uiText(UI.type.dialogue), lineSpacing: 6 });
+        this._name = scene.add.text(0, 0, name, uiText(speaker.nameFontSize, UI.colors.accent, language));
+        this._role = scene.add.text(0, 0, role, uiText(speaker.roleFontSize, UI.colors.muted, language));
+        this._text = scene.add.text(0, 0, text, { ...uiText(body.fontSize, UI.colors.text, language), lineSpacing: body.lineSpacing });
         this.add([this._bg, this._person, this._name, this._role, this._text]);
         this._skipControl = createButton(scene, {
-            parent: this, x: 0, y: 0, width: UI.dialogueButtonSize, height: UI.dialogueButtonSize,
+            parent: this, x: 0, y: 0, width: skip.width, height: skip.height,
             text: '', enabled: false, onPress: () => {
                 this._resolveSkip();
                 scene.sounds.click.play({ volume: 0.3 });
@@ -37,33 +41,35 @@ export class DialogBox extends Phaser.GameObjects.Container {
     }
 
     _layout() {
-        const margin = 20;
-        const padding = 24;
-        const buttonSize = UI.dialogueButtonSize;
-        const width = Math.min(1490, screenData.width - 2 * margin);
-        const portraitSize = Math.min(156, Math.round(width * 0.17));
-        const nameX = padding * 2 + portraitSize;
-        const nameWidth = width - nameX - buttonSize - 2 * padding;
+        const { panel, portrait, speaker, body, skip } = this._style;
+        const { margin, padding } = panel;
+        const width = Math.min(panel.maxWidth, screenData.width - 2 * margin);
+        const portraitSize = Math.min(portrait.maxSize, Math.round(width * portrait.widthRatio));
+        const portraitX = padding + portrait.offsetX;
+        const nameX = portraitX + portraitSize + speaker.gapFromPortrait;
+        const skipLeft = width - skip.right - skip.width;
+        const nameWidth = Math.max(1, skipLeft - nameX - speaker.gapFromButton);
         this._name.setWordWrapWidth(nameWidth, true);
         this._role.setWordWrapWidth(nameWidth, true);
 
-        const roleGap = 4;
-        const headerHeight = Math.max(portraitSize, buttonSize, this._name.height + roleGap + this._role.height) + 2 * padding;
-        const nameY = (headerHeight - this._name.height - roleGap - this._role.height) / 2;
+        const speakerHeight = this._name.height + speaker.roleGap + this._role.height;
+        const headerHeight = Math.max(skip.top + skip.height + padding,
+            Math.max(portraitSize, speakerHeight + 2 * Math.abs(speaker.offsetY)) + 2 * padding);
+        const nameY = (headerHeight - speakerHeight) / 2 + speaker.offsetY;
         const portraitY = (headerHeight - portraitSize) / 2;
-        const portraitDisplaySize = Math.round(portraitSize * 1.22);
+        const portraitDisplaySize = Math.round(portraitSize * portrait.scale);
         this._person.setDisplaySize(portraitDisplaySize, portraitDisplaySize)
-            .setPosition(padding + portraitSize / 2, portraitY + portraitSize - 3);
+            .setPosition(portraitX + portraitSize / 2, portraitY + portraitSize + portrait.offsetY);
         this._name.setPosition(nameX, nameY);
-        this._role.setPosition(nameX, nameY + this._name.height + roleGap);
-        this._skipButton.setPosition(width - padding - buttonSize / 2, padding + buttonSize / 2);
+        this._role.setPosition(nameX, nameY + this._name.height + speaker.roleGap);
+        this._skipButton.setPosition(skipLeft + skip.width / 2, skip.top + skip.height / 2);
 
-        const textTop = headerHeight + padding;
+        const textTop = headerHeight + body.gap;
         this._text.setPosition(padding, textTop).setWordWrapWidth(width - 2 * padding, true);
         const maxTextHeight = screenData.height - margin * 2 - textTop - padding;
-        let fontSize = UI.type.dialogue;
+        let fontSize = body.fontSize;
         this._text.setFontSize(fontSize);
-        while (this._text.height > maxTextHeight && fontSize > 20) {
+        while (this._text.height > maxTextHeight && fontSize > body.minFontSize) {
             this._text.setFontSize(--fontSize);
         }
         const height = textTop + this._text.height + padding;
@@ -72,14 +78,14 @@ export class DialogBox extends Phaser.GameObjects.Container {
             .fillStyle(0x142a29)
             .fillRoundedRect(0, 0, width, headerHeight, { tl: UI.panelRadius, tr: UI.panelRadius, bl: 0, br: 0 })
             .fillStyle(0x102322)
-            .fillRoundedRect(padding, portraitY, portraitSize, portraitSize, UI.radius)
+            .fillRoundedRect(portraitX, portraitY, portraitSize, portraitSize, UI.radius)
             .lineStyle(2, 0xe4c284, 0.45)
-            .strokeRoundedRect(padding, portraitY, portraitSize, portraitSize, UI.radius)
+            .strokeRoundedRect(portraitX, portraitY, portraitSize, portraitSize, UI.radius)
             .lineBetween(padding, headerHeight, width - padding, headerHeight)
             .lineStyle(2, UI.colors.border)
             .strokeRoundedRect(0, 0, width, height, UI.panelRadius);
         this.setSize(width, height);
-        this._left = (screenData.width - width) / 2;
+        this._left = screenData.left + (screenData.width - width) / 2 + panel.offsetX;
         this.setY(screenData.bottom - height - margin);
         this._position();
     }

@@ -9,22 +9,37 @@ const MIN_SHOW_DURATION = TIMING.DIALOG_BOX_CONTROLLER.DEFAULT_MIN_SHOW_DURATION
 const READING_MS_PER_CHARACTER = TIMING.DIALOG_BOX_CONTROLLER.DEFAULT_READING_MS_PER_CHARACTER_MS;
 const NEXT_LINE_DELAY = TIMING.DIALOG_BOX_CONTROLLER.NEXT_LINE_DELAY_MS;
 const MARTA_GAIN = { ukr: 4, eng: 8 };
-const martaVolumeByBuffer = new WeakMap();
+const MARTA_BOOST = 2;
+const MARTA_LIMITER_KNEE = 0.65;
+const MARTA_PEAK_LIMIT = 0.92;
+const preparedMartaVoices = new WeakSet();
 
-function martaVolume(buffer, language) {
-    if (!buffer?.getChannelData) {
-        return 1;
+function prepareMartaVoice(buffer, language) {
+    if (!buffer?.getChannelData || preparedMartaVoices.has(buffer)) {
+        return;
     }
-    if (!martaVolumeByBuffer.has(buffer)) {
-        let peak = 0;
-        for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-            for (const sample of buffer.getChannelData(channel)) {
-                peak = Math.max(peak, Math.abs(sample));
-            }
+
+    const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel));
+    let peak = 0;
+    for (const samples of channels) {
+        for (const sample of samples) {
+            peak = Math.max(peak, Math.abs(sample));
         }
-        martaVolumeByBuffer.set(buffer, Math.min(MARTA_GAIN[language] ?? 1, 0.92 / peak));
     }
-    return martaVolumeByBuffer.get(buffer);
+
+    const gain = Math.min(MARTA_GAIN[language] ?? 1, MARTA_PEAK_LIMIT / peak) * MARTA_BOOST;
+    const headroom = MARTA_PEAK_LIMIT - MARTA_LIMITER_KNEE;
+    // Leave quiet samples at full gain and smoothly compress peaks towards the ceiling.
+    for (const samples of channels) {
+        for (let index = 0; index < samples.length; index++) {
+            const sample = samples[index] * gain;
+            const excess = Math.abs(sample) - MARTA_LIMITER_KNEE;
+            samples[index] = excess > 0
+                ? Math.sign(sample) * (MARTA_LIMITER_KNEE + headroom * excess / (headroom + excess))
+                : sample;
+        }
+    }
+    preparedMartaVoices.add(buffer);
 }
 
 export class DialogBoxController {
@@ -101,11 +116,13 @@ export class DialogBoxController {
         const language = this._scene.model.lang;
         const soundName = resourceKey.voice(levelIndex, index, language);
         const sound = this._scene.sounds[soundName];
-        const volume = image === 'marta' ? martaVolume(sound?.audioBuffer, language) : 1;
-        return this._waitForLine(dialogBox, sound, text, volume);
+        if (image === 'marta' && this._scene.model.soundEnabled) {
+            prepareMartaVoice(sound?.audioBuffer, language);
+        }
+        return this._waitForLine(dialogBox, sound, text);
     }
 
-    async _waitForLine(dialogBox, sound, text, volume) {
+    async _waitForLine(dialogBox, sound, text) {
         const completeEvent = Phaser.Sound.Events.COMPLETE;
         let finish;
         const completed = new Promise(resolve => {
@@ -115,7 +132,7 @@ export class DialogBoxController {
         if (audible) {
             sound.once(completeEvent, finish);
         }
-        const playing = audible && sound.play({ volume });
+        const playing = audible && sound.play();
         const timeout = playing && sound.duration > 0
             ? sound.duration * TIMING.DIALOG_BOX_CONTROLLER.VOICE_SECONDS_TO_MS + 1000
             : Math.max(text.length * READING_MS_PER_CHARACTER, MIN_SHOW_DURATION);

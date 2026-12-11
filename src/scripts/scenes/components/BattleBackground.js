@@ -6,7 +6,7 @@ import { BattleWater } from './BattleWater';
 // Episode order also selects the matching time of day in LEVEL_BACKGROUNDS.
 const VOICES_CITIES = [
     'kazan', 'samara', 'ufa', 'perm', 'tomsk', 'omsk', 'tula', 'pskov',
-    'tver', 'irkutsk', 'kirov', 'vologda', 'ryazan', 'yaroslavl', 'moscow',
+    'tver', 'irkutsk', 'kirov', 'kaliningrad', 'ryazan', 'yaroslavl', 'moscow',
 ];
 
 function findLowSunPosition(source, { width, height }) {

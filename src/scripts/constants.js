@@ -202,10 +202,10 @@ export const ENEMIES = {
         weapon: WEAPONS.HOMING_MISSILE },
     SU47: { dlcOnly: true, category: 'jet', texture: TEXTURE_KEYS.JET, frame: 'su47',
         contactDamage: AIRCRAFT_CONTACT_DAMAGE.fighter,
-        scale: 0.76, velocity: -250, reward: 450, weapon: { ...WEAPONS.MISSILE, reload: 2600, burstDelay: 333 } },
+        scale: 0.76, velocity: -270, reward: 450, weapon: { ...WEAPONS.MISSILE, reload: 2600, burstDelay: 333 } },
     SU57: { dlcOnly: true, category: 'jet', texture: TEXTURE_KEYS.JET, frame: 'su57',
         contactDamage: AIRCRAFT_CONTACT_DAMAGE.fighter,
-        scale: 0.76, velocity: -290, reward: 500, weapon: { ...WEAPONS.MISSILE, reload: 2300, burstDelay: 333 } },
+        scale: 0.76, velocity: -310, reward: 500, weapon: { ...WEAPONS.MISSILE, reload: 2300, burstDelay: 333 } },
     HELICOPTER: {
         category: 'helicopter',
         contactDamage: AIRCRAFT_CONTACT_DAMAGE.helicopter,
@@ -218,7 +218,7 @@ export const ENEMIES = {
     },
     JET: {
         contactDamage: AIRCRAFT_CONTACT_DAMAGE.fighter,
-        velocity: -250,
+        velocity: -270,
         weapon: WEAPONS.MISSILE,
         scale: 0.76,
         texture: TEXTURE_KEYS.JET,
@@ -228,7 +228,7 @@ export const ENEMIES = {
     },
     STRATEGIC_JET: {
         contactDamage: AIRCRAFT_CONTACT_DAMAGE.strategic,
-        velocity: -200,
+        velocity: -185,
         weapon: WEAPONS.MISSILE_2,
         scale: 0.85,
         texture: TEXTURE_KEYS.STRATEGIC_JET,

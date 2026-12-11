@@ -8,8 +8,8 @@ export const DLC_ENEMY_PHASES = [
     { first: 15, weights: [40, 15, 12, 12, 11, 10] },
 ];
 export const DLC_TYPES = ['FPV', 'KA52', 'MI28', 'SU47', 'SU57'];
-export const FPV_BALANCE = { speed: 138, approachMs: 1000, windupMs: 600, dashSpeed: 368, damage: 25, reward: 150 };
-export const HOMING_BALANCE = { speed: 220, turnRate: Math.PI / 4, guidanceMs: 2500, lifetimeMs: 6000 };
+export const FPV_BALANCE = { speed: 155, approachMs: 1000, windupMs: 600, dashSpeed: 412, damage: 25, reward: 150 };
+export const HOMING_BALANCE = { speed: 220, turnRate: Math.PI / 4, guidanceMs: 2800, lifetimeMs: 6600 };
 
 export function dlcAttackTimingScale(mission) {
     return mission >= 11 ? 0.9 : mission >= 6 ? 0.925 : 0.95;

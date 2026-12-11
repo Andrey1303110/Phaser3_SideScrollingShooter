@@ -37,6 +37,10 @@ generation is performed by the export command.
 
 All 140 DLC recordings (70 English and 70 Ukrainian) are generated, downloaded, and enabled in the game. The initial quota failures are retained in previousAttempts for audit; successful recordings were not regenerated.
 
+When episode 12 moved to Kaliningrad, lines 0 and 1 in both languages were
+trimmed to remove the old city references. The generation ledger retains the
+original takes and the dialogue exports reflect the edited clips.
+
 `dlc-voiceover-generation.json` records exact voice IDs, model, scene/line mapping,
 generation and session IDs, completion status, and service errors. `requestedCredits`
 is the quoted cost of a submitted request, not proof of a charge. `credits` on

@@ -55,6 +55,7 @@ export const TIMING = Object.freeze({
         RENDER_DELAY_MS: 2000,
         RENDER_DURATION_MS: 400,
         PLAY_BRIEFING_DELAY_MS: 200,
+        RESTORE_MUSIC_DURATION_MS: 900,
         PLAY_INTRO_DELAY_MS: 400,
         GAME_START_DURATION_FACTOR: 850,
     }),

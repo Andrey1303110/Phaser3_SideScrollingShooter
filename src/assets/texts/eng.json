@@ -1,7 +1,7 @@
 {
     "DialogueSpeakers": {
         "president": ["President", "Head of State"],
-        "chief_commander": ["Commander-in-Chief", "Armed Forces of Ukraine"],
+        "chief_commander": ["Ostap Vernyhora", "Commander-in-Chief of the Armed Forces of Ukraine"],
         "commander": ["Bondarenko", "Squadron Commander"],
         "skobeeva": ["Skobeeva", "TV Presenter"],
         "daryna": ["Daryna", "Communications Operator"],
@@ -349,7 +349,7 @@
         "DOUBLE_XP_DETAIL": "Doubles experience earned from targets",
         "CHAIN_LIGHTNING": "Chain lightning",
         "CHAIN_LIGHTNING_SHORT": "Lightning",
-        "CHAIN_LIGHTNING_DETAIL": "A beam hit on an enemy aircraft can launch lightning to nearby aircraft. Each jump halves its reach.",
+        "CHAIN_LIGHTNING_DETAIL": "Lightning arcs from the beam to enemy aircraft within 35 pixels of its centerline and can jump from a struck aircraft. Each jump halves its reach.",
         "STORM_PULSE": "Storm pulse",
         "STORM_PULSE_SHORT": "Storm pulse",
         "STORM_PULSE_DETAIL": "Every 10 seconds, a blue discharge destroys aircraft and projectiles close to the dragon.",
@@ -419,7 +419,7 @@
                 "title": "Broken Link"
             },
             {
-                "city": "Vologda",
+                "city": "Kaliningrad",
                 "title": "Overload"
             },
             {
