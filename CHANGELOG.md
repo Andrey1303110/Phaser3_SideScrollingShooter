@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1
+
+- Animate all 30 city backgrounds with location-specific details, including drifting smoke, working cranes, blinking beacons, lighthouse beams, bridge traffic, boats, flags, and fountains.
+- Clean up traces of the original skies around spires and in gaps between buildings.
+
 ## 2.1.0
 
 - Move Operation Daybreak mission 12, Overload, from Vologda to Kaliningrad. Replace the scrolling waterfront, move the map marker, and edit the Ukrainian and English briefings and voice recordings.

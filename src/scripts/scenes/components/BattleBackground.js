@@ -1,6 +1,7 @@
 import { CAMPAIGN_LEVELS, LEVEL_BACKGROUNDS } from '../../constants';
 import { TEXTURE_KEYS, resourceKey } from '../../identifiers';
 import { DESIGN_WIDTH, screenData } from '../../viewport';
+import { BattleCity } from './BattleCity';
 import { BattleWater } from './BattleWater';
 
 // Episode order also selects the matching time of day in LEVEL_BACKGROUNDS.
@@ -61,10 +62,11 @@ export class BattleBackground {
         const atmosphere = LEVEL_BACKGROUNDS[level - 1];
         const city = cityTexture ?? resourceKey.background(isUnlim ? level : difficultyLevel);
         this.speed = velocity;
+        this.cityLife = new BattleCity(scene, city, atmosphere.sky);
         this.sky = scene.add.image(0, 0, atmosphere.sky).setOrigin(0).setDepth(-7);
         this.layers = [
             [atmosphere.clouds, 0.45, -5],
-            [city, 1, -4],
+            [this.cityLife.texture, 1, -4],
             [TEXTURE_KEYS.TREES_MID, 1.5, -2],
             [TEXTURE_KEYS.TREES_NEAR, 2.2, -1],
         ].map(([texture, speedMultiplier, depth]) => {
@@ -76,9 +78,7 @@ export class BattleBackground {
             }
             return { sprite, speedMultiplier, textureHeight: source.height };
         });
-        this.water = (scene.model.highGraphics || cityTexture)
-            ? BattleWater.create(scene, city, this.layers[1].sprite, scene.model.highGraphics)
-            : null;
+        this.water = BattleWater.create(scene, city, this.layers[1].sprite, scene.model.highGraphics);
 
         if (atmosphere.celestial) {
             const { x, heightRatio } = atmosphere.lowSun
@@ -100,6 +100,7 @@ export class BattleBackground {
             sprite.setSize(screenData.width, screenData.height).setTileScale(screenData.height / textureHeight);
         }
         this.water?.update(0);
+        this.cityLife.update(this.layers[1].sprite, 0);
     }
 
     update(delta) {
@@ -110,6 +111,7 @@ export class BattleBackground {
                 % sprite.displayFrame.width;
         }
         this.water?.update(delta);
+        this.cityLife.update(this.layers[1].sprite, delta);
 
         const body = this.celestialBody;
         if (!body) {
