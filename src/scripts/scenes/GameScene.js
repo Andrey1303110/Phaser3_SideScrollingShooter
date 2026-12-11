@@ -19,6 +19,7 @@ import { playLightning, playSkillPulse } from '../skillEffects';
 import { onViewportResize, resizeOverlay } from '../viewport';
 
 const REMAINING_PANEL_HEIGHT = 44;
+const GROUND_MISSILE_FRAGMENT_DAMAGE = 0.5;
 
 export class GameScene extends CommonScene {
     constructor() {
@@ -248,6 +249,10 @@ export class GameScene extends CommonScene {
             this._createOverlap(this._player.fires, this._enemies),
             this._createOverlap(this._enemies.fires, this._player),
         ];
+        const world = this.physics.world;
+        const worldStep = Phaser.Physics.Arcade.Events.WORLD_STEP;
+        world.on(worldStep, this._checkMissileProximity, this);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => world.off(worldStep, this._checkMissileProximity, this));
     }
 
     _createOverlap(source, target) {
@@ -255,7 +260,26 @@ export class GameScene extends CommonScene {
     }
 
     _removeOverlaps() {
+        this.physics.world.off(Phaser.Physics.Arcade.Events.WORLD_STEP, this._checkMissileProximity, this);
         this._overlaps.forEach(overlap => overlap.destroy());
+    }
+
+    _checkMissileProximity() {
+        if (this._roundEnding || !this._player.active) {
+            return;
+        }
+        const missiles = this._enemies.fires.getChildren();
+        // Destroying a missile removes it from the group immediately.
+        for (let i = missiles.length - 1; i >= 0 && this._player.active; i--) {
+            const missile = missiles[i];
+            if (missile.active && missile.body?.enable && missile.groundFlight?.passedNear(this._player.body)) {
+                const { x, y } = missile.body.center;
+                Boom.fragmentBurst(this, x, y);
+                this.sounds.explosion_small.play({ volume: 0.45 });
+                this._onPlayerHit(this._player, missile, GROUND_MISSILE_FRAGMENT_DAMAGE);
+                missile.setAlive(false);
+            }
+        }
     }
 
     _onOverlap(source, target) {
@@ -297,7 +321,7 @@ export class GameScene extends CommonScene {
 
     _onTargetHit(target) {
         const aircraft = this._enemies.contains(target);
-        const texture = target.texture.key === TEXTURE_KEYS.HOMING_MISSILE ? TEXTURE_KEYS.ROCKET : target.texture.key;
+        const texture = target.interceptTexture ?? target.texture.key;
         this.model.achievements.recordHit(texture, aircraft, this.info.isUnlim);
         const difficultyLevel = this.info.difficultyLevel ?? this._currentLevelScene;
         const reward = Number((target.reward * Math.pow(LEVEL_SCORE_MULTIPLIER, difficultyLevel - 1)).toFixed(0));
@@ -355,12 +379,12 @@ export class GameScene extends CommonScene {
         target.setAlive(false);
     }
 
-    _onPlayerHit(source, target) {
+    _onPlayerHit(source, target, damageMultiplier = 1) {
         const aircraft = this._enemies.contains(target);
         if ((!aircraft || target.category === 'drone') && this.skills.blockHit()) {
             return;
         }
-        const damage = (aircraft ? target.contactDamage : target.damage) * this.model.player.defense;
+        const damage = (aircraft ? target.contactDamage : target.damage) * this.model.player.defense * damageMultiplier;
         const shakeMagnitude = damage * 2 / this._player.maxHealth * 0.05;
         const duration = TIMING.GAME_SCENE.ON_PLAYER_HIT_DURATION_MS;
         const color = [255, 0, 0];
@@ -471,7 +495,7 @@ export class GameScene extends CommonScene {
         this._player.stopControls();
         this.controls.releaseFire();
         this.skills.stop();
-        this._enemies.stopTimer();
+        this._enemies.stopSpawning();
         this._enemies.children.entries.forEach(enemy => enemy.stopTimer());
 
         if (isWin) {

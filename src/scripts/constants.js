@@ -147,6 +147,7 @@ export const WEAPONS = {
         ...HELICOPTER_ROCKET,
         damage: 35,
         texture: TEXTURE_KEYS.HOMING_MISSILE,
+        interceptTexture: TEXTURE_KEYS.ROCKET,
         homing: HOMING_BALANCE,
         velocity: -HOMING_BALANCE.speed,
         maxSpeed: -HOMING_BALANCE.speed,
@@ -179,6 +180,39 @@ export const WEAPONS = {
 };
 
 const AIRCRAFT_CONTACT_DAMAGE = { helicopter: 80, fighter: 105, strategic: 125 };
+
+export const AIR_DEFENSE = {
+    campaign: {
+        firstMission: 12,
+        firstDelay: 2400,
+        interval: 10000,
+        weapon: {
+            ...WEAPONS.MISSILE,
+            texture: TEXTURE_KEYS.S300_MISSILE,
+            interceptTexture: TEXTURE_KEYS.MISSILE,
+            scale: 0.48,
+            groundLaunch: { ejectSpeed: 330, turnSpeed: 120 },
+            acceleration: 1300,
+            maxSpeed: 410,
+        },
+    },
+    dlc: {
+        firstMission: 1,
+        firstDelay: 7500,
+        interval: 22000,
+        intervalStep: 1000,
+        weapon: {
+            ...WEAPONS.MISSILE_2,
+            texture: TEXTURE_KEYS.S400_MISSILE,
+            interceptTexture: TEXTURE_KEYS.MISSILE_2,
+            scale: 0.52,
+            groundLaunch: { ejectSpeed: 390, turnSpeed: 150 },
+            particlesSetting: { ...MISSILE_EXHAUST, tint: [0xb0d9ff, 0x8e84ed] },
+            acceleration: 2000,
+            maxSpeed: 620,
+        },
+    },
+};
 
 export const ENEMIES = {
     FPV: { dlcOnly: true, flightType: 'fpv', category: 'drone', texture: TEXTURE_KEYS.HELICOPTER,

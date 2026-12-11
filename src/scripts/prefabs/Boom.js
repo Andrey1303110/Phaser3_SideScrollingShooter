@@ -1,11 +1,29 @@
 import { TIMING } from '../timing';
 import { ANIMATION_KEYS, TEXTURE_KEYS } from '../identifiers';
+import { DEPTH_LAYERS } from '../constants';
 const ANIMATION_NAME = ANIMATION_KEYS.EXPLOSION;
 const FRAME_NAME = TEXTURE_KEYS.BOOM;
 
 export class Boom extends Phaser.GameObjects.Sprite {
     static generate(scene, x, y) {
         return new Boom({scene, x, y});
+    }
+
+    static fragmentBurst(scene, x, y) {
+        Boom.generate(scene, x, y);
+        const fragments = scene.add.particles(x, y, TEXTURE_KEYS.EXPLOSION_PARTICLE, {
+            emitting: false,
+            speed: { min: 140, max: 285 },
+            angle: { min: 0, max: 360 },
+            rotate: { min: 0, max: 360 },
+            lifespan: { min: 160, max: 310 },
+            scaleX: { start: 0.064, end: 0.025 },
+            scaleY: { start: 0.018, end: 0.009 },
+            alpha: { start: 1, end: 0 },
+            tint: [0xffefb1, 0xffa44d, 0xd96531],
+        }).setDepth(DEPTH_LAYERS.DEFAULT + 0.02);
+        fragments.once(Phaser.GameObjects.Particles.Events.COMPLETE, () => fragments.destroy());
+        fragments.explode(scene.model.highGraphics ? 20 : 12);
     }
 
     constructor(data){

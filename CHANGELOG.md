@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0
+
+- Add S-300 missiles from campaign mission 12 and S-400 missiles from Daybreak mission 1. S-400 launches become more frequent in later missions.
+- Give both missiles larger, distinct sprites and animate their vertical launch, steering fins, and boost toward the dragon.
+- Add proximity bursts with visible fragments. A near miss deals half the damage of a direct hit.
+
 ## 2.1.5
 
 - Enlarge and redraw boats with distinct hulls and wakes. Slow them to just above the waterfront scroll speed.

@@ -8,6 +8,8 @@ import { CAMPAIGN_SKILL_BALANCE } from '../campaignSkills';
 import { dragonMouth } from '../skillEffects';
 import { steerAngle } from '../dlcEnemies';
 import { prepareHomingMissileTexture } from './homingMissileArt';
+import { prepareGroundMissileTexture } from './groundMissileArt';
+import { GroundMissileFlight } from './GroundMissileFlight';
 
 export class Fire extends MovableObject {
     static generate(scene, source, options) {
@@ -30,6 +32,9 @@ export class Fire extends MovableObject {
         if (data.homing) {
             prepareHomingMissileTexture(data.scene.textures);
             data = { ...data, frame: 'lit' };
+        } else if (data.groundLaunch) {
+            prepareGroundMissileTexture(data.scene.textures, data.texture);
+            data = { ...data, frame: 'straight' };
         }
         super(data);
 
@@ -38,6 +43,10 @@ export class Fire extends MovableObject {
             ? (this.scene.model.highGraphics ? 0.42 : 0.8) : 1;
         this.setAlpha(this._coreAlpha);
         this.homing = data.homing;
+        this.interceptTexture = data.interceptTexture;
+        if (data.groundLaunch) {
+            this.groundFlight = new GroundMissileFlight(this, data.groundLaunch);
+        }
         this._guidanceAge = 0;
         this._particleSettings = data.particlesSetting;
         this._spreadDirection = direction;
@@ -59,6 +68,12 @@ export class Fire extends MovableObject {
     }
 
     move(){
+        if (this.groundFlight) {
+            this.groundFlight.launch();
+            this._playLaunchSound();
+            this._addMissileTrail();
+            return;
+        }
         if (this.homing) {
             const player = this.scene.player;
             this._heading = player.active ? Math.atan2(player.y - this.y, player.x - this.x) : Math.PI;
@@ -100,6 +115,9 @@ export class Fire extends MovableObject {
         super.update();
         if (this.active && this.homing) {
             this._updateHoming(delta);
+        }
+        if (this.active) {
+            this.groundFlight?.update(delta);
         }
         if (this.active && this._spreadDirection) {
             this.rotation = Math.atan2(this.body.velocity.y, this.body.velocity.x);
@@ -201,8 +219,10 @@ export class Fire extends MovableObject {
             this._emitter.setDepth(depth);
         }
         this._missileFlame = this.scene.add.graphics().setDepth(depth);
-        this._missileFlame.fillStyle(this._particleSettings.tint[0], 0.46).fillEllipse(6, 0, 17, 6);
-        this._missileFlame.fillStyle(0xfff6d4, 0.96).fillTriangle(-1, -1.7, 13, 0, -1, 1.7);
+        if (!this.groundFlight) {
+            this._missileFlame.fillStyle(this._particleSettings.tint[0], 0.46).fillEllipse(6, 0, 17, 6);
+            this._missileFlame.fillStyle(0xfff6d4, 0.96).fillTriangle(-1, -1.7, 13, 0, -1, 1.7);
+        }
         this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this._updateMissileNozzle, this);
         this._updateMissileNozzle();
     }
@@ -214,6 +234,26 @@ export class Fire extends MovableObject {
         this._emitter?.followOffset.set(x, y);
         this._missileFlame.setPosition(this.x + x, this.y + y).setRotation(this.rotation)
             .setVisible(this.visible).setAlpha(this.alpha);
+        if (this.groundFlight) {
+            this._drawGroundExhaust();
+        }
+    }
+
+    _drawGroundExhaust() {
+        const { phase } = this.groundFlight;
+        const turning = phase === 'turn';
+        const throttle = this.body.velocity.length() / this.maxSpeed;
+        const flicker = 1 + Math.sin(this.scene.time.now * 0.085) * 0.12;
+        const length = (phase === 'boost' ? 24 + throttle * 16 : turning ? 7 : 10 + throttle * 12) * flicker;
+        const width = turning ? 1.5 : phase === 'boost' ? 5 : 3.5;
+        const [hot, fringe] = this._particleSettings.tint;
+        if (this._emitter) {
+            this._emitter.emitting = !turning;
+        }
+        this._missileFlame.clear()
+            .fillStyle(fringe, 0.24).fillEllipse(length * 0.36, 0, length * 1.1, width * 2.6)
+            .fillStyle(hot, turning ? 0.46 : 0.82).fillTriangle(-2, -width, length, 0, -2, width)
+            .fillStyle(0xffffff, turning ? 0.55 : 0.94).fillTriangle(-2, -width * 0.44, length * 0.66, 0, -2, width * 0.44);
     }
 
     _addParticles(settings, texture) {
@@ -237,8 +277,9 @@ export class Fire extends MovableObject {
     }
 
     _isOffscreen() {
+        const verticalMargin = this.groundFlight ? this.displayWidth : this.displayHeight;
         return this.x > screenData.width + this.displayWidth || this.x < -this.displayWidth
-            || this.y < -this.displayHeight || this.y > screenData.height + this.displayHeight;
+            || this.y < -verticalMargin || this.y > screenData.height + verticalMargin;
     }
 
     _releaseLaunchSound() {

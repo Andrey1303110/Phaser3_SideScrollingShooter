@@ -2,6 +2,7 @@ import { Fire } from "./Fire";
 import { GAME_ACTOR_SCALE_MULTIPLIER } from "../constants";
 import { CAMPAIGN_SKILL_BALANCE } from '../campaignSkills';
 import { actorArtDensity } from '../actorArt';
+import { screenData } from '../viewport';
 
 export class Fires extends Phaser.Physics.Arcade.Group {
     constructor(scene) {
@@ -14,8 +15,16 @@ export class Fires extends Phaser.Physics.Arcade.Group {
             return;
         }
         const fire = Fire.generate(this.scene, source, options);
-        const scale = options?.direction ? CAMPAIGN_SKILL_BALANCE.doubleFireScale : 1;
-        fire.setScale(source.weapon.scale * GAME_ACTOR_SCALE_MULTIPLIER * scale / actorArtDensity(source.weapon.texture));
+        this._launch(fire, source.weapon, options?.direction ? CAMPAIGN_SKILL_BALANCE.doubleFireScale : 1);
+    }
+
+    createGroundFire(x, weapon) {
+        const fire = new Fire({ ...weapon, scene: this.scene, x, y: screenData.bottom, sourceVelocity: 0 });
+        this._launch(fire, weapon);
+    }
+
+    _launch(fire, weapon, scale = 1) {
+        fire.setScale(weapon.scale * GAME_ACTOR_SCALE_MULTIPLIER * scale / actorArtDensity(weapon.texture));
         this.add(fire);
         fire.move();
         this.createdCount++;

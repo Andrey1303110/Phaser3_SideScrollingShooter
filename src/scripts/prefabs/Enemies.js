@@ -1,7 +1,7 @@
 import { TIMING } from '../timing';
 import { Fires } from "./Fires";
 import { Enemy } from "./Enemy";
-import { EVENTS, GAME_ACTOR_SCALE_MULTIPLIER, ENEMIES } from "../constants";
+import { AIR_DEFENSE, EVENTS, GAME_ACTOR_SCALE_MULTIPLIER, ENEMIES } from "../constants";
 import { createDlcRoster } from '../dlcEnemies';
 import { FpvMotorAudio } from './FpvMotorAudio';
 import { screenData } from "../Utils";
@@ -29,6 +29,25 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
             delay: FIRST_ENEMY_DELAY,
             callback: () => this.tick(),
         });
+        if (!isUnlim) {
+            this._startAirDefense(isDlc ? AIR_DEFENSE.dlc : AIR_DEFENSE.campaign, index);
+        }
+    }
+
+    _startAirDefense({ firstMission, firstDelay, interval, intervalStep = 0, weapon }, mission) {
+        if (mission < firstMission) {
+            return;
+        }
+        const delay = interval - (mission - firstMission) * intervalStep;
+        this._airDefenseTimer = this.scene.time.addEvent({
+            delay,
+            startAt: delay - firstDelay,
+            loop: true,
+            callback: () => {
+                const x = screenData.left + screenData.width * Phaser.Math.FloatBetween(0.7, 0.95);
+                this.fires.createGroundFire(x, weapon);
+            },
+        });
     }
 
     tick() {
@@ -52,7 +71,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
             return;
         }
         if (this.createdCount >= this.countMax) {
-            this.stopTimer();
+            this._stopAircraftTimer();
             return;
         }
         this.timer = this.scene.time.addEvent({
@@ -61,14 +80,19 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         });
     }
 
-    stopTimer(){
+    stopSpawning() {
+        this._stopAircraftTimer();
+        this._airDefenseTimer?.remove();
+    }
+
+    _stopAircraftTimer() {
         this.stopped = true;
         this.timer.remove();
     }
     
     createEnemy(lane = 0, lanes = 1) {
         if (this.createdCount >= this.countMax) {
-            this.stopTimer();
+            this._stopAircraftTimer();
             return;
         }
 
