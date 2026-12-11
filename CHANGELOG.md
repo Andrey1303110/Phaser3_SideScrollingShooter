@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.1
+
+- Restore the original enemy counts across all 15 main campaign missions.
+
 ## 2.2.0
 
 - Add S-300 missiles from campaign mission 12 and S-400 missiles from Daybreak mission 1. S-400 launches become more frequent in later missions.

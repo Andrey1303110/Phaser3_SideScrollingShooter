@@ -299,7 +299,7 @@ export const CAMPAIGN_LEVELS = [
         index: 1,
         x: 485,
         y: 175,
-        enemies: 2,
+        enemies: 5,
         enemiesDelay: 5000,
         velocity: 4,
         helicopter: {
@@ -313,7 +313,7 @@ export const CAMPAIGN_LEVELS = [
         index: 2,
         x: 506,
         y: 490,
-        enemies: 2,
+        enemies: 8,
         enemiesDelay: 3990,
         velocity: 4,
         helicopter: {
@@ -327,7 +327,7 @@ export const CAMPAIGN_LEVELS = [
         index: 3,
         x: 758,
         y: 179,
-        enemies: 2,
+        enemies: 11,
         enemiesDelay: 3710,
         velocity: 4,
         helicopter: {
@@ -341,7 +341,7 @@ export const CAMPAIGN_LEVELS = [
         index: 4,
         x: 430,
         y: 135,
-        enemies: 2,
+        enemies: 15,
         enemiesDelay: 3490,
         velocity: 4,
         helicopter: {
@@ -355,7 +355,7 @@ export const CAMPAIGN_LEVELS = [
         index: 5,
         x: 890,
         y: 397,
-        enemies: 2,
+        enemies: 21,
         enemiesDelay: 3290,
         velocity: 4,
         helicopter: {
@@ -369,7 +369,7 @@ export const CAMPAIGN_LEVELS = [
         index: 6,
         x: 353,
         y: 287,
-        enemies: 2,
+        enemies: 28,
         enemiesDelay: 3506,
         velocity: 4,
         helicopter: {
@@ -383,7 +383,7 @@ export const CAMPAIGN_LEVELS = [
         index: 7,
         x: 435,
         y: 195,
-        enemies: 2,
+        enemies: 39,
         enemiesDelay: 3334,
         velocity: 4,
         helicopter: {
@@ -397,7 +397,7 @@ export const CAMPAIGN_LEVELS = [
         index: 8,
         x: 105,
         y: 248,
-        enemies: 2,
+        enemies: 50,
         enemiesDelay: 3250,
         velocity: 4,
         helicopter: {
@@ -411,7 +411,7 @@ export const CAMPAIGN_LEVELS = [
         index: 9,
         x: 720,
         y: 311,
-        enemies: 2,
+        enemies: 65,
         enemiesDelay: 3143,
         velocity: 4,
         helicopter: {
@@ -425,7 +425,7 @@ export const CAMPAIGN_LEVELS = [
         index: 10,
         x: 732,
         y: 509,
-        enemies: 2,
+        enemies: 82,
         enemiesDelay: 3011,
         velocity: 4,
         helicopter: {
@@ -439,7 +439,7 @@ export const CAMPAIGN_LEVELS = [
         index: 11,
         x: 874,
         y: 333,
-        enemies: 2,
+        enemies: 100,
         enemiesDelay: 3000,
         velocity: 4,
         helicopter: {
@@ -453,7 +453,7 @@ export const CAMPAIGN_LEVELS = [
         index: 12,
         x: 735,
         y: 366,
-        enemies: 2,
+        enemies: 120,
         enemiesDelay: 2976,
         velocity: 4,
         helicopter: {
@@ -467,7 +467,7 @@ export const CAMPAIGN_LEVELS = [
         index: 13,
         x: 665,
         y: 435,
-        enemies: 2,
+        enemies: 145,
         enemiesDelay: 2950,
         velocity: 4,
         helicopter: {
@@ -481,7 +481,7 @@ export const CAMPAIGN_LEVELS = [
         index: 14,
         x: 956,
         y: 261,
-        enemies: 2,
+        enemies: 200,
         enemiesDelay: 2900,
         velocity: 4,
         helicopter: {
@@ -495,7 +495,7 @@ export const CAMPAIGN_LEVELS = [
         index: 15,
         x: 676,
         y: 640,
-        enemies: 2,
+        enemies: 250,
         enemiesDelay: 2850,
         velocity: 4,
         helicopter: {
