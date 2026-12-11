@@ -89,20 +89,15 @@ function drawFlag(graphics, offset, [x, y, length, height, upper, lower], time) 
 }
 
 function drawTraffic(graphics, offset, road, time, daylight, visibleWidth, pedestrians) {
-    const start = road[0][0];
-    const length = road.at(-1)[0] - start;
+    const length = road.getLength();
     const count = Math.ceil(length / 120);
     for (let i = 0; i < count; i++) {
         const direction = i % 2 ? -1 : 1;
         const speed = pedestrians ? 5 + i % 3 : 12 + i % 3 * 2;
         const u = Phaser.Math.Wrap(time * speed / length * direction + i * 0.381 + 0.13, 0, 1);
-        const x = start + length * u;
+        const { x, y } = road.getPointAt(u);
         const screenX = offset + x;
         if (screenX < -8 || screenX > visibleWidth + 8) continue;
-        const end = road.findIndex((point, index) => index > 0 && point[0] >= x);
-        const [left, top] = road[end - 1];
-        const [right, bottom] = road[end];
-        const y = top + (bottom - top) * (x - left) / (right - left) + (direction > 0 ? 0 : -1.7);
         const alpha = Math.min(1, u * 18, (1 - u) * 18);
         if (pedestrians) {
             const stride = Math.sin(time * 8 + i) * 1.2;
@@ -115,40 +110,67 @@ function drawTraffic(graphics, offset, road, time, daylight, visibleWidth, pedes
             graphics.fillCircle(screenX, y - 4.9, 0.95);
             continue;
         }
-        graphics.fillStyle(daylight ? 0x566f7b : 0x343e59, alpha);
-        graphics.fillRect(screenX - 3.4, y - 2.8, 6.8, 2.7);
-        graphics.fillStyle(0xffeed3, alpha * 0.92);
-        graphics.fillEllipse(screenX + direction * 2.9, y - 0.9, 3, 1.5, 6);
-        graphics.fillStyle(0xf47658, alpha * 0.85);
-        graphics.fillEllipse(screenX - direction * 2.8, y - 0.7, 1.65, 1.1, 6);
+        const tangent = road.getTangentAt(u);
+        graphics.save().translateCanvas(screenX, y)
+            .rotateCanvas(Math.atan2(tangent.y, tangent.x)).scaleCanvas(direction, 1);
+        graphics.fillStyle(0x222c3a, alpha).fillCircle(-2.4, -0.65, 0.65).fillCircle(2.3, -0.65, 0.65);
+        graphics.fillStyle(daylight ? 0x536877 : 0x30394d, alpha).fillRect(-3.7, -2.7, 7.4, 1.85);
+        graphics.fillStyle(0x7e91a2, alpha).fillPoints([
+            { x: -2.6, y: -2.6 }, { x: -1.7, y: -3.9 },
+            { x: 0.6, y: -3.9 }, { x: 2, y: -2.6 },
+        ], true);
+        graphics.fillStyle(0xffeed3, alpha * 0.9).fillRect(2.65, -2.25, 1.05, 0.85);
+        graphics.fillStyle(0xf47658, alpha * 0.85).fillRect(-3.7, -2.25, 0.85, 0.85);
+        graphics.restore();
     }
 }
 
-function drawBoat(graphics, offset, route, time, daylight, index, visibleWidth) {
-    const [start, end, waterline, speed] = route;
-    const u = Phaser.Math.Wrap(time * speed / (end - start) + 0.13 + index * 0.53, 0, 1);
+function drawBoat(graphics, offset, route, travel, time, daylight, index, visibleWidth, size) {
+    const [start, end, waterline, kind] = route;
+    const open = kind === 'open';
+    const u = Phaser.Math.Wrap(0.32 + index * 0.47 - travel * (open ? 0.16 : 0.22) / (end - start), 0, 1);
     const x = offset + start + (end - start) * u;
-    if (x < -44 || x > visibleWidth + 44) return;
-    const y = waterline + Math.sin(time * 2.3 + index) * 0.55;
-    const direction = Math.sign(speed);
-    const size = index ? 0.76 : 1;
-    const alpha = Math.min(1, u * 12, (1 - u) * 12);
-    for (let i = 1; i <= 4; i++) {
-        graphics.fillStyle(0xe1f5f9, (0.24 - i * 0.037) * alpha);
-        graphics.fillEllipse(x - direction * (9 + i * 5) * size,
-            y + i * 0.7 + Math.sin(time * 3.5 - i) * 0.65, 18 - i * 2, 1 + i * 0.13, 8);
+    if (x < -49 || x > visibleWidth + 25) return;
+    const bob = Math.sin(time * 2 + index);
+    const y = waterline + bob * size * 0.45;
+    const edge = Math.min(u, 1 - u) * (end - start);
+    const alpha = Math.min(1, edge / (32 * size));
+
+    // Work in a bow-right coordinate system, then mirror it to sail with the scroll.
+    const scale = size * (open ? 0.87 : 1);
+    graphics.save().translateCanvas(x, y).scaleCanvas(-scale, scale);
+    for (let i = 0; i < 4; i++) {
+        const tail = -18 - i * 7;
+        const ripple = Math.sin(time * 2.5 - i) * 0.55;
+        graphics.fillStyle(0xd5f2ff, (0.5 - i * 0.105) * alpha)
+            .fillEllipse(tail, 2.4 + i * 1.6 + ripple, 16 - i * 2, 1.6, 8);
+        graphics.fillEllipse(tail - 2, 1.2 - i * 0.85 + ripple, 13 - i * 1.8, 1.1, 8);
     }
-    graphics.fillStyle(daylight ? 0x375765 : 0x3a425b, alpha);
+    graphics.fillStyle(0x112e48, alpha * 0.45).fillEllipse(0, 3.1, 30, 2.2, 8);
+    graphics.fillStyle(open ? 0xa85639 : 0x244e6c, alpha);
     graphics.fillPoints([
-        { x: x - 11 * direction * size, y: y - 2 * size },
-        { x: x + 12 * direction * size, y: y - 2.7 * size },
-        { x: x + 8 * direction * size, y: y + size },
-        { x: x - 9 * direction * size, y: y + size },
+        { x: -15, y: -4 }, { x: 11, y: -4 }, { x: 17, y: -6 },
+        { x: 13, y: 0 }, { x: 7, y: 2.5 }, { x: -12, y: 2.5 },
     ], true);
-    graphics.fillStyle(daylight ? 0xcbd8d5 : 0x8a94a4, alpha);
-    graphics.fillRect(x - 5.5 * size, y - 6.1 * size, 10 * size, 3.8 * size);
-    graphics.fillStyle(daylight ? 0x587e89 : 0xf6c98d, alpha);
-    graphics.fillRect(x - 3.5 * size, y - 5.4 * size, 4.7 * size, 1.55 * size);
+    graphics.lineStyle(1.4, daylight ? 0xf1e6d2 : 0xc8cfda, alpha)
+        .beginPath().moveTo(-15, -4).lineTo(10, -4).lineTo(16, -5.7).strokePath();
+    if (open) {
+        graphics.fillStyle(0x563733, alpha).fillRect(-10, -6, 4, 1.5).fillRect(3, -5.8, 4, 1.5);
+        graphics.fillStyle(0x394555, alpha).fillRect(-17, -6.4, 3.3, 6);
+        graphics.fillStyle(0xe3b280, alpha).fillCircle(-4, -9.1, 1.45);
+        graphics.fillStyle(0x375165, alpha).fillEllipse(-4, -6, 3.8, 4, 8);
+    } else {
+        graphics.fillStyle(daylight ? 0xecf0e4 : 0xa9b5c5, alpha).fillPoints([
+            { x: -9, y: -4 }, { x: -8, y: -10.8 }, { x: 2.4, y: -10.8 },
+            { x: 7, y: -5 }, { x: 7, y: -4 },
+        ], true);
+        graphics.fillStyle(daylight ? 0x456879 : 0xf5c98c, alpha)
+            .fillRect(-6.4, -9.2, 2.3, 2.8).fillRect(-2.7, -9.2, 2.3, 2.8)
+            .fillTriangle(1, -9.2, 1, -6.4, 4.2, -6.4);
+        graphics.fillStyle(0x466074, alpha).fillRect(-5.5, -14, 0.85, 3.4);
+        graphics.fillStyle(0xf3e4c3, alpha).fillCircle(-5.1, -14, 0.85);
+    }
+    graphics.restore();
 }
 
 function drawBirds(graphics, offset, width, height, time, daylight) {
@@ -190,6 +212,9 @@ export class BattleCity {
         this.details = CITY_LIFE[name];
         this.scene = scene;
         this.time = 0;
+        this.boatTravel = 0;
+        const road = this.details.bridge ?? this.details.walkway;
+        this.road = road ? new Phaser.Curves.Spline(road) : null;
         this.daylight = sky === TEXTURE_KEYS.SKY_DAY;
         this.graphics = scene.add.graphics().setDepth(-2.9);
         this.parts = new BattleCityParts(scene, texture, this.details);
@@ -237,11 +262,13 @@ export class BattleCity {
         }
     }
 
-    update(city, delta) {
+    update(city, delta, scrollDistance = 0) {
         this.time += delta / 1000;
+        this.boatTravel += scrollDistance;
         const { details, graphics, time, daylight } = this;
         const scale = city.tileScaleX;
         const width = city.displayFrame.width;
+        const boatSize = city.displayFrame.height / 576;
         const visibleWidth = city.width / scale;
         // Treat each effect as part of the city tile, including effects that spill over its edges.
         const start = -city.tilePositionX - width;
@@ -272,9 +299,9 @@ export class BattleCity {
             for (const flag of details.flags ?? []) {
                 drawFlag(graphics, offset, flag, time);
             }
-            const road = details.bridge ?? details.walkway;
-            if (road) drawTraffic(graphics, offset, road, time, daylight, visibleWidth, Boolean(details.walkway));
-            details.boats?.forEach((route, index) => drawBoat(graphics, offset, route, time, daylight, index, visibleWidth));
+            if (this.road) drawTraffic(graphics, offset, this.road, time, daylight, visibleWidth, Boolean(details.walkway));
+            details.boats?.forEach((route, index) =>
+                drawBoat(graphics, offset, route, this.boatTravel, time, daylight, index, visibleWidth, boatSize));
             if (details.birds) drawBirds(graphics, offset, width, city.displayFrame.height, time, daylight);
             if (details.fountain) drawFountain(graphics, offset, details.fountain, time);
         }

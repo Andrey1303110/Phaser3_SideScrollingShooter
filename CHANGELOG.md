@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.5
+
+- Enlarge and redraw boats with distinct hulls and wakes. Slow them to just above the waterfront scroll speed.
+- Make traffic follow the shape and slope of the bridge deck.
+
 ## 2.1.4
 
 - Align bridge traffic in Dnipro, Henichesk, and Vinnytsia. Adjust the Donetsk beacon and raise Lviv’s tower with a blinking light.

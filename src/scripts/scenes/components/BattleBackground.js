@@ -125,7 +125,8 @@ export class BattleBackground {
                 % sprite.displayFrame.width;
         }
         this.water?.update(delta);
-        this.cityLife.update(this.layers[1].sprite, delta);
+        const city = this.layers[1].sprite;
+        this.cityLife.update(city, delta, distance / city.tileScaleX);
 
         const body = this.celestialBody;
         if (!body) {
