@@ -58,12 +58,12 @@ export class FpvFlight {
         this.drone.body.stop();
     }
     update(delta) {
-        const d = this.drone, player = d.scene.player;
+        const d = this.drone, target = d.attackTarget ?? d.scene.player;
         if (this.state === 'stopped') {
             return;
         }
         if (this.state === 'dash') {
-            this._updateDash(player, delta / 1000);
+            this._updateDash(target, delta / 1000);
             return;
         }
         if (d.x + d.displayWidth / 2 > screenData.right) {
@@ -71,7 +71,7 @@ export class FpvFlight {
         }
         this.elapsed += delta;
         if (this.state === 'approach') {
-            const dy = player.active ? player.y - d.y : 0;
+            const dy = target.active ? target.y - d.y : 0;
             const vy = Math.max(-B.speed * 0.6, Math.min(B.speed * 0.6, dy * 2));
             d.body.setVelocity(-Math.sqrt(B.speed * B.speed - vy * vy), vy);
             if (this.elapsed >= B.approachMs) {
@@ -80,23 +80,23 @@ export class FpvFlight {
                 d.body.stop();
             }
         } else if (this.elapsed >= this.windupMs) {
-            this.launchHeading = player.active ? Math.atan2(player.y - d.y, player.x - d.x) : Math.PI;
+            this.launchHeading = target.active ? Math.atan2(target.y - d.y, target.x - d.x) : Math.PI;
             this.heading = this.launchHeading;
             this.dashSpeed = 0;
             this.state = 'dash';
-            this._updateDash(player, (this.elapsed - this.windupMs) / 1000);
+            this._updateDash(target, (this.elapsed - this.windupMs) / 1000);
         }
     }
 
-    _updateDash(player, seconds) {
+    _updateDash(target, seconds) {
         const { drone } = this;
         this.dashSpeed = Math.min(B.dashSpeed, this.dashSpeed + B.dashAcceleration * seconds);
         this.dashPower = this.dashSpeed / B.dashSpeed;
-        const dx = player.x - drone.x;
-        const dy = player.y - drone.y;
-        if (player.active && dx * Math.cos(this.launchHeading) + dy * Math.sin(this.launchHeading) > 0) {
-            const target = steerAngle(this.launchHeading, Math.atan2(dy, dx), B.dashTurnLimit);
-            this.heading = steerAngle(this.heading, target, B.dashTurnRate * seconds);
+        const dx = target.x - drone.x;
+        const dy = target.y - drone.y;
+        if (target.active && dx * Math.cos(this.launchHeading) + dy * Math.sin(this.launchHeading) > 0) {
+            const bearing = steerAngle(this.launchHeading, Math.atan2(dy, dx), B.dashTurnLimit);
+            this.heading = steerAngle(this.heading, bearing, B.dashTurnRate * seconds);
         }
         drone.body.setVelocity(Math.cos(this.heading) * this.dashSpeed, Math.sin(this.heading) * this.dashSpeed);
         drone.rotation = this.heading - Math.PI;

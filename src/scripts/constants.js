@@ -50,6 +50,7 @@ export const AUDIO_FILES = [
     SOUND_KEYS.MISSILE_LAUNCH,
     SOUND_KEYS.MISSILE_2_LAUNCH,
     SOUND_KEYS.EXPLOSION_SMALL,
+    SOUND_KEYS.ESCORT_HULL_HIT,
     SOUND_KEYS.WINGS,
     SOUND_KEYS.LOSE,
     SOUND_KEYS.WIN,
@@ -214,6 +215,15 @@ export const AIR_DEFENSE = {
     },
 };
 
+const STRATEGIC_AIRCRAFT = {
+    contactDamage: AIRCRAFT_CONTACT_DAMAGE.strategic,
+    velocity: -185,
+    weapon: WEAPONS.MISSILE_2,
+    scale: 0.85,
+    texture: TEXTURE_KEYS.STRATEGIC_JET,
+    reward: 500,
+};
+
 export const ENEMIES = {
     FPV: { dlcOnly: true, flightType: 'fpv', category: 'drone', texture: TEXTURE_KEYS.HELICOPTER,
         frame: 'fpv', scale: 0.7, velocity: -FPV_BALANCE.speed, damage: FPV_BALANCE.damage,
@@ -240,6 +250,7 @@ export const ENEMIES = {
     SU57: { dlcOnly: true, category: 'jet', texture: TEXTURE_KEYS.JET, frame: 'su57',
         contactDamage: AIRCRAFT_CONTACT_DAMAGE.fighter,
         scale: 0.76, velocity: -310, reward: 500, weapon: { ...WEAPONS.MISSILE, reload: 2300, burstDelay: 333 } },
+    MIG31: { ...STRATEGIC_AIRCRAFT, dlcOnly: true, frame: '1' },
     HELICOPTER: {
         category: 'helicopter',
         contactDamage: AIRCRAFT_CONTACT_DAMAGE.helicopter,
@@ -261,13 +272,8 @@ export const ENEMIES = {
         entryLevel: 5,
     },
     STRATEGIC_JET: {
-        contactDamage: AIRCRAFT_CONTACT_DAMAGE.strategic,
-        velocity: -185,
-        weapon: WEAPONS.MISSILE_2,
-        scale: 0.85,
-        texture: TEXTURE_KEYS.STRATEGIC_JET,
-        frames: 4,
-        reward: 500,
+        ...STRATEGIC_AIRCRAFT,
+        frames: ['2', '3', '4'],
         entryLevel: 10,
     },
 };
@@ -552,7 +558,8 @@ export const DLC_LEVELS = [
         index: 4,
         difficultyLevel: 10,
         enemies: 70,
-        enemiesDelay: 3011,
+        enemiesDelay: 2300,
+        escort: { duration: 50000, integrity: 5, attackers: ['FPV'], attackInterval: 5000, altitudes: [0.52] },
         velocity: 4,
         helicopter: {
             speed: 171,
@@ -590,8 +597,8 @@ export const DLC_LEVELS = [
     {
         index: 7,
         difficultyLevel: 11,
-        enemies: 130,
-        enemiesDelay: 3000,
+        enemies: 0,
+        airDefenseRun: { duration: 39000, gaps: [2250, 1900, 2350, 1450, 2700], maxSpeed: 500, minDamageFraction: 0.16, maxDamageFraction: 0.25 },
         velocity: 4,
         helicopter: {
             speed: 174,
@@ -630,7 +637,8 @@ export const DLC_LEVELS = [
         index: 10,
         difficultyLevel: 13,
         enemies: 200,
-        enemiesDelay: 2950,
+        enemiesDelay: 2100,
+        escort: { duration: 62000, integrity: 5, attackers: ['FPV', 'KA52'], attackInterval: 4300, altitudes: [0.59, 0.37] },
         velocity: 4,
         helicopter: {
             speed: 180,
@@ -655,8 +663,8 @@ export const DLC_LEVELS = [
     {
         index: 12,
         difficultyLevel: 14,
-        enemies: 250,
-        enemiesDelay: 2900,
+        enemies: 0,
+        airDefenseRun: { duration: 49000, gaps: [1650, 900, 2400, 1450, 1000, 2550], maxSpeed: 560, minDamageFraction: 0.17, maxDamageFraction: 0.28 },
         velocity: 4,
         helicopter: {
             speed: 183,
@@ -669,7 +677,8 @@ export const DLC_LEVELS = [
         index: 13,
         difficultyLevel: 14,
         enemies: 270,
-        enemiesDelay: 2900,
+        enemiesDelay: 1900,
+        escort: { duration: 72000, integrity: 5, attackers: ['FPV', 'MI28', 'FPV', 'KA52'], attackInterval: 3500, altitudes: [0.51, 0.68, 0.34] },
         velocity: 4,
         helicopter: {
             speed: 183,

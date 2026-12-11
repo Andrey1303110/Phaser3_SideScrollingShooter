@@ -6,15 +6,19 @@ const MAX_TURN_RATE = 8;
 const PROXIMITY_RADIUS = 38;
 
 export class GroundMissileFlight {
-    constructor(missile, { ejectSpeed, turnSpeed }) {
+    constructor(missile, { ejectSpeed, turnSpeed, lockAtLaunch }) {
         this.missile = missile;
         this.ejectSpeed = ejectSpeed;
         this.turnSpeed = turnSpeed;
+        this.lockAtLaunch = lockAtLaunch;
         this.phase = 'eject';
     }
 
     launch() {
-        const { body, x, displayWidth, width, height, maxSpeed } = this.missile;
+        const { body, x, displayWidth, width, height, maxSpeed, scene } = this.missile;
+        if (this.lockAtLaunch && scene.player.active) {
+            this.lockedTarget = scene.player.body.center.clone();
+        }
         this.launchY = screenData.bottom + displayWidth / 2;
         body.setCircle(height / 2, (width - height) / 2, 0);
         body.reset(x, this.launchY);
@@ -43,7 +47,7 @@ export class GroundMissileFlight {
         if (!player.active) {
             return;
         }
-        const target = player.body.center;
+        const target = this.lockedTarget ?? player.body.center;
         const heading = Math.atan2(target.y - body.center.y, target.x - body.center.x);
         const remaining = Phaser.Math.Angle.Wrap(heading - this.heading);
         const turnRate = Phaser.Math.Clamp(Math.abs(remaining) * 8, MIN_TURN_RATE, MAX_TURN_RATE);

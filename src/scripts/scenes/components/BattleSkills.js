@@ -6,7 +6,7 @@ import { UI, uiText } from '../../ui';
 import { getSceneTexts, screenData } from '../../Utils';
 
 export class BattleSkills {
-    constructor(scene, healthBar, { canFire, hitWithBeam, hitWithStorm }) {
+    constructor(scene, healthBar, { canFire, hitWithBeam, hitWithStorm, offenseEnabled = true }) {
         this.scene = scene;
         this.player = scene.player;
         this.healthBar = healthBar;
@@ -21,7 +21,7 @@ export class BattleSkills {
         this._shield = null;
         this._beamTimer = null;
         this._stormTimer = null;
-        this._createHud();
+        this._createHud(offenseEnabled);
     }
 
     get experienceMultiplier() {
@@ -39,11 +39,14 @@ export class BattleSkills {
         return true;
     }
 
-    _createHud() {
+    _createHud(offenseEnabled) {
         this._skillTexts = getSceneTexts(this.scene, 'Skills');
         this._skillHud = null;
         if (this.survivalTier > 0) {
             this._createShield();
+        }
+        if (!offenseEnabled) {
+            return;
         }
         if (this.fireTier >= 3) {
             this._beamTimer = this.scene.time.addEvent({

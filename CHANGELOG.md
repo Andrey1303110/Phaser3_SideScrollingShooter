@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0
+
+- Turn three Daybreak episodes into VIP escort missions. Protect a Ukrainian Mi-2T with animated rotors, damage smoke, and a dedicated hull impact sound.
+- Replace the Tula and Kaliningrad battles with timed S-400 crossings. Dodge missile salvos with player fire and offensive skills disabled.
+- Give Daybreak its own aircraft roster. Move the MiG-31 to Daybreak as its sole strategic aircraft, with the Tu-95, Tu-160, and Tu-22M in the main campaign.
+- Update and re-record the escort and air-defense briefings. Add three satirical Skobeeva broadcasts in Samara, Pskov, and Yaroslavl.
+
 ## 2.2.1
 
 - Restore the original enemy counts across all 15 main campaign missions.

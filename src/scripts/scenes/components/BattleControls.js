@@ -4,8 +4,9 @@ import { screenData } from '../../Utils';
 import { createJoystickArt, TouchMovement } from './TouchMovement';
 
 export class BattleControls {
-    constructor(scene, { canFire, onFire }) {
+    constructor(scene, { canFire, onFire, fireEnabled = true }) {
         this.scene = scene;
+        this.canFire = () => fireEnabled && canFire();
         this.keyboard = scene.input.keyboard.createCursorKeys();
         this.firePointer = null;
         const edge = JOYSTICK_RADIUS + JOYSTICK_GAP;
@@ -18,13 +19,13 @@ export class BattleControls {
             this.touchMovement = new TouchMovement(scene, mode, canFire);
             this.touchMovement.layout(screenData.left + edge, y);
         }
-        if (!scene.model.autoFireEnabled) {
+        if (fireEnabled && !scene.model.autoFireEnabled) {
             this._createFireButton(screenData.right - edge, y, canFire, onFire);
         }
     }
 
     get firing() {
-        return this.scene.model.autoFireEnabled || this.keyboard.space.isDown || this.firePointer !== null;
+        return this.canFire() && (this.scene.model.autoFireEnabled || this.keyboard.space.isDown || this.firePointer !== null);
     }
 
     layout() {

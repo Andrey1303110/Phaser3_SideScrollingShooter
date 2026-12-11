@@ -16,7 +16,8 @@ export class Enemy extends MovableObject {
         const { index, difficultyLevel = index } = scene.info;
         const configs = Object.values(ENEMIES).filter(enemy => !enemy.dlcOnly && enemy.entryLevel <= difficultyLevel);
         const config = type ? ENEMIES[type] : configs[Phaser.Math.Between(0, configs.length-1)];
-        const frame = config.frame ?? String(Phaser.Math.Between(1, config.frames));
+        const frame = config.frame ?? (Array.isArray(config.frames)
+            ? Phaser.Utils.Array.GetRandom(config.frames) : String(Phaser.Math.Between(1, config.frames)));
 
         return { x, y, config, frame };
     }

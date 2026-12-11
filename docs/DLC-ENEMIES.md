@@ -1,23 +1,27 @@
 # DLC enemies
 
-The new types appear only in Operation Daybreak. Campaign and endless selection
-still use the original helicopter, jet and strategic jet. DLC missions start with 15
-targets and reach 300 in mission 15. The attack timings below are base values. FPV windup,
+Daybreak uses its own aircraft roster, with the MiG-31 as its sole strategic aircraft.
+The main campaign's strategic aircraft are the Tu-95, Tu-160 and Tu-22M. Endless
+mode combines both rosters once Daybreak is unlocked. DLC missions start with 15
+targets and reach 300 in mission 15. Missions 4, 10 and 13 use timed VIP escorts
+with additional attackers assigned to the transport. Missions 7 and 12 are silent
+air-defense crossings. The attack timings below are base values. FPV windup,
 DLC helicopter aim and launch intervals, and DLC jet salvo intervals are reduced by
 5% in missions 1–5, 7.5% in 6–10, and 10% in 11–15.
 
-| Missions | Original types | FPV | Ka-52 | Mi-28N | Su-47 | Su-57 |
+| Missions | FPV | Ka-52 | Mi-28N | Su-47 | MiG-31 | Su-57 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1–2 | 85 | 15 | 0 | 0 | 0 | 0 |
-| 3–5 | 75 | 15 | 10 | 0 | 0 | 0 |
-| 6–8 | 65 | 15 | 10 | 10 | 0 | 0 |
-| 9–11 | 55 | 15 | 10 | 10 | 10 | 0 |
-| 12–14 | 45 | 15 | 10 | 10 | 10 | 10 |
-| 15 | 40 | 15 | 12 | 12 | 11 | 10 |
+| 1–2 | 65 | 35 | 0 | 0 | 0 | 0 |
+| 3–5 | 55 | 45 | 0 | 0 | 0 | 0 |
+| 6–8 | 40 | 35 | 25 | 0 | 0 | 0 |
+| 9 | 30 | 26 | 24 | 20 | 0 | 0 |
+| 10–11 | 27 | 24 | 21 | 18 | 10 | 0 |
+| 12–14 | 24 | 20 | 18 | 14 | 10 | 14 |
+| 15 | 22 | 18 | 17 | 15 | 12 | 16 |
 
-Largest remainders convert percentages to exact counts. Original types split
-their share evenly. Debuting types enter fourth in their first mission. At most
-two DLC types appear consecutively; the remaining order is shuffled per attempt.
+The table applies to missions with aircraft waves. Largest remainders convert percentages to exact counts. New types introduced
+after mission 1 enter fourth in the regular roster for their debut mission.
+The rest of the order is shuffled per attempt.
 
 - FPV: 138px/s approach, 1000ms tracking after entry, a 600ms pause, then
   a fixed-bearing 368px/s dash. Contact damage 25, interceptable by shield;
@@ -32,6 +36,7 @@ two DLC types appear consecutively; the remaining order is shuffled per attempt.
 - Su-47: 250px/s, 2600ms salvo interval, reward 450. Su-57: 290px/s,
   2300ms salvo interval, reward 500. Both fire two ordinary jet missiles 333ms
   apart. Destroying/stopping the aircraft cancels its pending second launch.
+- MiG-31: 185px/s, heavy strategic missiles, reward 500. First appears in mission 10.
 
 Art sources, final prompts and ElevenLabs sound provenance are
 in `art/source/dlc-enemies`. All sprites face left in side projection. Mi-28N's
@@ -40,5 +45,32 @@ into the sprite. Game atlases are packed at 2x logical resolution.
 
 Su-47 and Su-57 are named frames in `src/assets/sprites/jet.png` and its JSON.
 Ka-52, Mi-28N and FPV are named frames in `helicopter.png` and its JSON.
+
+The VIP flights take 50 seconds in Perm, 62 in Irkutsk and 72 in Ryazan. The
+transport takes five hits. Orange-tinted FPVs aim directly at it, and in the
+later missions orange-tinted helicopters launch guided missiles at it. The
+transport changes altitude once in Irkutsk and twice in Ryazan. Escort records
+use their own entries for these three episodes.
+Hull impacts use a dedicated metallic sound generated with ElevenLabs. After the
+first damaging hit, the engine emits light gray smoke for two seconds at a time.
+The fourth damaging hit switches it to continuous dense, dark smoke.
+
+Tula and Kaliningrad use 39- and 49-second crossings through S-400 fire. A ground
+marker precedes each launch. A brief targeting ring shows where the missile is
+aimed as it launches. Kaliningrad groups some launches less than a second apart. Movement and
+defensive shields are available throughout the crossing.
+Aircraft waves, player fire, and automatic offensive skills are disabled. A
+successful run records the percentage of health remaining.
+
+Built-in ImageGen produced the Mi-2T sprite `src/assets/sprites/vip_helicopter.png`,
+using a [Mi-2 photo](https://tvd.im/aviation/1449-mil-mi-2-hoplite.html) for the airframe
+and the previous escort sprite for the painted finish. The 11.94 m fuselage displays
+at about 170 game pixels, using the campaign's 18.17 m Mi-8 as the scale reference.
+The game animates the three-blade main rotor and two-blade tail rotor at the same scale.
+[Polish Aviation Museum, Mi-2T](https://muzeumlotnictwa.pl/en/eksponaty/wsk-mi-2t-wiarus-2/)
+· [Vertical Flight Society, Mi-8](https://vertipedia.vtol.org/aircraft/getAircraft/aircraftID/117)
+· [Czech Ministry of Defence, Mi-2 tail rotor](https://www.mo.gov.cz/scripts/detail.php?id=6294).
+
+> Create a single new transparent 2D side-scrolling game sprite of an unarmed Ukrainian transport WSK PZL Mi-2T (Hoplite). First reference image is for Mi-2 airframe geometry only. Second reference image is for the game's painted-metal finish, palette and markings only. Strict orthographic right-facing starboard profile. Match the photo's genuine Mi-2 shape: very compact rounded bubble nose and sharply sloped two-pane windshield, short deep cabin with small rectangular side windows, distinctive raised bulky twin-engine housing perched directly above the cabin with round exhaust outlets, visible fixed tricycle landing gear with a small wheel beneath the nose and larger wheels under the rear cabin, and a long thin straight tapering tail boom with an upswept exposed tail gearbox at far left. Olive and sage camouflage, subtle metal panel detail, teal-gray glazing, one clear blue-over-yellow Ukrainian flag on the cabin side and a blue-over-yellow tail band, readable in a small sprite. Draw the rotor mast and both hubs for later procedural animation, with the tail hub on the visible side. Omit all rotor blades and their blur. Center the full airframe tightly within a wide transparent frame, with clear margin at all edges; keep the entire nose, tail, gearbox, wheels, and mast. Clean polished 2D game shading. No copied photo environment, registration markings, watermarks, text, armament, ground, or cast shadow.
 
 Run `npm run voiceover:check` to verify dialogue exports.

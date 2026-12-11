@@ -71,6 +71,8 @@ export class PreloadScene extends CommonScene {
         this.load.image(TEXTURE_KEYS.VICTORY_BG, "./assets/sprites/victory_bg.jpg");
         this.load.image(TEXTURE_KEYS.SKILL_PREVIEW_BG, './assets/sprites/skill_preview_bg.png');
         this.load.image(TEXTURE_KEYS.SKILL_ICONS, './assets/sprites/skill_icons.png');
+        this.load.image(TEXTURE_KEYS.VIP_HELICOPTER, './assets/sprites/vip_helicopter.png');
+        this._assetLoadReport.expect('./assets/sprites/vip_helicopter.png', () => this.textures.exists(TEXTURE_KEYS.VIP_HELICOPTER));
         CAMPAIGN_LEVELS.forEach(level => this.load.image(resourceKey.background(level.index), `./assets/sprites/bg${level.index}.png`));
 
         ATLAS_FILES.forEach(name => this.load.atlas(name, `./assets/sprites/${name}.png`, `./assets/sprites/${name}.json`));

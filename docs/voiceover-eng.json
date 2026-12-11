@@ -542,7 +542,7 @@
       "scene": "voices-4",
       "index": 3,
       "language": "en",
-      "text": "Then we fly on your schedule and intercept the patrols covering that transmission. Check the eastern channel afterwards. I need to know whether the request arrived, not just see a quiet screen."
+      "text": "Marta is aboard the Ukrainian transport with the receiver. Escort her helicopter through the Perm sector. Watch for drones coming straight at the transport. We need that recording and everyone on board."
     },
     {
       "scene": "voices-5",
@@ -566,7 +566,7 @@
       "scene": "voices-7",
       "index": 3,
       "language": "en",
-      "text": "The decision to investigate was mine. Now we fly to the Tula relay with Marta’s check and no shortcuts. When evidence is missing, say so. Everyone made it back. We have a chance to do better."
+      "text": "The automatic batteries over Tula are firing at decoys. We need a live reply from the relay. If the dragon breathes fire, Kontur will know who’s there and cut the channel. Keep the receiver running, dodge the missiles and get clear."
     },
     {
       "scene": "voices-8",
@@ -590,7 +590,7 @@
       "scene": "voices-10",
       "index": 3,
       "language": "en",
-      "text": "We launch after one last communications check. Daryna, report immediately if that copy moves to another route. This time we know what to watch for. We won’t leave them another way to start over."
+      "text": "Daryna is on the transport this time, tracking the backup queue. Escort her out of the Irkutsk sector. Some of their helicopters are firing guided missiles at her. Intercept those first."
     },
     {
       "scene": "voices-11",
@@ -608,13 +608,13 @@
       "scene": "voices-12",
       "index": 3,
       "language": "en",
-      "text": "Then we intercept the group covering the overloaded node. Marta, check the receiver when we return; it rattled on landing yesterday. The dragon blames your spoon, but I’ve already found mine."
+      "text": "Kaliningrad’s batteries are firing in salvos. We have one chance to record the route to Ryazan before the network switches again. Keep the dragon’s fire and lightning quiet. Dodge the missiles until we’re out of the sector."
     },
     {
       "scene": "voices-13",
       "index": 1,
       "language": "en",
-      "text": "Understood. The team is tired, but the equipment is ready. Please don’t add targets during the sortie unless it’s essential. We can finish this if we save enough strength for the last two sectors."
+      "text": "Our intelligence officer is aboard the transport with the last confirmed coordinates. Get her through the Ryazan sector. The pilot will change altitude twice. Follow the helicopter and keep the drones and guided missiles off it."
     },
     {
       "scene": "voices-14",
@@ -677,6 +677,24 @@
       "index": 3,
       "language": "en",
       "text": "As we have repeatedly reported, dragons do not exist. As one has just appeared on live television, we’re cutting the broadcast short. Put the weather on. Yesterday’s forecast, preferably."
+    },
+    {
+      "scene": "voices-2",
+      "index": 4,
+      "language": "en",
+      "text": "Colleagues, look at the screen. Those empty runways near Samara are proof that the reserves are ready. Where are the aircraft? In reserve, obviously. Now, shall we stop asking the same question?"
+    },
+    {
+      "scene": "voices-8",
+      "index": 4,
+      "language": "en",
+      "text": "And now, Pskov. We’re hearing claims that the same report played twice. We ran it twice because it was important. If you hear it a third time, that only confirms how important it was."
+    },
+    {
+      "scene": "voices-14",
+      "index": 4,
+      "language": "en",
+      "text": "Let’s be clear, dear colleagues. If Yaroslavl stopped answering, it was because there was nothing left to discuss. Silence, in this case, is the most definitive answer. We’ll be right back."
     }
   ],
   "daryna": [

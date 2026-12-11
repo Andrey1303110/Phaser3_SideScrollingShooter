@@ -8,6 +8,8 @@ import { Boom } from '../prefabs/Boom';
 import { SCENE_NAMES, DEPTH_LAYERS, EVENTS, LEVEL_SCORE_MULTIPLIER, WEAPONS, ENEMIES, LEVEL_HI_SCORES_SEPARATOR, GAME_ACTOR_SCALE_MULTIPLIER, JOYSTICK_GAP, JOYSTICK_RADIUS } from '../constants';
 import { BattleBackground, preloadBattleBackground, selectBattleBackground } from './components/BattleBackground';
 import { BattleSkills } from './components/BattleSkills';
+import { BattleEscort } from './components/BattleEscort';
+import { BattleAirDefense } from './components/BattleAirDefense';
 import { BattleControls } from './components/BattleControls';
 import { ExperienceHud, paintHudFrame } from './components/ExperienceHud';
 import { CommonScene } from './CommonScene';
@@ -40,6 +42,8 @@ export class GameScene extends CommonScene {
         this._resultLeaving = false;
         this._victorySound = null;
         this._remainingLabel = null;
+        this._escort = null;
+        this._airDefenseRun = null;
         this._endlessRecord = null;
         this._experienceHud = null;
         this._roundEnding = false;
@@ -77,17 +81,29 @@ export class GameScene extends CommonScene {
         this._background = new BattleBackground(this, this._backgroundSelection, this._cityTexture);
         this._createPlayer();
         this._createHealthBar();
-        this._enemies = new Enemies(this);
+        if (this.info.isDlc && this.info.escort) {
+            this._escort = new BattleEscort(this, this.info.escort, this._getText('ESCORT_MARKER'));
+        }
+        this._enemies = new Enemies(this, this._escort?.aircraft);
+        if (this.info.airDefenseRun) {
+            this._airDefenseRun = new BattleAirDefense(this, this.info.airDefenseRun, this._enemies.fires,
+                () => this._onLevelComplete(true));
+        }
         this._createSounds();
-        this._playBattleCall();
+        if (!this._airDefenseRun) {
+            this._playBattleCall();
+        }
         this._createScoreText();
+        const offenseEnabled = !this._airDefenseRun;
         this.controls = new BattleControls(this, {
             canFire: () => !this._roundEnding,
+            fireEnabled: offenseEnabled,
             onFire: () => this._player.shooting(),
         });
         this._createPauseButton();
         this.skills = new BattleSkills(this, this._healthBar, {
-            canFire: () => !this._roundEnding,
+            canFire: () => offenseEnabled && !this._roundEnding,
+            offenseEnabled,
             hitWithBeam: (band, origin) => this._applyBeamDamage(band, origin),
             hitWithStorm: (x, y) => this._applyStormDamage(x, y),
         });
@@ -96,7 +112,9 @@ export class GameScene extends CommonScene {
         this._layoutBottomHud();
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, onViewportResize(this, () => this._layoutBattle()));
 
-        this.events.once(EVENTS.ALL_ENEMIES_KILLED, this._onLevelComplete, this);
+        if (!this._escort && !this._airDefenseRun) {
+            this.events.once(EVENTS.ALL_ENEMIES_KILLED, this._onLevelComplete, this);
+        }
         this._setupOverlapping();
     }
 
@@ -109,6 +127,19 @@ export class GameScene extends CommonScene {
         this._player.shooting();
         this._updateHealthBarPosition();
         this.skills.update();
+        if (this._escort) {
+            const seconds = this._escort.secondsLeft;
+            this._escort.update(delta);
+            if (seconds !== this._escort.secondsLeft) {
+                this._updateEscortHud();
+            }
+            if (this._escort.arrived) {
+                this._onLevelComplete(true);
+            }
+        }
+        if (this._airDefenseRun) {
+            this._updateAirDefenseHud();
+        }
         this._updateFPSDebugText(this.game.loop.actualFps);
     }
     
@@ -134,6 +165,8 @@ export class GameScene extends CommonScene {
         this._background.layout();
         this.physics.world.setBounds(0, 0, width, height);
         this._player?.constrainMovement();
+        this._escort?.layout();
+        this._airDefenseRun?.layout();
         this.controls.layout();
         this._pauseButton.root.setPosition(screenData.left + 55, screenData.top + 55);
         this.scoreText.setX(right - 20);
@@ -151,7 +184,7 @@ export class GameScene extends CommonScene {
 
         this.scoreText = this.add.text(right - 20, top + 16, this._currentScore, {
             ...uiText(28), fontStyle: 'bold',
-        }).setOrigin(1, 0).setDepth(DEPTH_LAYERS.UI);
+        }).setOrigin(1, 0).setDepth(DEPTH_LAYERS.UI).setVisible(!this._airDefenseRun);
 
         if (this.info.isUnlim) {
             this._createEndlessRecord();
@@ -167,8 +200,15 @@ export class GameScene extends CommonScene {
         this._remainingLabel = this.add.text(0, 0, '', {
             ...uiText(25, '#ffefc9'), fontStyle: 'bold',
         }).setOrigin(0.5).setDepth(DEPTH_LAYERS.UI + 0.01);
-        this._enemies.on(EVENTS.ENEMIES_REMAINING, this._updateRemaining, this);
-        this._updateRemaining(this._enemies.remaining);
+        if (this._escort) {
+            this._updateEscortHud();
+        } else if (this._airDefenseRun) {
+            this._airDefenseSeconds = null;
+            this._updateAirDefenseHud();
+        } else {
+            this._enemies.on(EVENTS.ENEMIES_REMAINING, this._updateRemaining, this);
+            this._updateRemaining(this._enemies.remaining);
+        }
     }
 
     _createEndlessRecord() {
@@ -243,12 +283,23 @@ export class GameScene extends CommonScene {
     }
 
     _setupOverlapping() {
-        this._overlaps = [
-            this._createOverlap(this._player, this._enemies),
-            this._createOverlap(this._player.fires, this._enemies.fires),
-            this._createOverlap(this._player.fires, this._enemies),
-            this._createOverlap(this._enemies.fires, this._player),
-        ];
+        this._overlaps = [];
+        if (!this._airDefenseRun) {
+            this._overlaps.push(this._createOverlap(this._player, this._enemies),
+                this._createOverlap(this._player.fires, this._enemies.fires),
+                this._createOverlap(this._player.fires, this._enemies));
+        }
+        this._overlaps.push(this._createOverlap(this._enemies.fires, this._player));
+        if (this._escort) {
+            const vip = this._escort.aircraft;
+            const hit = (first, second) => this._onEscortHit(first === vip ? second : first);
+            const isPursuingDrone = (first, second) => {
+                const enemy = first === vip ? second : first;
+                return enemy.category === 'drone' && enemy.attackTarget === vip;
+            };
+            this._overlaps.push(this.physics.add.overlap(vip, this._enemies.fires, hit),
+                this.physics.add.overlap(vip, this._enemies, hit, isPursuingDrone));
+        }
         const world = this.physics.world;
         const worldStep = Phaser.Physics.Arcade.Events.WORLD_STEP;
         world.on(worldStep, this._checkMissileProximity, this);
@@ -360,6 +411,37 @@ export class GameScene extends CommonScene {
         this._layoutRemaining();
     }
 
+    _updateEscortHud() {
+        const { integrity, config, secondsLeft } = this._escort;
+        this._remainingLabel.setText(this._getText('ESCORT_HUD')
+            .replace('{hp}', integrity).replace('{max}', config.integrity).replace('{seconds}', secondsLeft))
+            .setColor(integrity <= 1 ? '#ff957a' : '#bcefff');
+        this._layoutRemaining();
+    }
+
+    _updateAirDefenseHud() {
+        const { secondsLeft } = this._airDefenseRun;
+        if (secondsLeft !== this._airDefenseSeconds) {
+            this._airDefenseSeconds = secondsLeft;
+            this._remainingLabel.setText(this._getText('AIR_DEFENSE_HUD').replace('{seconds}', secondsLeft));
+            this._layoutRemaining();
+        }
+    }
+
+    _onEscortHit(target) {
+        if (this._roundEnding || !target.active) {
+            return;
+        }
+        this._destroyTarget(target);
+        const lost = this._escort.hit();
+        this._updateEscortHud();
+        if (lost) {
+            const { x, y } = this._escort.aircraft;
+            Boom.generate(this, x, y);
+            this._onLevelComplete(false);
+        }
+    }
+
     _layoutRemaining() {
         if (!this._remainingLabel?.active) {
             return;
@@ -384,7 +466,11 @@ export class GameScene extends CommonScene {
         if ((!aircraft || target.category === 'drone') && this.skills.blockHit()) {
             return;
         }
-        const damage = (aircraft ? target.contactDamage : target.damage) * this.model.player.defense * damageMultiplier;
+        const { maxHealth } = this._player;
+        const baseDamage = (aircraft ? target.contactDamage : target.damage) * this.model.player.defense;
+        const run = this.info.airDefenseRun;
+        const damage = damageMultiplier * (run
+            ? Phaser.Math.Clamp(baseDamage, maxHealth * run.minDamageFraction, maxHealth * run.maxDamageFraction) : baseDamage);
         const shakeMagnitude = damage * 2 / this._player.maxHealth * 0.05;
         const duration = TIMING.GAME_SCENE.ON_PLAYER_HIT_DURATION_MS;
         const color = [255, 0, 0];
@@ -485,13 +571,17 @@ export class GameScene extends CommonScene {
         }
     }
 
-    _onLevelComplete() {
+    _onLevelComplete(isWin = this._player.active) {
         if (this._roundEnding) {
             return;
         }
         this._roundEnding = true;
         this._removeOverlaps();
-        const isWin = this._player.active;
+        this._escort?.stop();
+        if (this._airDefenseRun) {
+            this._updateAirDefenseHud();
+            this._airDefenseRun.stop();
+        }
         this._player.stopControls();
         this.controls.releaseFire();
         this.skills.stop();
@@ -598,6 +688,12 @@ export class GameScene extends CommonScene {
         label.text = this._getText(TEXT_KEYS.FINAL_TEXT_WIN);
 
         if (this.info.isDlc) {
+            if (this._escort) {
+                label.text = this._getText('ESCORT_WIN');
+            } else if (this._airDefenseRun) {
+                label.text = this._getText('AIR_DEFENSE_WIN');
+                this._currentScore = Math.ceil(this.player.currentHealth / this.player.maxHealth * 100);
+            }
             this.model.finishVoices(this.info.index, this._currentScore, this._aircraftShotDown);
             return;
         }
@@ -615,7 +711,7 @@ export class GameScene extends CommonScene {
     }
 
     _failureLevelComplete(label) {
-        label.text = this._getText(TEXT_KEYS.FINAL_TEXT_LOSE);
+        label.text = this._getText(this._escort?.integrity === 0 ? 'ESCORT_LOST' : TEXT_KEYS.FINAL_TEXT_LOSE);
         this.saveSurvivalResult();
     }
 

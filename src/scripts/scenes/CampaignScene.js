@@ -441,14 +441,30 @@ export class CampaignScene extends CommonScene {
         row += rewardButtonHeight;
 
         addLine(this._missionStatus(entry), available ? '#e4c990' : '#b5c7bd');
+        if (level.airDefenseRun) {
+            addLine(this._voices.AIR_DEFENSE_OBJECTIVE, '#ffcf98');
+            if (available) {
+                const best = this.model.voices.bestScore(number);
+                if (best) {
+                    addLine(this._voices.AIR_DEFENSE_RECORD.replace('{health}', best), '#f0d7a7');
+                }
+            }
+            return { details, contentHeight: row };
+        }
+        if (level.escort) {
+            addLine(this._voices.ESCORT_OBJECTIVE, '#bcefff');
+        }
         if (available) {
             const best = dlc ? this.model.voices.bestKills(number, level.enemies) : this.model.getMissionBestKills(number);
-            addLine(this._getText('BEST_KILLS').replace('{count}', best).replace('{total}', level.enemies), '#f0d7a7');
+            const template = level.escort ? this._voices.ESCORT_BEST_KILLS : this._getText('BEST_KILLS');
+            addLine(template.replace('{count}', best).replace('{total}', level.enemies), '#f0d7a7');
         }
         addLine(this._missionEnemyNames(level).join(' · '), '#b3c9bc');
         if (height >= Math.max(370, row + 218)) {
             const score = dlc ? this.model.voices.bestScore(number) : this.model.getLevelHiScore(number);
-            addLine(this._getText(TEXT_KEYS.TARGETS).replace('{count}', level.enemies), '#d3dfd2');
+            if (!level.escort) {
+                addLine(this._getText(TEXT_KEYS.TARGETS).replace('{count}', level.enemies), '#d3dfd2');
+            }
             addLine(this._getText(TEXT_KEYS.RECORD).replace('{score}', score), '#a3b9ab');
         }
         return { details, contentHeight: row };
@@ -463,10 +479,9 @@ export class CampaignScene extends CommonScene {
     }
 
     _missionEnemyNames({ index, isDlc, difficultyLevel = index, enemies }) {
-        const campaignTypes = Object.keys(ENEMIES)
-            .filter(type => !ENEMIES[type].dlcOnly && ENEMIES[type].entryLevel <= difficultyLevel);
-        const types = isDlc ? [...getDlcEnemyCounts(index, enemies, campaignTypes)]
-            .filter(([, count]) => count > 0).map(([type]) => type) : campaignTypes;
+        const types = isDlc ? [...getDlcEnemyCounts(index, enemies)]
+            .filter(([, count]) => count > 0).map(([type]) => type)
+            : Object.keys(ENEMIES).filter(type => !ENEMIES[type].dlcOnly && ENEMIES[type].entryLevel <= difficultyLevel);
         return types.map(type => this._getText(TEXT_KEYS.TYPE_ + type));
     }
 

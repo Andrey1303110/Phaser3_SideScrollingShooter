@@ -8,12 +8,14 @@ const LAST_MAP = 'campaign.lastMap';
 const EPILOGUE = 'voices.story';
 const FINALE = 'voices.finale';
 
-const briefingKey = mission => {
-    return 'voices.briefing.' + mission;
+const missionSuffix = mission => {
+    const level = DLC_LEVELS[mission - 1];
+    if (level?.escort) return '.escort';
+    if (level?.airDefenseRun) return '.airDefense';
+    return '';
 };
-const recordKey = (mission, field) => {
-    return `voices.best.${mission}.${field}`;
-};
+const briefingKey = (mission, suffix = missionSuffix(mission)) => `voices.briefing.${mission}${suffix}`;
+const recordKey = (mission, field, suffix = missionSuffix(mission)) => `voices.best.${mission}.${field}${suffix}`;
 
 export class VoicesProgress {
     constructor() {
@@ -90,9 +92,12 @@ export class VoicesProgress {
             StorageService.remove(key);
         }
         for (let mission = 1; mission <= DLC_LEVELS.length; mission++) {
-            StorageService.remove(briefingKey(mission));
-            StorageService.remove(recordKey(mission, 'score'));
-            StorageService.remove(recordKey(mission, 'kills'));
+            const suffix = missionSuffix(mission);
+            for (const variant of suffix ? ['', suffix] : ['']) {
+                StorageService.remove(briefingKey(mission, variant));
+                StorageService.remove(recordKey(mission, 'score', variant));
+                StorageService.remove(recordKey(mission, 'kills', variant));
+            }
         }
     }
 }

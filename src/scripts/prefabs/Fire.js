@@ -18,6 +18,7 @@ export class Fire extends MovableObject {
             x: source.x + source.displayWidth * 0.5 * source.weapon.origin.x,
             y: source.y,
             sourceVelocity: source.velocity,
+            attackTarget: source.attackTarget,
             ...source.weapon,
         };
 
@@ -43,6 +44,10 @@ export class Fire extends MovableObject {
             ? (this.scene.model.highGraphics ? 0.42 : 0.8) : 1;
         this.setAlpha(this._coreAlpha);
         this.homing = data.homing;
+        this.attackTarget = data.attackTarget;
+        if (this.attackTarget) {
+            this.setTint(0xffa46c);
+        }
         this.interceptTexture = data.interceptTexture;
         if (data.groundLaunch) {
             this.groundFlight = new GroundMissileFlight(this, data.groundLaunch);
@@ -75,8 +80,8 @@ export class Fire extends MovableObject {
             return;
         }
         if (this.homing) {
-            const player = this.scene.player;
-            this._heading = player.active ? Math.atan2(player.y - this.y, player.x - this.x) : Math.PI;
+            const target = this.attackTarget ?? this.scene.player;
+            this._heading = target.active ? Math.atan2(target.y - this.y, target.x - this.x) : Math.PI;
             this.body.setAcceleration(0, 0);
             this._playLaunchSound();
             this._updateHoming(0);
@@ -131,9 +136,9 @@ export class Fire extends MovableObject {
             this.setAlive(false);
             return;
         }
-        const player = this.scene.player;
-        if (guidanceDelta && player.active) {
-            this._heading = steerAngle(this._heading, Math.atan2(player.y - this.y, player.x - this.x),
+        const target = this.attackTarget ?? this.scene.player;
+        if (guidanceDelta && target.active) {
+            this._heading = steerAngle(this._heading, Math.atan2(target.y - this.y, target.x - this.x),
                 this.homing.turnRate * guidanceDelta / 1000);
         }
         const dx = Math.cos(this._heading), dy = Math.sin(this._heading);

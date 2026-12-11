@@ -4,9 +4,9 @@ Run `npm run voiceover:export` after editing dialogue JSON files. Run
 `npm run voiceover:check` to check that all exports match the game.
 
 - `voiceover-eng.txt` and `voiceover-ukr.txt`: the complete campaign and DLC,
-  grouped by character (153 lines per language).
+  grouped by character (156 lines per language).
 - `voiceover-dlc-eng.txt` and `voiceover-dlc-ukr.txt`: only the new DLC recordings
-  (70 lines per language). Use these to avoid re-recording the main campaign.
+  (73 lines per language). Use these to avoid re-recording the main campaign.
 - Matching JSON files map each phrase to its `scene`, zero-based `index`,
   spoken `language`, and `text`. Repeated phrases retain their separate indices.
 
@@ -14,7 +14,8 @@ Copy the paragraphs under a character's heading into ElevenLabs; do not copy
 the heading or separator. Voice names in headings preserve the original TXT
 assignments. Daryna uses Lucy (English) and Oksana Pomohailo (Ukrainian); Marta
 uses Khadija (English) and Ольга Південь (Ukrainian). The Russian-language
-Skobeeva lines in the Ukrainian campaign remain Russian.
+Skobeeva lines in the Ukrainian campaign and DLC use Russian. Her Daybreak
+television inserts appear in episodes 2, 8 and 14.
 
 ## Connecting DLC recordings
 
@@ -34,7 +35,8 @@ The export command reads the dialogue metadata and generates the text scripts.
 
 ## Generation progress
 
-All 140 DLC recordings (70 English and 70 Ukrainian) are generated, downloaded, and enabled in the game. The initial quota failures are retained in previousAttempts for audit; successful recordings were not regenerated.
+All 146 DLC recordings (73 English and 73 Ukrainian-version) are enabled in the game.
+The ledger tracks the updated briefings for the air-defense crossings and the new television inserts.
 
 When episode 12 moved to Kaliningrad, lines 0 and 1 in both languages were
 trimmed to remove the old city references. The generation ledger retains the

@@ -174,7 +174,7 @@
         },
         "MIG31": {
             "name": "МіГ-31",
-            "description": "Перехоплювач із видовженою кабіною. У грі випускає важкі ракети."
+            "description": "Стратегічний літак операції «Світанок». Цей перехоплювач має видовжену кабіну й випускає важкі ракети."
         },
         "TU95": {
             "name": "Ту-95",
@@ -258,6 +258,7 @@
         "TYPE_KA52": "Ка-52",
         "TYPE_MI28": "Мі-28",
         "TYPE_SU47": "Су-47",
+        "TYPE_MIG31": "МіГ-31",
         "TYPE_SU57": "Су-57",
         "TYPE_HELICOPTER": "Гелікоптери",
         "TYPE_JET": "Літаки",
@@ -308,7 +309,13 @@
         "RESULT_CONTINUE": "Продовжити",
         "FINAL_TEXT_WIN": "СЛАВА УКРАЇНІ!",
         "FINAL_TEXT_LOSE": "ГЕРОЇ НЕ ВМИРАЮТЬ",
-        "REMAINING": "Ворогів у хвилі: {count}"
+        "REMAINING": "Ворогів у хвилі: {count}",
+        "ESCORT_MARKER": "VIP",
+        "ESCORT_HUD": "Міцність борту {hp}/{max} · Вихід за {seconds} с",
+        "ESCORT_WIN": "Борт VIP у безпеці",
+        "ESCORT_LOST": "Гелікоптер VIP втрачено",
+        "AIR_DEFENSE_HUD": "Без вогню · Вихід за {seconds} с",
+        "AIR_DEFENSE_WIN": "Зону ППО пройдено"
     },
     "Upgrade": {
         "TITLE": "Апгрейд",
@@ -371,6 +378,10 @@
         "VAMPIRISM_COUNTER": "Вампіризм · {count}/{total}"
     },
     "Voices": {
+        "ESCORT_OBJECTIVE": "Супроводьте гелікоптер VIP",
+        "AIR_DEFENSE_OBJECTIVE": "Пролетіть зону С-400 без вогню",
+        "AIR_DEFENSE_RECORD": "Рекорд проходу: залишилося {health}% здоров’я",
+        "ESCORT_BEST_KILLS": "Рекорд супроводу: збито {count}",
         "TITLE": "Операція «Світанок»",
         "UKRAINE_MAP": "Карта України",
         "MISSIONS": [

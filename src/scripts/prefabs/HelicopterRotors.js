@@ -12,6 +12,7 @@ const ROTORS = {
     ],
     '3': [
         { x: 68, y: 5, radius: 66, depth: 3, blades: 5, speed: 42 },
+        { x: 193, y: 17, radius: 13, depth: 13, blades: 3, speed: -48, tail: true },
     ],
     '4': [
         { x: 64, y: 8, radius: 64, depth: 3, blades: 5, speed: 42 },
@@ -52,18 +53,28 @@ export class HelicopterRotors extends Phaser.GameObjects.Graphics {
         this.clear();
 
         for (const rotor of helicopter.rotorConfig ?? ROTORS[helicopter.frame.name]) {
+            const { radius, depth, blades, speed, tail } = rotor;
             const x = (rotor.normalized ? rotor.x * helicopter.width / ACTOR_ART_DENSITY : rotor.x)
                 - helicopter.displayOriginX / ACTOR_ART_DENSITY;
             const y = (rotor.normalized ? rotor.y * helicopter.height / ACTOR_ART_DENSITY : rotor.y)
                 - helicopter.displayOriginY / ACTOR_ART_DENSITY;
-            this.fillStyle(0xbac9c7, 0.16);
-            this.fillEllipse(x, y, rotor.radius * 2, rotor.depth * 2);
-            this.lineStyle(1.5, 0x35433f, 0.75);
-            for (let blade = 0; blade < rotor.blades; blade++) {
-                const angle = this._elapsed * rotor.speed + blade * Math.PI * 2 / rotor.blades;
-                this.lineBetween(x, y, x + Math.cos(angle) * rotor.radius, y + Math.sin(angle) * rotor.depth);
+            this.fillStyle(0xbac9c7, tail ? 0.22 : 0.16);
+            this.fillEllipse(x, y, radius * 2, depth * 2);
+            for (let blade = 0; blade < blades; blade++) {
+                const angle = this._elapsed * speed + blade * Math.PI * 2 / blades;
+                const tipX = x + Math.cos(angle) * radius;
+                const tipY = y + Math.sin(angle) * depth;
+                if (tail) {
+                    this.lineStyle(4, 0x24312e, 0.92).lineBetween(x, y, tipX, tipY);
+                    this.lineStyle(1.8, 0xd2ded8, 0.93).lineBetween(x, y, tipX, tipY);
+                } else {
+                    this.lineStyle(1.5, 0x35433f, 0.75).lineBetween(x, y, tipX, tipY);
+                }
             }
-            this.fillStyle(0x35433f, 0.9).fillCircle(x, y, 2);
+            this.fillStyle(0x35433f, 0.9).fillCircle(x, y, tail ? 3 : 2);
+            if (tail) {
+                this.fillStyle(0xd2ded8, 0.95).fillCircle(x, y, 1.5);
+            }
         }
     }
 }

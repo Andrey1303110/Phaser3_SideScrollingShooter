@@ -8,10 +8,10 @@ export const INFO_CATALOGS = {
         ...['SU27', 'MIG29', 'SU25', 'SU34'].map((id, index) => ({
             id, texture: ENEMIES.JET.texture, frame: String(index + 1),
         })),
-        ...['MIG31', 'TU95', 'TU160', 'TU22'].map((id, index) => ({
-            id, texture: ENEMIES.STRATEGIC_JET.texture, frame: String(index + 1),
+        ...['TU95', 'TU160', 'TU22'].map((id, index) => ({
+            id, texture: ENEMIES.STRATEGIC_JET.texture, frame: ENEMIES.STRATEGIC_JET.frames[index],
         })),
-        ...['FPV', 'KA52', 'MI28', 'SU47', 'SU57'].map(id => ({
+        ...['FPV', 'KA52', 'MI28', 'SU47', 'SU57', 'MIG31'].map(id => ({
             id, texture: ENEMIES[id].texture, frame: ENEMIES[id].frame,
             damage: ENEMIES[id].contactDamage,
         })),

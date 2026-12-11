@@ -22,5 +22,11 @@
         "language": "en",
         "text": "He’s pulling towards the food bag. But the equipment is ready, so you can both claim to be right. Intercept the real relay’s escorts at Pskov. Its replies should reveal the next backup node.",
         "voice": "Khadija"
+    },
+    {
+        "image": "skobeeva",
+        "voice": "Alicia",
+        "language": "en",
+        "text": "And now, Pskov. We’re hearing claims that the same report played twice. We ran it twice because it was important. If you hear it a third time, that only confirms how important it was."
     }
 ]

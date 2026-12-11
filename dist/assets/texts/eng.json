@@ -174,7 +174,7 @@
         },
         "MIG31": {
             "name": "MiG-31",
-            "description": "Interceptor with a long tandem cockpit. In the game it launches heavy missiles."
+            "description": "Daybreak’s strategic aircraft. This interceptor has a long tandem cockpit and launches heavy missiles."
         },
         "TU95": {
             "name": "Tu-95",
@@ -258,6 +258,7 @@
         "TYPE_KA52": "Ka-52",
         "TYPE_MI28": "Mi-28",
         "TYPE_SU47": "Su-47",
+        "TYPE_MIG31": "MiG-31",
         "TYPE_SU57": "Su-57",
         "TYPE_HELICOPTER": "Helicopters",
         "TYPE_JET": "Jets",
@@ -308,7 +309,13 @@
         "RESULT_CONTINUE": "Continue",
         "FINAL_TEXT_WIN": "GLORY TO UKRAINE!",
         "FINAL_TEXT_LOSE": "HEROES DON'T DIE!",
-        "REMAINING": "Enemies left in wave: {count}"
+        "REMAINING": "Enemies left in wave: {count}",
+        "ESCORT_MARKER": "VIP",
+        "ESCORT_HUD": "VIP hull {hp}/{max} · Exit in {seconds}s",
+        "ESCORT_WIN": "VIP reached safety",
+        "ESCORT_LOST": "VIP helicopter lost",
+        "AIR_DEFENSE_HUD": "Hold fire · Exit in {seconds}s",
+        "AIR_DEFENSE_WIN": "Air defense zone cleared"
     },
     "Upgrade": {
         "TITLE": "Upgrades",
@@ -371,6 +378,10 @@
         "VAMPIRISM_COUNTER": "Life steal · {count}/{total}"
     },
     "Voices": {
+        "ESCORT_OBJECTIVE": "Escort the VIP helicopter",
+        "AIR_DEFENSE_OBJECTIVE": "Cross the S-400 zone without firing",
+        "AIR_DEFENSE_RECORD": "Best crossing: {health}% health remaining",
+        "ESCORT_BEST_KILLS": "Best escort run: {count} aircraft downed",
         "TITLE": "Operation Daybreak",
         "UKRAINE_MAP": "Ukraine map",
         "MISSIONS": [

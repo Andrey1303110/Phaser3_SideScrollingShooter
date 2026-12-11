@@ -18,6 +18,10 @@
       "marta": {
         "id": "qZLtY3uKOvI5JQ6oKpEr",
         "name": "Khadija"
+      },
+      "skobeeva": {
+        "id": "BFd5oBc2DDna33pSi4Gf",
+        "name": "Alicia"
       }
     },
     "ukr": {
@@ -36,6 +40,10 @@
       "marta": {
         "id": "3HL0weH7cSeaNO5TEf03",
         "name": "Ольга Південь"
+      },
+      "skobeeva": {
+        "id": "OowtKaZH9N7iuGbsd00l",
+        "name": "Вероника С."
       }
     }
   },
@@ -237,6 +245,22 @@
     },
     {
       "lang": "eng",
+      "scene": "voices-2",
+      "index": 4,
+      "speaker": "skobeeva",
+      "text": "Colleagues, look at the screen. Those empty runways near Samara are proof that the reserves are ready. Where are the aircraft? In reserve, obviously. Now, shall we stop asking the same question?",
+      "flowId": "4nOxufhKEpYfKiCavo7x",
+      "sessionId": "tDaEkq9yaWiYmc9nvf3H",
+      "generationId": "IYU6g2RDONh80MiKKfoW",
+      "status": "completed",
+      "duration": 13.514013605442177,
+      "requestedCredits": 97,
+      "credits": 97,
+      "file": "src/assets/voices/eng/voices-2/4.mp3",
+      "validatedDurationSeconds": 13.514
+    },
+    {
+      "lang": "eng",
       "scene": "voices-3",
       "index": 0,
       "speaker": "daryna",
@@ -345,15 +369,16 @@
       "scene": "voices-4",
       "index": 3,
       "speaker": "commander",
-      "text": "Then we fly on your schedule and intercept the patrols covering that transmission. Check the eastern channel afterwards. I need to know whether the request arrived, not just see a quiet screen.",
-      "sessionId": "KX77DEB7xfcbTqSbUcCi",
-      "generationId": "CzXJa6CSa25hkqfTraSf",
+      "text": "Marta is aboard the Ukrainian transport with the receiver. Escort her helicopter through the Perm sector. Watch for drones coming straight at the transport. We need that recording and everyone on board.",
+      "sessionId": "srG6wp8Y8s23dsDotY5f",
+      "generationId": "hA1wFgXqQC180nOS69xv",
       "status": "completed",
-      "requestedCredits": 193,
-      "credits": 192.99999999999997,
-      "duration": 12.399455782312925,
+      "requestedCredits": 101,
+      "credits": 101,
+      "duration": 12.585215419501134,
       "file": "src/assets/voices/eng/voices-4/3.mp3",
-      "validatedDurationSeconds": 12.46
+      "flowId": "uvcw2oNTyESlgNgUxwDM",
+      "validatedDurationSeconds": 12.585
     },
     {
       "lang": "eng",
@@ -525,15 +550,16 @@
       "scene": "voices-7",
       "index": 3,
       "speaker": "commander",
-      "text": "The decision to investigate was mine. Now we fly to the Tula relay with Marta’s check and no shortcuts. When evidence is missing, say so. Everyone made it back. We have a chance to do better.",
-      "sessionId": "sUTZmBbe8ooI4zJ5yYF3",
-      "generationId": "1T5xnoOUzlHR7cbQQr9c",
+      "text": "The automatic batteries over Tula are firing at decoys. We need a live reply from the relay. If the dragon breathes fire, Kontur will know who’s there and cut the channel. Keep the receiver running, dodge the missiles and get clear.",
+      "sessionId": "8dgUEBmyVgO6PUbcJ8DU",
+      "generationId": "THWi54ClsDx3xxxrHywm",
       "status": "completed",
-      "requestedCredits": 191,
-      "credits": 191,
-      "duration": 15.51092970521542,
+      "requestedCredits": 116.00000000000001,
+      "credits": 116.00000000000001,
+      "duration": 15.418049886621315,
       "file": "src/assets/voices/eng/voices-7/3.mp3",
-      "validatedDurationSeconds": 15.569
+      "flowId": "DvW9SnIgexShset5SOGR",
+      "validatedDurationSeconds": 15.418
     },
     {
       "lang": "eng",
@@ -594,6 +620,22 @@
       "duration": 11.609977324263038,
       "file": "src/assets/voices/eng/voices-8/3.mp3",
       "validatedDurationSeconds": 11.677
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-8",
+      "index": 4,
+      "speaker": "skobeeva",
+      "text": "And now, Pskov. We’re hearing claims that the same report played twice. We ran it twice because it was important. If you hear it a third time, that only confirms how important it was.",
+      "flowId": "E51vNWRG5oBUwfpKEeOo",
+      "sessionId": "djTadLUdh2qMUOmTUVG0",
+      "generationId": "WLPBmOs2FuYP2WkPJiOC",
+      "status": "completed",
+      "duration": 12.72453514739229,
+      "requestedCredits": 91.5,
+      "credits": 91.5,
+      "file": "src/assets/voices/eng/voices-8/4.mp3",
+      "validatedDurationSeconds": 12.725
     },
     {
       "lang": "eng",
@@ -705,15 +747,16 @@
       "scene": "voices-10",
       "index": 3,
       "speaker": "commander",
-      "text": "We launch after one last communications check. Daryna, report immediately if that copy moves to another route. This time we know what to watch for. We won’t leave them another way to start over.",
-      "sessionId": "TuSsWljDBN2RqEl1HFf1",
-      "generationId": "ngvFVqJ7SXrxITe3A2L4",
+      "text": "Daryna is on the transport this time, tracking the backup queue. Escort her out of the Irkutsk sector. Some of their helicopters are firing guided missiles at her. Intercept those first.",
+      "sessionId": "lyNmRHgMD5MgYmlBqc0n",
+      "generationId": "ye6D6grGYRksovdEJQey",
       "status": "completed",
-      "requestedCredits": 194,
-      "credits": 194,
-      "duration": 12.910294784580499,
+      "requestedCredits": 93,
+      "credits": 93,
+      "duration": 12.027936507936507,
       "file": "src/assets/voices/eng/voices-10/3.mp3",
-      "validatedDurationSeconds": 12.983
+      "flowId": "pEzUQKVZm9YOOjXezz6a",
+      "validatedDurationSeconds": 12.028
     },
     {
       "lang": "eng",
@@ -825,22 +868,16 @@
       "scene": "voices-12",
       "index": 3,
       "speaker": "commander",
-      "text": "Then we intercept the group covering the overloaded node. Marta, check the receiver when we return; it rattled on landing yesterday. The dragon blames your spoon, but I’ve already found mine.",
-      "sessionId": "OmjtBE1IWK1f5na4L2vD",
-      "generationId": "SmUg7VLxM7jCOTDCP8on",
+      "text": "Kaliningrad’s batteries are firing in salvos. We have one chance to record the route to Ryazan before the network switches again. Keep the dragon’s fire and lightning quiet. Dodge the missiles until we’re out of the sector.",
+      "sessionId": "gTrm2hh1EyDZAmLpR4ze",
+      "generationId": "6qN2tjjbEPu7jpjYTpM0",
       "status": "completed",
-      "requestedCredits": 191,
-      "previousAttempts": [
-        {
-          "sessionId": "sKEkmk2fKbpY2AnfuslL",
-          "generationId": "rhtnC4FkcoWW1Ofjqwy9",
-          "status": "failed",
-          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 191 credits are required for this request."
-        }
-      ],
-      "credits": 191,
-      "duration": 13.049614512471654,
-      "file": "src/assets/voices/eng/voices-12/3.mp3"
+      "requestedCredits": 111.5,
+      "credits": 111.5,
+      "duration": 13.839092970521541,
+      "file": "src/assets/voices/eng/voices-12/3.mp3",
+      "flowId": "FQd2NwAgAUMaErQGK54T",
+      "validatedDurationSeconds": 13.839
     },
     {
       "lang": "eng",
@@ -869,22 +906,16 @@
       "scene": "voices-13",
       "index": 1,
       "speaker": "commander",
-      "text": "Understood. The team is tired, but the equipment is ready. Please don’t add targets during the sortie unless it’s essential. We can finish this if we save enough strength for the last two sectors.",
-      "sessionId": "akrYovfT6OPtH8KNrDC8",
-      "generationId": "A1WAuCifzsi13OmGsbKl",
+      "text": "Our intelligence officer is aboard the transport with the last confirmed coordinates. Get her through the Ryazan sector. The pilot will change altitude twice. Follow the helicopter and keep the drones and guided missiles off it.",
+      "sessionId": "4UZWPaXPzYf4ZDPcBbWZ",
+      "generationId": "f9T4eeYpYT18SpK61yi6",
       "status": "completed",
-      "requestedCredits": 196,
-      "previousAttempts": [
-        {
-          "sessionId": "8Q7chw1tDTeijuYUtSIB",
-          "generationId": "HcxqS8awrebdNBNeTEV7",
-          "status": "failed",
-          "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 196 credits are required for this request."
-        }
-      ],
-      "credits": 196,
-      "duration": 11.981496598639456,
-      "file": "src/assets/voices/eng/voices-13/1.mp3"
+      "requestedCredits": 114.00000000000001,
+      "credits": 114.00000000000001,
+      "duration": 14.86077097505669,
+      "file": "src/assets/voices/eng/voices-13/1.mp3",
+      "flowId": "R8dhm3m0YLehzSpHmwvg",
+      "validatedDurationSeconds": 14.861
     },
     {
       "lang": "eng",
@@ -1010,6 +1041,22 @@
       "duration": 12.26013605442177,
       "file": "src/assets/voices/eng/voices-14/3.mp3",
       "validatedDurationSeconds": 12.33
+    },
+    {
+      "lang": "eng",
+      "scene": "voices-14",
+      "index": 4,
+      "speaker": "skobeeva",
+      "text": "Let’s be clear, dear colleagues. If Yaroslavl stopped answering, it was because there was nothing left to discuss. Silence, in this case, is the most definitive answer. We’ll be right back.",
+      "flowId": "r493xXklM5JyRKN9L9UJ",
+      "sessionId": "p1vHPmJmIfvhFGbULwjX",
+      "generationId": "e4UUOJHbM444UFoXDQLC",
+      "status": "completed",
+      "duration": 11.517097505668934,
+      "requestedCredits": 94.5,
+      "credits": 94.5,
+      "file": "src/assets/voices/eng/voices-14/4.mp3",
+      "validatedDurationSeconds": 11.517
     },
     {
       "lang": "eng",
@@ -1490,6 +1537,22 @@
     },
     {
       "lang": "ukr",
+      "scene": "voices-2",
+      "index": 4,
+      "speaker": "skobeeva",
+      "text": "Коллеги, внимание на экран. Пустые полосы под Самарой доказывают, что резервы готовы. Где самолёты? В резерве, разумеется. Давайте не будем задавать один и тот же вопрос.",
+      "flowId": "Y1Gbq0dLyYqm2BeWcCo5",
+      "sessionId": "N0pytLYTzjVQ0j3kBCMb",
+      "generationId": "tOWkccDCHi01Wo4SztMv",
+      "status": "completed",
+      "duration": 13.514013605442177,
+      "requestedCredits": 85.00000000000001,
+      "credits": 85.00000000000001,
+      "file": "src/assets/voices/ukr/voices-2/4.mp3",
+      "validatedDurationSeconds": 13.514
+    },
+    {
+      "lang": "ukr",
       "scene": "voices-3",
       "index": 0,
       "speaker": "daryna",
@@ -1647,22 +1710,16 @@
       "scene": "voices-4",
       "index": 3,
       "speaker": "commander",
-      "text": "Тоді виходимо за вашим розкладом. Перехоплюємо патрулі, поки вони прикривають передачу. Після бою перевірте східний канал: хочу знати, чи дійшов туди запит, а не просто бачити тихий екран.",
-      "sessionId": "jEZQVlarbZT2PAVGpPuD",
-      "generationId": "AGMShhqcWFXhHQOff5Bo",
+      "text": "Марта на борту нашого транспортного гелікоптера разом із приймачем. Проведи її борт через Пермський сектор. Стеж за дронами, які йдуть просто на гелікоптер. Нам потрібен і запис, і всі, хто на борту.",
+      "sessionId": "vUfdb1SjuEnNhWO3p1ZG",
+      "generationId": "C1ardTS3kfKDw3R1cOJb",
       "status": "completed",
-      "requestedCredits": 188,
-      "previousAttempts": [
-        {
-          "sessionId": "7GlosKndUSIX1q85UziY",
-          "generationId": "L2xCm9bEGPtDQSNh4Qto",
-          "status": "failed",
-          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 188 credits are required for this request."
-        }
-      ],
-      "credits": 188,
-      "duration": 13.096054421768708,
-      "file": "src/assets/voices/ukr/voices-4/3.mp3"
+      "requestedCredits": 99.50000000000001,
+      "credits": 99.50000000000001,
+      "duration": 13.606893424036281,
+      "file": "src/assets/voices/ukr/voices-4/3.mp3",
+      "flowId": "pMxLGOZFlBIN5ZUYXijS",
+      "validatedDurationSeconds": 13.607
     },
     {
       "lang": "ukr",
@@ -1911,22 +1968,16 @@
       "scene": "voices-7",
       "index": 3,
       "speaker": "commander",
-      "text": "Рішення йти на перевірку було моїм. Тепер летимо до тульського ретранслятора з перевіркою Марти й без коротких шляхів. Якщо даних бракує, так і кажемо. Усі повернулися — маємо шанс зробити краще.",
-      "sessionId": "ZaIxEzTeqUR6j3XZA6Sy",
-      "generationId": "t6DGQYKsxeDElU1gI9B3",
+      "text": "Автоматичні батареї над Тулою стріляють по приманках. Нам потрібна жива відповідь ретранслятора. Якщо дракон видихне полум’я, «Контур» упізнає нас і обірве зв’язок. Тримай приймач увімкненим, ухиляйся від ракет і виходь із сектора.",
+      "sessionId": "vDxzhJ3w7yo9Oah6N2ju",
+      "generationId": "Fh7iVnNNROsse7qsGIZp",
       "status": "completed",
-      "requestedCredits": 195,
-      "previousAttempts": [
-        {
-          "sessionId": "V3aNDKYYoZcQtu2MEzNo",
-          "generationId": "lRFRq8Cj6SAfoNX35zVm",
-          "status": "failed",
-          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 195 credits are required for this request."
-        }
-      ],
-      "credits": 195.00000000000003,
-      "duration": 13.978412698412699,
-      "file": "src/assets/voices/ukr/voices-7/3.mp3"
+      "requestedCredits": 115.5,
+      "credits": 115.5,
+      "duration": 17.08988662131519,
+      "file": "src/assets/voices/ukr/voices-7/3.mp3",
+      "flowId": "XdFvfpV4swin95GTEC6U",
+      "validatedDurationSeconds": 17.09
     },
     {
       "lang": "ukr",
@@ -2015,6 +2066,22 @@
       "credits": 196,
       "duration": 14.117732426303855,
       "file": "src/assets/voices/ukr/voices-8/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-8",
+      "index": 4,
+      "speaker": "skobeeva",
+      "text": "А теперь Псков. Нам тут говорят, что один и тот же доклад прозвучал дважды. Повторили, потому что это важно. Если услышите в третий раз, значит, доклад исключительно важный.",
+      "flowId": "Xh4u5pgNLaSgAlLYfyis",
+      "sessionId": "zOtEmPknHKhnNR0pd4Nl",
+      "generationId": "BNxToPAaMdWMtiEquUSh",
+      "status": "completed",
+      "duration": 11.609977324263038,
+      "requestedCredits": 86.5,
+      "credits": 86.5,
+      "file": "src/assets/voices/ukr/voices-8/4.mp3",
+      "validatedDurationSeconds": 11.61
     },
     {
       "lang": "ukr",
@@ -2175,22 +2242,16 @@
       "scene": "voices-10",
       "index": 3,
       "speaker": "commander",
-      "text": "Вилітаємо після останньої перевірки зв’язку. Дарино, якщо копія спробує втекти іншим маршрутом, доповідай одразу. Цього разу ми знаємо, за чим дивитися, і не залишимо їм запасного початку.",
-      "sessionId": "5Shsl2EODNfRUL6CEPBB",
-      "generationId": "7DuUyKlSozgYZEz6EjG0",
+      "text": "Цього разу на борту Дарина. Вона відстежує резервну чергу. Виведи її гелікоптер з Іркутського сектора. Ворожі гелікоптери пускають по ній керовані ракети. Перехоплюй їх насамперед.",
+      "sessionId": "CcMeoJ1dTTjI47JJQSD7",
+      "generationId": "zaFiTFgwg0AeS65tUq7W",
       "status": "completed",
-      "requestedCredits": 188,
-      "previousAttempts": [
-        {
-          "sessionId": "nO43Wpj5SLsOYuS4jD6T",
-          "generationId": "px3zqIFARNSQRlU6lM3s",
-          "status": "failed",
-          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 188 credits are required for this request."
-        }
-      ],
-      "credits": 188,
-      "duration": 12.585215419501134,
-      "file": "src/assets/voices/ukr/voices-10/3.mp3"
+      "requestedCredits": 89.99999999999999,
+      "credits": 89.99999999999999,
+      "duration": 12.910294784580499,
+      "file": "src/assets/voices/ukr/voices-10/3.mp3",
+      "flowId": "Ox01rG8bJXjdQdkbQdQK",
+      "validatedDurationSeconds": 12.91
     },
     {
       "lang": "ukr",
@@ -2351,22 +2412,16 @@
       "scene": "voices-12",
       "index": 3,
       "speaker": "commander",
-      "text": "Тоді перехоплюємо групу, яка прикриває перевантажений вузол. Марто, після повернення сама перевіриш приймач: він учора дзенькнув на посадці. Дракон удає, що це була ваша ложка, але я свою вже знайшов.",
-      "sessionId": "7LmLnCe49lJUyHkpxVub",
-      "generationId": "AFkio4uiOhuYFedjAYDn",
+      "text": "Батареї Калінінграда стріляють залпами. Маємо один шанс записати маршрут до Рязані, поки мережа знову не перемкнулася. Обійдемося без полум’я й блискавок. Ухиляйся від ракет, доки не вийдемо із сектора.",
+      "sessionId": "4SpXiKXDogy7bYpf6nvk",
+      "generationId": "3r0COJqJAkAlCWY5H4aj",
       "status": "completed",
-      "requestedCredits": 200,
-      "previousAttempts": [
-        {
-          "sessionId": "XZErpJ2XgtedhIMt5zAa",
-          "generationId": "XF4hJou5ym5w79wI4qbj",
-          "status": "failed",
-          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 200 credits are required for this request."
-        }
-      ],
-      "credits": 200,
-      "duration": 13.978412698412699,
-      "file": "src/assets/voices/ukr/voices-12/3.mp3"
+      "requestedCredits": 101,
+      "credits": 101,
+      "duration": 14.489251700680272,
+      "file": "src/assets/voices/ukr/voices-12/3.mp3",
+      "flowId": "rzQswd2o0N20b2TycDCK",
+      "validatedDurationSeconds": 14.489
     },
     {
       "lang": "ukr",
@@ -2395,22 +2450,16 @@
       "scene": "voices-13",
       "index": 1,
       "speaker": "commander",
-      "text": "Прийняв. Команда втомлена, але спорядження готове. Прошу не додавати цілей під час вильоту без крайньої потреби. Доведемо цю справу до кінця, якщо збережемо сили на останні два райони.",
-      "sessionId": "t4mUF4rBMLYDxjhzRCrR",
-      "generationId": "XpwYMgwiplvAbziyp5XA",
+      "text": "Наша офіцерка розвідки на борту транспортного гелікоптера з останніми підтвердженими координатами. Проведи її через Рязанський сектор. Пілот двічі змінить висоту. Тримайся борту й перехоплюй дрони та керовані ракети.",
+      "sessionId": "r5eRpjMS1kVMBtoWmLeP",
+      "generationId": "6W95RJXxvAn4XnL22V3F",
       "status": "completed",
-      "requestedCredits": 184,
-      "previousAttempts": [
-        {
-          "sessionId": "wkakhMM4I2xBzzrkKXVn",
-          "generationId": "xQcXl7Go0tCjJKjwr3T0",
-          "status": "failed",
-          "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 184 credits are required for this request."
-        }
-      ],
-      "credits": 184,
-      "duration": 12.445895691609977,
-      "file": "src/assets/voices/ukr/voices-13/1.mp3"
+      "requestedCredits": 108,
+      "credits": 108,
+      "duration": 14.953650793650795,
+      "file": "src/assets/voices/ukr/voices-13/1.mp3",
+      "flowId": "phTEOhUSJeq5NmSOnH3c",
+      "validatedDurationSeconds": 14.954
     },
     {
       "lang": "ukr",
@@ -2543,6 +2592,22 @@
       "credits": 179,
       "duration": 11.842176870748299,
       "file": "src/assets/voices/ukr/voices-14/3.mp3"
+    },
+    {
+      "lang": "ukr",
+      "scene": "voices-14",
+      "index": 4,
+      "speaker": "skobeeva",
+      "text": "Давайте сразу договоримся, уважаемые коллеги. Если Ярославль перестал отвечать, значит, обсуждать больше нечего. Молчание в данном случае и есть самый убедительный ответ. Продолжим после рекламы.",
+      "flowId": "BF5yl8skJEAAIpHaXDCp",
+      "sessionId": "GyHOnWUVXJfjLB9VIuvV",
+      "generationId": "K4TrmqKZxstihTWALaMa",
+      "status": "completed",
+      "duration": 18.436643990929706,
+      "requestedCredits": 97.50000000000001,
+      "credits": 97.50000000000001,
+      "file": "src/assets/voices/ukr/voices-14/4.mp3",
+      "validatedDurationSeconds": 18.437
     },
     {
       "lang": "ukr",
