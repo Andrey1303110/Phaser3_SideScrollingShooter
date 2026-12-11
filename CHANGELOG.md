@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.4
+
+- Align bridge traffic with the road in Dnipro, Henichesk, and Vinnytsia. Move the Donetsk beacon onto the slag heap’s tower.
+- Give waterfronts a clearer shoreline and bluer water, especially in Luhansk. Lower the skyline in cities without water, and raise Lviv’s tower and add a blinking beacon.
+- Redraw the fireball at twice the resolution, soften its opacity, and align it with the particle effect.
+- Help fighters, including the Su-47 and Su-57, climb above the dragon before launching missiles.
+- Show the percentage of damage the dragon takes in the workshop. The first defense upgrade reduces it to 97%, and each subsequent upgrade reduces the remaining damage by another 3%.
+- Add all campaign and Operation Daybreak maps and enemy types to endless survival once the expansion unlocks.
+
 ## 2.1.3
 
 - Reduce haze over city waterfronts so reflections and moving ripples are clearer.

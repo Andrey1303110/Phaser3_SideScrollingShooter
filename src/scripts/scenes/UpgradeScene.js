@@ -291,7 +291,8 @@ export class UpgradeScene extends CommonScene {
             button.setEnabled(button.active);
             const current = this._formatAbilityValue(key, this.model.getAbilityValue(key));
             const next = this._formatAbilityValue(key, this.model.getUpgradedAbilityValue(key));
-            const label = this.statsText[key].setText(`${current} → ${next} · ${this._getText(TEXT_KEYS.LEVEL_TEXT).trim()} ${level}`);
+            const displayedLevel = key === 'defense' ? level - 1 : level;
+            const label = this.statsText[key].setText(`${current} → ${next} · ${this._getText(TEXT_KEYS.LEVEL_TEXT).trim()} ${displayedLevel}`);
             label.setScale(Math.min(1, button.statTextWidth / label.width));
         }
     }

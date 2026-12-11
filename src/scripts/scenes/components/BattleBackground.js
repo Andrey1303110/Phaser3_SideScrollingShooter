@@ -43,12 +43,23 @@ function findLowSunPosition(source, { width, height }) {
     return best;
 }
 
-export function preloadBattleBackground(scene, mission) {
-    const city = VOICES_CITIES[mission - 1];
-    if (!city) {
-        return null;
+export function selectBattleBackground(scene) {
+    const { index, isDlc, isUnlim, difficultyLevel = index } = scene.info;
+    if (isUnlim) {
+        const campaignCount = CAMPAIGN_LEVELS.length;
+        const voicesCount = scene.model.canFlyVoices(1) ? VOICES_CITIES.length : 0;
+        const pick = Phaser.Math.Between(1, campaignCount + voicesCount);
+        if (pick > campaignCount) {
+            const level = pick - campaignCount;
+            return { level, city: VOICES_CITIES[level - 1] };
+        }
+        return { level: pick };
     }
+    return { level: index, difficultyLevel, city: isDlc && VOICES_CITIES[index - 1] };
+}
 
+export function preloadBattleBackground(scene, { city }) {
+    if (!city) return;
     const texture = 'voices-city-' + city;
     if (!scene.textures.exists(texture)) {
         scene.load.image(texture, './assets/sprites/voices/' + city + '.png');
@@ -57,11 +68,11 @@ export function preloadBattleBackground(scene, mission) {
 }
 
 export class BattleBackground {
-    constructor(scene, { index, isUnlim, difficultyLevel = index, velocity }, cityTexture) {
-        const level = isUnlim ? Phaser.Math.Between(1, CAMPAIGN_LEVELS.length) : index;
+    constructor(scene, { level, difficultyLevel = level }, cityTexture) {
         const atmosphere = LEVEL_BACKGROUNDS[level - 1];
-        const city = cityTexture ?? resourceKey.background(isUnlim ? level : difficultyLevel);
-        this.speed = velocity;
+        const city = cityTexture ?? resourceKey.background(difficultyLevel);
+        this.speed = scene.info.velocity;
+        this.cityDrop = BattleWater.hasWater(city) ? 0 : 0.055;
         this.cityLife = new BattleCity(scene, city, atmosphere.sky);
         const cityLayer = BattleWater.prepareTexture(scene, city, this.cityLife.texture);
         this.sky = scene.add.image(0, 0, atmosphere.sky).setOrigin(0).setDepth(-7);
@@ -85,7 +96,7 @@ export class BattleBackground {
             const { x, heightRatio } = atmosphere.lowSun
                 ? findLowSunPosition(scene.textures.get(city).getSourceImage(), screenData)
                 : { x: screenData.width * 0.7, heightRatio: 0.19 };
-            this.celestialHeight = heightRatio;
+            this.celestialHeight = heightRatio + (atmosphere.lowSun ? this.cityDrop : 0);
             this.celestialBody = scene.add.image(x, 0, atmosphere.celestial).setDepth(-6);
         }
         this.layout();
@@ -97,8 +108,10 @@ export class BattleBackground {
             const size = screenData.height * 0.17;
             this.celestialBody.setDisplaySize(size, size).setY(screenData.height * this.celestialHeight);
         }
+        this.layers[1].sprite.setY(screenData.height * this.cityDrop);
         for (const { sprite, textureHeight } of this.layers) {
-            sprite.setSize(screenData.width, screenData.height).setTileScale(screenData.height / textureHeight);
+            sprite.setSize(screenData.width, screenData.height - sprite.y)
+                .setTileScale(screenData.height / textureHeight);
         }
         this.water?.update(0);
         this.cityLife.update(this.layers[1].sprite, 0);

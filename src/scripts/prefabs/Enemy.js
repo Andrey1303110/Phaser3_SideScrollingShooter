@@ -1,6 +1,6 @@
 import { TIMING } from '../timing';
 import { screenData } from "../Utils";
-import { CAMPAIGN_LEVELS, DLC_LEVELS, ENEMIES } from "../constants";
+import { CAMPAIGN_LEVELS, DLC_LEVELS, ENEMIES, WEAPONS } from "../constants";
 import { MovableObject } from "./MovableObject";
 import { HelicopterRotors } from "./HelicopterRotors";
 import { HelicopterFlight } from "./HelicopterFlight";
@@ -104,7 +104,7 @@ export class Enemy extends MovableObject {
             if (this.body.velocity.y !== 0) {
                 this.body.setVelocity(this.velocity, 0);
             }
-            if (this.texture.key === ENEMIES.JET.texture) {
+            if (this.weapon.texture === WEAPONS.MISSILE.texture) {
                 this._tryAttackClimb(time);
             }
         }
@@ -112,15 +112,15 @@ export class Enemy extends MovableObject {
 
     _tryAttackClimb(time) {
         const { player } = this.scene;
+        // These missiles dip after launch, so aim to reach slightly above the player.
+        const target = Math.max(screenData.top + this.body.halfHeight, player.y - 40);
         if (time < this._nextClimbCheck || !player.active || this.x > screenData.right
-            || this.x - player.x < this.displayWidth / 2 || this.y - player.y < 24) {
+            || this.x - player.x < this.displayWidth / 2 || this.y - target < 12) {
             return;
         }
         this._nextClimbCheck = time + Phaser.Math.Between(600, 950);
         if (Phaser.Math.Between(1, 100) <= 80) {
-            // These missiles dip after launch, so aim to reach slightly above the player.
-            const top = screenData.top + this.body.halfHeight;
-            this._evade(Math.max(top, player.y - 40, this.y - 155), time);
+            this._evade(Math.max(target, this.y - 155), time);
         }
     }
 

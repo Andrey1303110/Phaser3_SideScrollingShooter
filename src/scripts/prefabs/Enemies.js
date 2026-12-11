@@ -16,11 +16,13 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         this.countMax = this.scene.info.isUnlim ? Infinity : this.scene.info.enemies;
         this.remaining = this.countMax;
         this.createdCount = 0;
-        const { index, isDlc, difficultyLevel = index } = scene.info;
+        const { index, isDlc, isUnlim, difficultyLevel = index } = scene.info;
+        this.includeDlc = isUnlim && scene.model.canFlyVoices(1);
+        this.endlessRoster = [];
         this.roster = isDlc ? createDlcRoster(index, this.countMax,
             Object.keys(ENEMIES).filter(key => !ENEMIES[key].dlcOnly && ENEMIES[key].entryLevel <= difficultyLevel)) : null;
         this.stopped = false;
-        if (isDlc) {
+        if (isDlc || this.includeDlc) {
             this.motorAudio = new FpvMotorAudio(scene, this);
         }
         this.timer = this.scene.time.addEvent({
@@ -70,7 +72,8 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
             return;
         }
 
-        const enemy = Enemy.generate(this.scene, this.fires, this.roster?.[this.createdCount]);
+        const type = this.includeDlc ? this._nextEndlessType() : this.roster?.[this.createdCount];
+        const enemy = Enemy.generate(this.scene, this.fires, type);
         enemy.setScale(enemy.scaleX * GAME_ACTOR_SCALE_MULTIPLIER);
         if (lanes > 1) {
             const laneHeight = screenData.height * 0.8 / lanes;
@@ -84,6 +87,13 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         this.add(enemy);
         enemy.move(this);
         this.createdCount++;
+    }
+
+    _nextEndlessType() {
+        if (!this.endlessRoster.length) {
+            this.endlessRoster = Phaser.Utils.Array.Shuffle(Object.keys(ENEMIES));
+        }
+        return this.endlessRoster.pop();
     }
 
     onEnemyRemoved() {

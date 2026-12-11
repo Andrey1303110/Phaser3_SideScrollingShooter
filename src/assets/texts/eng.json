@@ -233,10 +233,10 @@
         "CONTROLS_BODY": "In Settings, choose a fixed joystick, floating joystick, or arrows. The floating joystick appears where you touch the left half of the screen. Drag from that spot to move. Hold the right button to fire while moving.\n\nEnable auto-fire to shoot after every reload. You can adjust the opacity of the movement controls and fire button separately. Play in landscape orientation.\n\nTap the pause icon to pause, resume, restart or leave a level. In dialogue, the arrow button skips the current line.",
         "MODES_TAB": "Modes",
         "MODES_TITLE": "Campaign or endless survival",
-        "MODES_BODY": "Campaign: survive waves across {levels} locations. Completing a mission unlocks the next one; completed missions can be replayed.\n\nSurvival: an endless stream of enemies. Stay alive and beat your high score. Purchased upgrades and the skills unlocked in your chosen campaign branch carry over.\n\nFire destroys aircraft and intercepts missiles. Missiles drain health; colliding with an aircraft is fatal. A new attempt starts at full health.",
+        "MODES_BODY": "Campaign: survive waves across {levels} locations. Completing a mission unlocks the next one; completed missions can be replayed.\n\nSurvival: an endless stream of enemies. Stay alive and beat your high score. Purchased upgrades and the skills unlocked in your chosen campaign branch carry over. Once Operation Daybreak unlocks, survival includes maps and enemies from both campaigns.\n\nFire destroys aircraft and intercepts missiles. Missiles drain health; colliding with an aircraft is fatal. A new attempt starts at full health.",
         "UPGRADES_TAB": "Progress",
         "UPGRADES_TITLE": "Turn points into upgrades",
-        "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In the campaign, points also grant experience: each new player level gives one crystal.\n\nSpend crystals in Upgrades to increase health, fireball speed or dragon defense, or to shorten reload time. Each upgrade changes its stat by {percent}%. Dragon defense starts at 100% and reduces incoming damage as it increases. Your dragon matures as all four upgrades reach each five-level milestone. Its final form unlocks when all four upgrades reach level 30.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save."
+        "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In the campaign, points also grant experience: each new player level gives one crystal.\n\nSpend crystals in Upgrades to increase health, fireball speed or dragon defense, or to shorten reload time. Each upgrade changes its stat by {percent}%. The dragon starts by taking 100% of incoming damage. The first defense upgrade lowers that to 97%. Your dragon matures as you upgrade all four stats and takes its final form after 29 upgrades to each stat.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save."
     },
     "Campaign": {
         "TOTAL_CASUALTIES_DRONES": "DRONES:",
@@ -315,7 +315,7 @@
         "HEALTH_TITLE": "Health",
         "RELOAD_TITLE": "Reload time (milliseconds)",
         "VELOCITY_TITLE": "Speed (m/s)",
-        "DEFENSE_TITLE": "Dragon defense",
+        "DEFENSE_TITLE": "Damage taken",
         "LEVEL_TEXT": "Level",
         "BOTTOM_DESCRIPTION": "Each upgrade improves its stat by {percent}%"
     },

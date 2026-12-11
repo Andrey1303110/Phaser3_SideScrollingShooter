@@ -192,7 +192,7 @@ export class BattleCity {
         this.time = 0;
         this.daylight = sky === TEXTURE_KEYS.SKY_DAY;
         this.graphics = scene.add.graphics().setDepth(-2.9);
-        this.parts = new BattleCityParts(scene, texture, this.details.cranes ?? [], this.details.flags ?? []);
+        this.parts = new BattleCityParts(scene, texture, this.details);
         this.texture = this.parts.texture;
         this.smoke = [];
         if (this.details.smoke) {
@@ -213,7 +213,7 @@ export class BattleCity {
         }
     }
 
-    _moveSmoke(start, tileWidth, tileCount, scale, visibleWidth) {
+    _moveSmoke(start, tileWidth, tileCount, scale, cityY, visibleWidth) {
         for (const puff of this.smoke) {
             const { x, y, width, height, phase, duration, wind, size, frame, sprites, depth } = puff;
             const age = (this.time / duration + phase) % 1;
@@ -227,7 +227,7 @@ export class BattleCity {
                 const visible = i < tileCount && px > -spread && px < visibleWidth + spread;
                 if (visible) {
                     sprites[i] ??= this.scene.add.image(0, 0, this.smokeKey, frame).setDepth(depth);
-                    sprites[i].setVisible(true).setPosition(px * scale, (y - rise) * scale)
+                    sprites[i].setVisible(true).setPosition(px * scale, cityY + (y - rise) * scale)
                         .setDisplaySize(spread * scale * 1.18, spread * scale)
                         .setAlpha(density * (this.daylight ? 0.75 : 0.67));
                 } else {
@@ -246,9 +246,9 @@ export class BattleCity {
         // Treat each effect as part of the city tile, including effects that spill over its edges.
         const start = -city.tilePositionX - width;
         const copies = Math.ceil((visibleWidth + 140 - start) / width);
-        graphics.clear().setScale(scale);
-        this._moveSmoke(start, width, copies, scale, visibleWidth);
-        this.parts.drawCranes(graphics, start, width, copies, scale, time, daylight);
+        graphics.clear().setScale(scale).setY(city.y);
+        this._moveSmoke(start, width, copies, scale, city.y, visibleWidth);
+        this.parts.drawCranes(graphics, start, width, copies, scale, city.y, time, daylight);
         for (let copy = 0; copy < copies; copy++) {
             const offset = start + copy * width;
             if (offset + width < -140 || offset > visibleWidth + 140) continue;

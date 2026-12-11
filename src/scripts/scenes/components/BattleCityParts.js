@@ -1,16 +1,27 @@
 // Lift the moving pieces out of the painted skyline so the sky shows through as they move.
 export class BattleCityParts {
-    constructor(scene, texture, cranes, flags) {
+    constructor(scene, texture, { cranes = [], flags = [], tower }) {
         this.scene = scene;
         this.cranes = [];
         this.texture = texture;
-        if (!cranes.length && !flags.length) return;
+        if (!cranes.length && !flags.length && !tower) return;
 
         const source = scene.textures.get(texture).getSourceImage();
         this.texture = texture + '-scenery';
         const skyline = scene.textures.createCanvas(this.texture, source.width, source.height);
         const context = skyline.getContext();
         context.drawImage(source, 0, 0);
+        if (tower) {
+            const { left, right, top, ledge, base, lift } = tower;
+            const width = right - left;
+            const upperHeight = ledge - top;
+            const lowerHeight = base - ledge;
+            context.clearRect(left, top - lift, width, base - top + lift);
+            context.drawImage(source, left, top, width, upperHeight,
+                left, top - lift, width, upperHeight);
+            context.drawImage(source, left, ledge, width, lowerHeight,
+                left, ledge - lift, width, lowerHeight + lift);
+        }
         for (const [x, y, length, height] of flags) {
             context.clearRect(x, y - 4, length + 4, height + 10);
         }
@@ -56,7 +67,7 @@ export class BattleCityParts {
         context.closePath();
     }
 
-    drawCranes(graphics, firstX, tileWidth, tileCount, scale, time, daylight) {
+    drawCranes(graphics, firstX, tileWidth, tileCount, scale, cityY, time, daylight) {
         for (const [index, crane] of this.cranes.entries()) {
             const { pivot: [x, y], tip, lift, key, origin, images } = crane;
             const cycle = time * (0.77 + index * 0.05) + index * 1.6;
@@ -75,7 +86,7 @@ export class BattleCityParts {
                 image.setVisible(copy < tileCount);
                 if (copy >= tileCount) return;
                 const offset = firstX + tileWidth * copy;
-                image.setPosition((offset + x) * scale, y * scale).setScale(scale).setRotation(angle);
+                image.setPosition((offset + x) * scale, cityY + y * scale).setScale(scale).setRotation(angle);
                 graphics.lineStyle(1.15, daylight ? 0x99bac8 : 0x7285a4, 0.89);
                 graphics.lineBetween(offset + pulley, pulleyY, offset + pulley + hookDrift, hookY);
                 graphics.fillStyle(daylight ? 0x547989 : 0x9d7963, 0.92);

@@ -6,7 +6,7 @@ import { Player } from '../prefabs/Player';
 import { Enemies } from '../prefabs/Enemies';
 import { Boom } from '../prefabs/Boom';
 import { SCENE_NAMES, DEPTH_LAYERS, EVENTS, LEVEL_SCORE_MULTIPLIER, WEAPONS, ENEMIES, LEVEL_HI_SCORES_SEPARATOR, GAME_ACTOR_SCALE_MULTIPLIER, JOYSTICK_GAP, JOYSTICK_RADIUS } from '../constants';
-import { BattleBackground, preloadBattleBackground } from './components/BattleBackground';
+import { BattleBackground, preloadBattleBackground, selectBattleBackground } from './components/BattleBackground';
 import { BattleSkills } from './components/BattleSkills';
 import { BattleControls } from './components/BattleControls';
 import { ExperienceHud, paintHudFrame } from './components/ExperienceHud';
@@ -28,7 +28,9 @@ export class GameScene extends CommonScene {
     init(data) {
         super.init();
 
-        this.info = { ...data };
+        const { backgroundRetry, ...info } = data;
+        this.info = info;
+        this._backgroundSelection = backgroundRetry;
         this._player = null;
         this._currentLevelScene = this.info.index;
         this._currentScore = 0;
@@ -46,8 +48,9 @@ export class GameScene extends CommonScene {
 
     preload() {
         super.preload();
-        const { index, isDlc } = this.info;
-        this._cityTexture = isDlc && this.model.canFlyVoices(index) ? preloadBattleBackground(this, index) : null;
+        this._backgroundSelection ??= selectBattleBackground(this);
+        this._cityTexture = this.info.isDlc && !this.model.canFlyVoices(this.info.index)
+            ? null : preloadBattleBackground(this, this._backgroundSelection);
     }
 
     create() {
@@ -56,7 +59,7 @@ export class GameScene extends CommonScene {
             return;
         }
         const retry = () => {
-            return this.scene.restart(this.info);
+            return this.scene.restart({ ...this.info, backgroundRetry: this._backgroundSelection });
         };
         const proceed = () => {
             this._cityTexture = null;
@@ -70,7 +73,7 @@ export class GameScene extends CommonScene {
 
     _createBattle() {
 
-        this._background = new BattleBackground(this, this.info, this._cityTexture);
+        this._background = new BattleBackground(this, this._backgroundSelection, this._cityTexture);
         this._createPlayer();
         this._createHealthBar();
         this._enemies = new Enemies(this);
@@ -357,7 +360,7 @@ export class GameScene extends CommonScene {
         if ((!aircraft || target.category === 'drone') && this.skills.blockHit()) {
             return;
         }
-        const damage = (aircraft ? target.contactDamage : target.damage) / this.model.player.defense;
+        const damage = (aircraft ? target.contactDamage : target.damage) * this.model.player.defense;
         const shakeMagnitude = damage * 2 / this._player.maxHealth * 0.05;
         const duration = TIMING.GAME_SCENE.ON_PLAYER_HIT_DURATION_MS;
         const color = [255, 0, 0];

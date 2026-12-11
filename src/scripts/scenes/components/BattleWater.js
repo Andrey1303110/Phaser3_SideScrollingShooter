@@ -1,7 +1,7 @@
 // First open-water row in each city texture, below the shoreline and bridge piers.
 const WATERLINE = {
     bg1: 371, bg2: 407, bg4: 411, bg5: 400, bg6: 424, bg7: 413,
-    bg9: 401, bg10: 410, bg12: 446, bg13: 408, bg14: 406, bg15: 430,
+    bg9: 401, bg10: 410, bg12: 446, bg13: 408, bg14: 387, bg15: 430,
     'voices-city-irkutsk': 317,
     'voices-city-kaliningrad': 310,
     'voices-city-kazan': 291,
@@ -73,6 +73,10 @@ function drawFountain(graphics, x, y, time) {
 }
 
 export class BattleWater {
+    static hasWater(texture) {
+        return Object.hasOwn(WATERLINE, texture);
+    }
+
     static prepareTexture(scene, texture, cityTexture) {
         const waterline = WATERLINE[texture];
         if (waterline === undefined) {
@@ -86,23 +90,30 @@ export class BattleWater {
         const context = water.getContext();
         context.drawImage(source, 0, 0);
 
-        // Tone down the painted veil around the shore while retaining the brightest reflections.
+        // Preserve the city lights and reflections while cooling the painted water below the shore.
+        const luhansk = texture === 'bg14';
         const start = waterline - Math.round(height * 0.095);
         const peakStart = waterline - Math.round(height * 0.025);
         const peakEnd = waterline + Math.round(height * 0.022);
-        const end = waterline + Math.round(height * 0.21);
-        const band = context.getImageData(0, start, width, end - start);
+        const shadeEnd = waterline + Math.round(height * 0.21);
+        const tintStart = waterline - height * (luhansk ? 0.027 : 0.012);
+        const band = context.getImageData(0, start, width, height - start);
         const { data } = band;
-        for (let y = start; y < end; y++) {
-            const blend = Math.min(1, (y - start) / (peakStart - start), (end - y) / (end - peakEnd));
-            const shade = 0.53 * blend * blend * (3 - 2 * blend);
+        for (let y = start; y < height; y++) {
+            const blend = Math.max(0, Math.min(1, (y - start) / (peakStart - start),
+                (shadeEnd - y) / (shadeEnd - peakEnd)));
+            const shade = (luhansk ? 0.64 : 0.46) * blend * blend * (3 - 2 * blend);
+            const tint = (luhansk ? 0.91 : 0.58) * Math.min(1, Math.max(0, (y - tintStart) / (height * 0.037)));
             const rowEnd = (y - start + 1) * width * 4;
             for (let i = rowEnd - width * 4; i < rowEnd; i += 4) {
-                const light = (0.21 * data[i] + 0.72 * data[i + 1] + 0.07 * data[i + 2]) / 255;
-                const tone = 1 - shade * (1 - light ** 2);
-                data[i] *= tone;
-                data[i + 1] *= tone;
-                data[i + 2] *= tone;
+                const light = 0.21 * data[i] + 0.72 * data[i + 1] + 0.07 * data[i + 2];
+                const brightness = light / 255;
+                const tone = 1 - shade * (1 - brightness ** 2);
+                const mix = tint * (1 - brightness ** 2);
+                const waterLight = light * tone;
+                data[i] = data[i] * tone * (1 - mix) + waterLight * 0.55 * mix;
+                data[i + 1] = data[i + 1] * tone * (1 - mix) + (waterLight * 1.22 + 10) * mix;
+                data[i + 2] = data[i + 2] * tone * (1 - mix) + (waterLight * 1.63 + 23) * mix;
             }
         }
         context.putImageData(band, 0, start);
@@ -121,6 +132,7 @@ export class BattleWater {
         this.graphics = scene.add.graphics().setDepth(-3);
         this.city = city;
         this.fountain = texture === 'bg6' ? FOUNTAIN : null;
+        this.rippleContrast = texture === 'bg14' ? 0.48 : 0.32;
         this.time = 0;
         const { width, height } = city.displayFrame;
         const random = new Phaser.Math.RandomDataGenerator([texture]);
@@ -198,8 +210,11 @@ export class BattleWater {
                 if (crestX < -length || crestX > visibleWidth + length) continue;
                 const gleam = (1 + Math.sin(wave)) * 0.5;
                 const crestY = y + Math.sin(wave) * 1.4;
-                graphics.fillStyle(0xc3e9ff, 0.24 * gleam * gleam);
-                graphics.fillEllipse(crestX, crestY, length * (0.65 + gleam * 0.5), thickness, 8);
+                const crestWidth = length * (0.65 + gleam * 0.5);
+                graphics.fillStyle(0x143b63, this.rippleContrast * 0.55 * gleam);
+                graphics.fillEllipse(crestX, crestY + thickness, crestWidth, thickness, 8);
+                graphics.fillStyle(0xa9e1ff, this.rippleContrast * gleam * gleam);
+                graphics.fillEllipse(crestX, crestY, crestWidth, thickness, 8);
             }
             if (this.fountain) {
                 const x = offset + this.fountain.x;

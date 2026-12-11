@@ -421,7 +421,8 @@ export class GameModel {
     }
 
     _abilityMultiplier(key) {
-        return 1 + (key === 'reload' ? -UPGRADE_MULTIPLIER : UPGRADE_MULTIPLIER);
+        const decreases = key === 'reload' || key === 'defense';
+        return 1 + (decreases ? -UPGRADE_MULTIPLIER : UPGRADE_MULTIPLIER);
     }
 
     upgradePlayerAbility(key) {

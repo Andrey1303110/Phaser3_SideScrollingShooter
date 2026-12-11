@@ -34,6 +34,9 @@ export class Fire extends MovableObject {
         super(data);
 
         this._weaponTexture = data.texture;
+        this._coreAlpha = data.texture === TEXTURE_KEYS.FIRE
+            ? (this.scene.model.highGraphics ? 0.42 : 0.8) : 1;
+        this.setAlpha(this._coreAlpha);
         this.homing = data.homing;
         this._guidanceAge = 0;
         this._particleSettings = data.particlesSetting;
@@ -51,8 +54,8 @@ export class Fire extends MovableObject {
 
     _animateEmergence(depth) {
         this.setDepth(depth).setAlpha(0);
-        this._emitter?.setDepth(depth);
-        this._emergeTween = this.scene.tweens.add({ targets: this, alpha: 1, duration: 90 });
+        this._emitter?.setDepth(depth + 0.01);
+        this._emergeTween = this.scene.tweens.add({ targets: this, alpha: this._coreAlpha, duration: 90 });
     }
 
     move(){
@@ -141,6 +144,8 @@ export class Fire extends MovableObject {
         const angle = CAMPAIGN_SKILL_BALANCE.doubleFireAngle * this._spreadDirection;
         const dx = Math.cos(angle), dy = Math.sin(angle);
         this.rotation = angle;
+        const coreOffset = this.displayWidth * 0.13;
+        this._emitter?.followOffset.set(dx * coreOffset, dy * coreOffset);
         this.body.setVelocity(dx * this.velocity * 0.3, dy * this.velocity * 0.3);
         this.body.setAcceleration(dx * this.acceleration, dy * this.acceleration);
     }
