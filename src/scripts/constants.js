@@ -707,7 +707,7 @@ export const DLC_LEVELS = [
     {
         index: 15,
         difficultyLevel: 15,
-        enemies: 5,
+        enemies: 300,
         enemiesDelay: 2850,
         velocity: 4,
         helicopter: {

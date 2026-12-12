@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.1
+
+- Restore 300 enemy aircraft in the Moscow finale.
+
 ## 2.4.0
 
 - Use one Daybreak encounter configuration for mission cards and enemy spawns. Mission 1 features FPV drones, Mi-28N and Ka-50, and later combat missions add Su-47 and Su-57.

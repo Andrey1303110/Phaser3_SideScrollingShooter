@@ -3,7 +3,7 @@
 Daybreak uses its own aircraft roster, with the MiG-31 as its sole strategic aircraft.
 The main campaign's strategic aircraft are the Tu-95, Tu-160 and Tu-22M. Endless
 mode combines both rosters once Daybreak is unlocked. Mission 1 has 15 targets,
-and the Moscow finale has five. Missions 4, 10 and 13 use timed VIP escorts
+and the Moscow finale has 300. Missions 4, 10 and 13 use timed VIP escorts
 with additional attackers assigned to the transport. Missions 7 and 12 are silent
 air-defense crossings. The attack timings below are base values. FPV windup,
 DLC helicopter aim and launch intervals, and DLC jet salvo intervals are reduced by
