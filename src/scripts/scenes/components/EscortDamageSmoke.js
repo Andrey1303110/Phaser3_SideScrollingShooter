@@ -1,7 +1,12 @@
 const TEXTURE = 'escort_damage_smoke';
 const FRAME_SIZE = 64;
-const LIGHT_SMOKE_MS = 2000;
-const LIGHT_SMOKE_CYCLE_MS = 4900;
+const SMOKE_CYCLE_MS = 4900;
+const SMOKE_STAGES = [
+    { frame: 'light', activeMs: 2000, frequency: 105, lifespan: { min: 800, max: 1220 }, endScale: 0.62, opacity: 0.62 },
+    { frame: 'light', activeMs: 3100, frequency: 78, lifespan: { min: 950, max: 1450 }, endScale: 0.76, opacity: 0.72 },
+    { frame: 'medium', activeMs: 4150, frequency: 55, lifespan: { min: 1100, max: 1720 }, endScale: 0.95, opacity: 0.78 },
+    { frame: 'dense', activeMs: SMOKE_CYCLE_MS, frequency: 36, lifespan: { min: 1300, max: 2040 }, endScale: 1.16, opacity: 0.84 },
+];
 
 const CLOUD_LOBES = [
     [31, 33, 29, 0.75], [23, 26, 19, 0.53], [40, 22, 16, 0.5], [44, 38, 18, 0.55], [23, 44, 16, 0.45],
@@ -11,9 +16,9 @@ function prepareSmokeTexture(textures) {
     if (textures.exists(TEXTURE)) {
         return;
     }
-    const texture = textures.createCanvas(TEXTURE, FRAME_SIZE * 2, FRAME_SIZE);
+    const frames = [['light', '174,181,187'], ['medium', '97,101,109'], ['dense', '32,35,40']];
+    const texture = textures.createCanvas(TEXTURE, FRAME_SIZE * frames.length, FRAME_SIZE);
     const ctx = texture.getContext();
-    const frames = [['light', '174,181,187'], ['dense', '32,35,40']];
     for (const [index, [name, color]] of frames.entries()) {
         const offset = index * FRAME_SIZE;
         texture.add(name, 0, offset, 0, FRAME_SIZE, FRAME_SIZE);
@@ -34,33 +39,38 @@ export class EscortDamageSmoke {
         prepareSmokeTexture(scene.textures);
         this.aircraft = aircraft;
         this.startedAt = elapsed;
-        this.critical = false;
+        this.stage = SMOKE_STAGES[0];
         this.emitter = scene.add.particles(0, 0, TEXTURE, this._config()).setDepth(aircraft.depth + 0.02);
     }
 
     _config() {
-        const { aircraft, critical } = this;
+        const { aircraft, stage } = this;
         return {
             follow: aircraft,
             followOffset: { x: aircraft.displayWidth * 0.3, y: -aircraft.displayHeight * 0.18 },
-            frame: critical ? 'dense' : 'light',
-            frequency: critical ? 46 : 105,
-            lifespan: critical ? { min: 1050, max: 1760 } : { min: 800, max: 1220 },
-            speedX: critical ? { min: -99, max: -55 } : { min: -84, max: -46 },
+            frame: stage.frame,
+            frequency: stage.frequency,
+            lifespan: stage.lifespan,
+            speedX: { min: -84, max: -46 },
             speedY: { min: -34, max: -16 },
             rotate: { min: 0, max: 360 },
-            scale: critical ? { start: 0.24, end: 0.8 } : { start: 0.2, end: 0.62 },
-            alpha: { start: critical ? 0.72 : 0.62, end: 0 },
+            scale: { start: 0.2, end: stage.endScale },
+            alpha: { start: stage.opacity, end: 0 },
         };
     }
 
-    setCritical() {
-        this.critical = true;
+    setDamage(hits, elapsed) {
+        const stage = SMOKE_STAGES[Math.min(hits, SMOKE_STAGES.length) - 1];
+        if (stage === this.stage) {
+            return;
+        }
+        this.stage = stage;
+        this.startedAt = elapsed;
         this.emitter.setConfig(this._config()).start();
     }
 
     update(elapsed) {
-        if (this.critical || (elapsed - this.startedAt) % LIGHT_SMOKE_CYCLE_MS < LIGHT_SMOKE_MS) {
+        if ((elapsed - this.startedAt) % SMOKE_CYCLE_MS < this.stage.activeMs) {
             this.emitter.start();
         } else {
             this.emitter.stop();

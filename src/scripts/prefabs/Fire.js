@@ -75,13 +75,13 @@ export class Fire extends MovableObject {
     move(){
         if (this.groundFlight) {
             this.groundFlight.launch();
-            this._playLaunchSound();
             this._addMissileTrail();
             return;
         }
         if (this.homing) {
             const target = this.attackTarget ?? this.scene.player;
-            this._heading = target.active ? Math.atan2(target.y - this.y, target.x - this.x) : Math.PI;
+            const point = this.attackTarget?.body?.center ?? target;
+            this._heading = target.active ? Math.atan2(point.y - this.y, point.x - this.x) : Math.PI;
             this.body.setAcceleration(0, 0);
             this._playLaunchSound();
             this._updateHoming(0);
@@ -94,6 +94,11 @@ export class Fire extends MovableObject {
 
         if (this._spreadDirection !== 1) {
             this._playLaunchSound();
+        }
+        if (this.attackTarget?.active) {
+            this._launchTowardTarget(this.attackTarget.body.center);
+            this._addMissileTrail();
+            return;
         }
         this.body.setAccelerationX(this.acceleration);
 
@@ -121,8 +126,12 @@ export class Fire extends MovableObject {
         if (this.active && this.homing) {
             this._updateHoming(delta);
         }
-        if (this.active) {
-            this.groundFlight?.update(delta);
+        if (this.active && this.groundFlight) {
+            const wasAiming = this.groundFlight.isAiming;
+            this.groundFlight.update(delta);
+            if (wasAiming && !this.groundFlight.isAiming) {
+                this._playLaunchSound();
+            }
         }
         if (this.active && this._spreadDirection) {
             this.rotation = Math.atan2(this.body.velocity.y, this.body.velocity.x);
@@ -138,7 +147,8 @@ export class Fire extends MovableObject {
         }
         const target = this.attackTarget ?? this.scene.player;
         if (guidanceDelta && target.active) {
-            this._heading = steerAngle(this._heading, Math.atan2(target.y - this.y, target.x - this.x),
+            const point = this.attackTarget?.body?.center ?? target;
+            this._heading = steerAngle(this._heading, Math.atan2(point.y - this.y, point.x - this.x),
                 this.homing.turnRate * guidanceDelta / 1000);
         }
         const dx = Math.cos(this._heading), dy = Math.sin(this._heading);
@@ -171,6 +181,17 @@ export class Fire extends MovableObject {
         this._emitter?.followOffset.set(dx * coreOffset, dy * coreOffset);
         this.body.setVelocity(dx * this.velocity * 0.3, dy * this.velocity * 0.3);
         this.body.setAcceleration(dx * this.acceleration, dy * this.acceleration);
+    }
+
+    _launchTowardTarget({ x, y }) {
+        const heading = Math.atan2(y - this.y, x - this.x);
+        const dx = Math.cos(heading);
+        const dy = Math.sin(heading);
+        const speed = Math.abs(this.body.velocity.x) || Math.abs(this.velocity) * 0.3;
+        const acceleration = Math.abs(this.acceleration);
+        this.body.setVelocity(dx * speed, dy * speed);
+        this.body.setAcceleration(dx * acceleration, dy * acceleration);
+        this.rotation = heading - Math.PI;
     }
 
     _rocketMove() {
@@ -245,20 +266,22 @@ export class Fire extends MovableObject {
     }
 
     _drawGroundExhaust() {
-        const { phase } = this.groundFlight;
-        const turning = phase === 'turn';
+        const boosting = this.groundFlight.phase === 'boost';
+        this._missileFlame.clear();
+        if (this._emitter) {
+            this._emitter.emitting = boosting;
+        }
+        if (!boosting) {
+            return;
+        }
         const throttle = this.body.velocity.length() / this.maxSpeed;
         const flicker = 1 + Math.sin(this.scene.time.now * 0.085) * 0.12;
-        const length = (phase === 'boost' ? 24 + throttle * 16 : turning ? 7 : 10 + throttle * 12) * flicker;
-        const width = turning ? 1.5 : phase === 'boost' ? 5 : 3.5;
+        const length = (24 + throttle * 16) * flicker;
+        const width = 5;
         const [hot, fringe] = this._particleSettings.tint;
-        if (this._emitter) {
-            this._emitter.emitting = !turning;
-        }
-        this._missileFlame.clear()
-            .fillStyle(fringe, 0.24).fillEllipse(length * 0.36, 0, length * 1.1, width * 2.6)
-            .fillStyle(hot, turning ? 0.46 : 0.82).fillTriangle(-2, -width, length, 0, -2, width)
-            .fillStyle(0xffffff, turning ? 0.55 : 0.94).fillTriangle(-2, -width * 0.44, length * 0.66, 0, -2, width * 0.44);
+        this._missileFlame.fillStyle(fringe, 0.24).fillEllipse(length * 0.36, 0, length * 1.1, width * 2.6)
+            .fillStyle(hot, 0.82).fillTriangle(-2, -width, length, 0, -2, width)
+            .fillStyle(0xffffff, 0.94).fillTriangle(-2, -width * 0.44, length * 0.66, 0, -2, width * 0.44);
     }
 
     _addParticles(settings, texture) {

@@ -11,6 +11,7 @@ import { BattleSkills } from './components/BattleSkills';
 import { BattleEscort } from './components/BattleEscort';
 import { BattleAirDefense } from './components/BattleAirDefense';
 import { BattleControls } from './components/BattleControls';
+import { MoscowVictory } from './components/MoscowVictory';
 import { ExperienceHud, paintHudFrame } from './components/ExperienceHud';
 import { CommonScene } from './CommonScene';
 import { UI, uiText, createButton } from '../ui';
@@ -22,6 +23,10 @@ import { onViewportResize, resizeOverlay } from '../viewport';
 
 const REMAINING_PANEL_HEIGHT = 44;
 const GROUND_MISSILE_FRAGMENT_DAMAGE = 0.5;
+const GROUND_MISSILE_MARK_BLINK_MS = 260;
+const GROUND_MISSILE_MARK_SPACING = 48;
+const MOSCOW_ANTHEM_PATH = './assets/sounds/moscow_anthem.mp3';
+const MOSCOW_ANTHEM_VOLUME = 0.09;
 
 export class GameScene extends CommonScene {
     constructor() {
@@ -41,6 +46,7 @@ export class GameScene extends CommonScene {
         this._result = null;
         this._resultLeaving = false;
         this._victorySound = null;
+        this._moscowVictory = null;
         this._remainingLabel = null;
         this._escort = null;
         this._airDefenseRun = null;
@@ -56,6 +62,11 @@ export class GameScene extends CommonScene {
         this._backgroundSelection ??= selectBattleBackground(this);
         this._cityTexture = this.info.isDlc && !this.model.canFlyVoices(this.info.index)
             ? null : preloadBattleBackground(this, this._backgroundSelection);
+        this._isMoscowMission = this.info.isDlc && !this.info.isUnlim && this._backgroundSelection.city === 'moscow';
+        if (this._isMoscowMission && this._cityTexture && !this.cache.audio.exists(SOUND_KEYS.MOSCOW_ANTHEM)) {
+            this.load.audio(SOUND_KEYS.MOSCOW_ANTHEM, MOSCOW_ANTHEM_PATH);
+            this._assetLoadReport.expect(MOSCOW_ANTHEM_PATH, () => this.cache.audio.exists(SOUND_KEYS.MOSCOW_ANTHEM));
+        }
     }
 
     create() {
@@ -67,10 +78,13 @@ export class GameScene extends CommonScene {
             return this.scene.restart({ ...this.info, backgroundRetry: this._backgroundSelection });
         };
         const proceed = () => {
-            this._cityTexture = null;
+            if (this._cityTexture && !this.textures.exists(this._cityTexture)) {
+                this._cityTexture = null;
+            }
             this._createBattle();
         };
-        if (this._assetLoadReport.show({ retry, proceed, isOptional: path => path.includes('/assets/sprites/voices/') })) {
+        const isOptional = path => path.includes('/assets/sprites/voices/') || path.endsWith(MOSCOW_ANTHEM_PATH.slice(1));
+        if (this._assetLoadReport.show({ retry, proceed, isOptional })) {
             return;
         }
         this._createBattle();
@@ -83,8 +97,11 @@ export class GameScene extends CommonScene {
         this._createHealthBar();
         if (this.info.isDlc && this.info.escort) {
             this._escort = new BattleEscort(this, this.info.escort, this._getText('ESCORT_MARKER'));
+            this._player.constrainMovement();
         }
         this._enemies = new Enemies(this, this._escort?.aircraft);
+        this._groundMissileTargetMarks = this.add.graphics().setDepth(this._player.depth + 0.02).setVisible(false);
+        this._groundMissileMarkAges = new WeakMap();
         if (this.info.airDefenseRun) {
             this._airDefenseRun = new BattleAirDefense(this, this.info.airDefenseRun, this._enemies.fires,
                 () => this._onLevelComplete(true));
@@ -119,6 +136,7 @@ export class GameScene extends CommonScene {
     }
 
     update(time, delta) {
+        this._moscowVictory?.update(delta);
         if (this._roundEnding || !this._player?.active) {
             return;
         }
@@ -126,15 +144,13 @@ export class GameScene extends CommonScene {
         this._player.move();
         this._player.shooting();
         this._updateHealthBarPosition();
+        this._updateGroundMissileTargetMarks(delta);
         this.skills.update();
         if (this._escort) {
             const seconds = this._escort.secondsLeft;
             this._escort.update(delta);
             if (seconds !== this._escort.secondsLeft) {
                 this._updateEscortHud();
-            }
-            if (this._escort.arrived) {
-                this._onLevelComplete(true);
             }
         }
         if (this._airDefenseRun) {
@@ -145,6 +161,10 @@ export class GameScene extends CommonScene {
     
     get player() {
         return this._player;
+    }
+
+    get playerLeftLimit() {
+        return this._escort?.playerLeftLimit ?? screenData.left;
     }
 
     get achievementNoticeSlot() {
@@ -163,6 +183,7 @@ export class GameScene extends CommonScene {
     _layoutBattle() {
         const { width, height, right } = screenData;
         this._background.layout();
+        this._moscowVictory?.layout();
         this.physics.world.setBounds(0, 0, width, height);
         this._player?.constrainMovement();
         this._escort?.layout();
@@ -274,11 +295,18 @@ export class GameScene extends CommonScene {
             battleCall: this.sound.add(SOUND_KEYS.BATTLE_CALL),
             battleBeat: this.sound.add(SOUND_KEYS.BATTLE_BEAT),
         };
+        if (this._isMoscowMission && this.cache.audio.exists(SOUND_KEYS.MOSCOW_ANTHEM)) {
+            this.sounds.moscowAnthem = this.sound.add(SOUND_KEYS.MOSCOW_ANTHEM);
+        }
     }
 
     _playBattleCall() {
-        const { battleCall, battleBeat } = this.sounds;
-        battleCall.once(Phaser.Sound.Events.COMPLETE, () => battleBeat.play({ volume: 0.21 }));
+        const { battleCall, battleBeat, moscowAnthem } = this.sounds;
+        if (moscowAnthem) {
+            moscowAnthem.play({ volume: MOSCOW_ANTHEM_VOLUME, loop: true });
+        } else {
+            battleCall.once(Phaser.Sound.Events.COMPLETE, () => battleBeat.play({ volume: 0.21 }));
+        }
         battleCall.play({ volume: 0.65 });
     }
 
@@ -295,15 +323,15 @@ export class GameScene extends CommonScene {
             const hit = (first, second) => this._onEscortHit(first === vip ? second : first);
             const isPursuingDrone = (first, second) => {
                 const enemy = first === vip ? second : first;
-                return enemy.category === 'drone' && enemy.attackTarget === vip;
+                return enemy.category === 'drone' && enemy.attackTarget === vip && enemy.hasEnteredScreen;
             };
             this._overlaps.push(this.physics.add.overlap(vip, this._enemies.fires, hit),
                 this.physics.add.overlap(vip, this._enemies, hit, isPursuingDrone));
         }
         const world = this.physics.world;
         const worldStep = Phaser.Physics.Arcade.Events.WORLD_STEP;
-        world.on(worldStep, this._checkMissileProximity, this);
-        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => world.off(worldStep, this._checkMissileProximity, this));
+        world.on(worldStep, this._afterPhysicsStep, this);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => world.off(worldStep, this._afterPhysicsStep, this));
     }
 
     _createOverlap(source, target) {
@@ -311,8 +339,15 @@ export class GameScene extends CommonScene {
     }
 
     _removeOverlaps() {
-        this.physics.world.off(Phaser.Physics.Arcade.Events.WORLD_STEP, this._checkMissileProximity, this);
+        this.physics.world.off(Phaser.Physics.Arcade.Events.WORLD_STEP, this._afterPhysicsStep, this);
         this._overlaps.forEach(overlap => overlap.destroy());
+    }
+
+    _afterPhysicsStep() {
+        this._checkMissileProximity();
+        if (!this._roundEnding && this._escort?.arrived) {
+            this._onLevelComplete(true);
+        }
     }
 
     _checkMissileProximity() {
@@ -321,16 +356,46 @@ export class GameScene extends CommonScene {
         }
         const missiles = this._enemies.fires.getChildren();
         // Destroying a missile removes it from the group immediately.
-        for (let i = missiles.length - 1; i >= 0 && this._player.active; i--) {
+        for (let i = missiles.length - 1; i >= 0 && !this._roundEnding && this._player.active; i--) {
             const missile = missiles[i];
-            if (missile.active && missile.body?.enable && missile.groundFlight?.passedNear(this._player.body)) {
+            const flight = missile.groundFlight;
+            const target = flight?.target;
+            if (missile.active && missile.body?.enable && target?.active && flight.passedNear(target.body)) {
                 const { x, y } = missile.body.center;
                 Boom.fragmentBurst(this, x, y);
-                this.sounds.explosion_small.play({ volume: 0.45 });
-                this._onPlayerHit(this._player, missile, GROUND_MISSILE_FRAGMENT_DAMAGE);
-                missile.setAlive(false);
+                if (target === this._player) {
+                    this.sounds.explosion_small.play({ volume: 0.45 });
+                    this._onPlayerHit(this._player, missile, GROUND_MISSILE_FRAGMENT_DAMAGE);
+                    missile.setAlive(false);
+                } else {
+                    this._onEscortHit(missile, false);
+                }
             }
         }
+    }
+
+    _updateGroundMissileTargetMarks(delta) {
+        const marks = this._groundMissileTargetMarks;
+        const missiles = this._enemies.fires.getChildren()
+            .filter(fire => fire.active && fire.groundFlight?.isAiming);
+        if (!missiles.length) {
+            marks.setVisible(false);
+            return;
+        }
+
+        const { x, y } = missiles[0].groundFlight.target.body.center;
+        const spread = (missiles.length - 1) * GROUND_MISSILE_MARK_SPACING / 2;
+        const centerX = Phaser.Math.Clamp(x, screenData.left + spread + 24, screenData.right - spread - 24);
+        marks.clear().setPosition(centerX, y).setVisible(true);
+        missiles.forEach((missile, index) => {
+            const age = (this._groundMissileMarkAges.get(missile) ?? -delta) + delta;
+            this._groundMissileMarkAges.set(missile, age);
+            const pulse = (1 + Math.cos(age / GROUND_MISSILE_MARK_BLINK_MS * Math.PI * 2)) / 2;
+            const offset = index * GROUND_MISSILE_MARK_SPACING - spread;
+            marks.lineStyle(3, 0xffbb66, 0.2 + 0.5 * pulse).strokeCircle(offset, 0, 16)
+                .lineBetween(offset, -22, offset, -12).lineBetween(offset, 12, offset, 22)
+                .lineBetween(offset - 22, 0, offset - 12, 0).lineBetween(offset + 12, 0, offset + 22, 0);
+        });
     }
 
     _onOverlap(source, target) {
@@ -341,11 +406,11 @@ export class GameScene extends CommonScene {
         if (target === this._player) {
             [source, target] = [target, source];
         }
-        if (target.x > screenData.right + target.displayWidth * 0.25) {
+        const aircraft = this._enemies.contains(target);
+        if (aircraft && !target.hasEnteredScreen) {
             return;
         }
 
-        const aircraft = this._enemies.contains(target);
         if (source === this._player) {
             this._onPlayerHit(source, target);
         } else {
@@ -412,8 +477,8 @@ export class GameScene extends CommonScene {
     }
 
     _updateEscortHud() {
-        const { integrity, config, secondsLeft } = this._escort;
-        this._remainingLabel.setText(this._getText('ESCORT_HUD')
+        const { integrity, config, secondsLeft, departing } = this._escort;
+        this._remainingLabel.setText(this._getText(departing ? 'ESCORT_EXIT_HUD' : 'ESCORT_HUD')
             .replace('{hp}', integrity).replace('{max}', config.integrity).replace('{seconds}', secondsLeft))
             .setColor(integrity <= 1 ? '#ff957a' : '#bcefff');
         this._layoutRemaining();
@@ -428,11 +493,11 @@ export class GameScene extends CommonScene {
         }
     }
 
-    _onEscortHit(target) {
+    _onEscortHit(target, explode = true) {
         if (this._roundEnding || !target.active) {
             return;
         }
-        this._destroyTarget(target);
+        this._destroyTarget(target, explode);
         const lost = this._escort.hit();
         this._updateEscortHud();
         if (lost) {
@@ -490,7 +555,8 @@ export class GameScene extends CommonScene {
     }
 
     _skillTargets() {
-        return [...this._enemies.fires.getChildren(), ...this._enemies.getChildren()]
+        const aircraft = this._enemies.getChildren().filter(enemy => enemy.hasEnteredScreen);
+        return [...this._enemies.fires.getChildren(), ...aircraft]
             .filter(target => target.active && target.body?.enable);
     }
 
@@ -576,6 +642,8 @@ export class GameScene extends CommonScene {
             return;
         }
         this._roundEnding = true;
+        this._groundMissileTargetMarks.setVisible(false);
+        this._fadeMoscowAnthem(isWin);
         this._removeOverlaps();
         this._escort?.stop();
         if (this._airDefenseRun) {
@@ -589,11 +657,28 @@ export class GameScene extends CommonScene {
         this._enemies.children.entries.forEach(enemy => enemy.stopTimer());
 
         if (isWin) {
-            this.time.delayedCall(1500, () => this._showRoundResult(true));
+            if (this._isMoscowMission && this._cityTexture) {
+                this._moscowVictory = new MoscowVictory(this, this._background.sky.texture.key, this._cityTexture);
+            }
+            const delay = this._moscowVictory ? TIMING.GAME_SCENE.MOSCOW_VICTORY_DISPLAY_MS : 1500;
+            this.time.delayedCall(delay, () => this._showRoundResult(true));
         }
         else {
             this._showRoundResult(false);
         }
+    }
+
+    _fadeMoscowAnthem(isWin) {
+        const anthem = this.sounds.moscowAnthem;
+        if (!anthem) return;
+        if (!anthem.isPlaying || !isWin) {
+            anthem.stop();
+            return;
+        }
+        this.tweens.add({
+            targets: anthem, volume: 0, duration: TIMING.GAME_SCENE.MOSCOW_ANTHEM_FADE_MS,
+            ease: 'Sine.Out', onComplete: () => anthem.stop(),
+        });
     }
 
     _showRoundResult(isWin) {
@@ -642,7 +727,13 @@ export class GameScene extends CommonScene {
                 this.time.delayedCall(TIMING.GAME_SCENE.VICTORY_SILENT_DISPLAY_MS, () => this._leaveResult());
             }
         }
-        this.tweens.add({ targets: this._result, alpha: 1, duration: 500, ease: 'Sine.Out' });
+        this.tweens.add({
+            targets: this._result, alpha: 1, duration: 500, ease: 'Sine.Out',
+            onComplete: () => {
+                this._moscowVictory?.root.destroy();
+                this._moscowVictory = null;
+            },
+        });
     }
 
     _playVictorySound() {
@@ -733,6 +824,10 @@ export class GameScene extends CommonScene {
         if (this._resultWon) {
             await this._fadeVictoryResult();
             if (!this.sys.isActive() || !this._resultLeaving) {
+                return;
+            }
+            if (this._isMoscowMission) {
+                this.scene.start(SCENE_NAMES.CREDITS);
                 return;
             }
         }

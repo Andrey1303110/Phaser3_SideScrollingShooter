@@ -12,6 +12,7 @@ export const SCENE_NAMES = {
     SETTINGS: 'Settings',
     CAMPAIGN: 'Campaign',
     GAME: 'GameScene',
+    CREDITS: 'Credits',
     UPGRADE: 'Upgrade',
     PAUSE: 'Pause',
 }
@@ -50,7 +51,6 @@ export const AUDIO_FILES = [
     SOUND_KEYS.MISSILE_LAUNCH,
     SOUND_KEYS.MISSILE_2_LAUNCH,
     SOUND_KEYS.EXPLOSION_SMALL,
-    SOUND_KEYS.ESCORT_HULL_HIT,
     SOUND_KEYS.WINGS,
     SOUND_KEYS.LOSE,
     SOUND_KEYS.WIN,
@@ -192,7 +192,7 @@ export const AIR_DEFENSE = {
             texture: TEXTURE_KEYS.S300_MISSILE,
             interceptTexture: TEXTURE_KEYS.MISSILE,
             scale: 0.48,
-            groundLaunch: { ejectSpeed: 330, turnSpeed: 120 },
+            groundLaunch: { ejectSpeed: 330, coastPauseMs: 260 },
             acceleration: 1300,
             maxSpeed: 410,
         },
@@ -207,7 +207,7 @@ export const AIR_DEFENSE = {
             texture: TEXTURE_KEYS.S400_MISSILE,
             interceptTexture: TEXTURE_KEYS.MISSILE_2,
             scale: 0.52,
-            groundLaunch: { ejectSpeed: 390, turnSpeed: 150 },
+            groundLaunch: { ejectSpeed: 390, coastPauseMs: 130, boostGuidanceFraction: 1 / 3 },
             particlesSetting: { ...MISSILE_EXHAUST, tint: [0xb0d9ff, 0x8e84ed] },
             acceleration: 2000,
             maxSpeed: 620,
@@ -228,6 +228,10 @@ export const ENEMIES = {
     FPV: { dlcOnly: true, flightType: 'fpv', category: 'drone', texture: TEXTURE_KEYS.HELICOPTER,
         frame: 'fpv', scale: 0.7, velocity: -FPV_BALANCE.speed, damage: FPV_BALANCE.damage,
         reward: FPV_BALANCE.reward, contactDamage: FPV_BALANCE.damage },
+    KA50: { dlcOnly: true, category: 'helicopter', texture: TEXTURE_KEYS.HELICOPTER,
+        contactDamage: AIRCRAFT_CONTACT_DAMAGE.helicopter,
+        frame: '2', scale: 0.9, reward: 350, speedMultiplier: 0.9, aimMinimum: 900, intervalMinimum: 3200,
+        weapon: WEAPONS.ROCKET },
     KA52: { dlcOnly: true, category: 'helicopter', texture: TEXTURE_KEYS.HELICOPTER,
         contactDamage: AIRCRAFT_CONTACT_DAMAGE.helicopter,
         rotors: [
@@ -559,7 +563,7 @@ export const DLC_LEVELS = [
         difficultyLevel: 10,
         enemies: 70,
         enemiesDelay: 2300,
-        escort: { duration: 50000, integrity: 5, attackers: ['FPV'], attackInterval: 5000, altitudes: [0.52] },
+        escort: { duration: 50000, integrity: 5, attackers: ['FPV'], attackInterval: 5000 },
         velocity: 4,
         helicopter: {
             speed: 171,
@@ -638,7 +642,7 @@ export const DLC_LEVELS = [
         difficultyLevel: 13,
         enemies: 200,
         enemiesDelay: 2100,
-        escort: { duration: 62000, integrity: 5, attackers: ['FPV', 'KA52'], attackInterval: 4300, altitudes: [0.59, 0.37] },
+        escort: { duration: 62000, integrity: 5, attackers: ['FPV', 'KA52'], attackInterval: 4300 },
         velocity: 4,
         helicopter: {
             speed: 180,
@@ -678,7 +682,7 @@ export const DLC_LEVELS = [
         difficultyLevel: 14,
         enemies: 270,
         enemiesDelay: 1900,
-        escort: { duration: 72000, integrity: 5, attackers: ['FPV', 'MI28', 'FPV', 'KA52'], attackInterval: 3500, altitudes: [0.51, 0.68, 0.34] },
+        escort: { duration: 72000, integrity: 5, attackers: ['FPV', 'MI28', 'FPV', 'KA52'], attackInterval: 3500 },
         velocity: 4,
         helicopter: {
             speed: 183,
@@ -703,7 +707,7 @@ export const DLC_LEVELS = [
     {
         index: 15,
         difficultyLevel: 15,
-        enemies: 300,
+        enemies: 5,
         enemiesDelay: 2850,
         velocity: 4,
         helicopter: {

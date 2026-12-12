@@ -92,6 +92,7 @@ export const SOUND_KEYS = Object.freeze({
     MAP_THEME: "map_theme",
     BATTLE_CALL: "battle_call",
     BATTLE_BEAT: "battle_beat",
+    MOSCOW_ANTHEM: "moscow_anthem",
     ROCKET_LAUNCH: "rocket_launch",
     UPGRADE: "upgrade",
     WIN: "win",

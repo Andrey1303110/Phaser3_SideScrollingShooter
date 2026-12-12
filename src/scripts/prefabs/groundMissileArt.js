@@ -6,7 +6,8 @@ const SKINS = {
         body: 'M 3 18 Q 9 12 32 11 H 91 L 108 14 V 22 L 91 25 H 32 Q 9 24 3 18 Z',
         fins: 'M 62 13 L 72 6 H 80 L 78 13 Z M 62 23 L 72 30 H 80 L 78 23 Z '
             + 'M 82 13 L 96 3 H 106 L 103 14 Z M 82 23 L 96 33 H 106 L 103 22 Z',
-        rudder: [100, 7, 16],
+        noseRudder: [18, 29, 7],
+        nozzleInset: 16,
         bands: [[36, 4], [86, 2]],
         metal: ['#acb3a0', '#eef0d8', '#606e62'],
         fin: '#788b6d',
@@ -17,7 +18,8 @@ const SKINS = {
         body: 'M 2 18 Q 15 10 45 10 H 109 L 125 14 V 22 L 109 26 H 45 Q 15 26 2 18 Z',
         fins: 'M 43 12 L 65 7 H 72 L 68 12 Z M 43 24 L 65 29 H 72 L 68 24 Z '
             + 'M 94 13 L 119 2 L 122 6 L 118 14 Z M 94 23 L 119 34 L 122 30 L 118 22 Z',
-        rudder: [116, 6, 15],
+        noseRudder: [22, 35, 6],
+        nozzleInset: 15,
         bands: [[51, 4], [57, 1.5], [110, 2]],
         metal: ['#6c8394', '#bccbd6', '#35465a'],
         fin: '#576f89',
@@ -55,10 +57,10 @@ function drawMissile(context, skin, deflection) {
     context.fill(fins);
     context.stroke(fins);
 
-    const [hinge, top, bottom] = skin.rudder;
+    const [hinge, tip, top] = skin.noseRudder;
     const rudders = new Path2D(
-        `M ${hinge} ${top} L ${hinge + 8} ${top + deflection} L ${hinge + 6} 14 L ${hinge} 14 Z `
-        + `M ${hinge} ${36 - top} L ${hinge + 8} ${36 - top + deflection} L ${hinge + 6} 22 L ${hinge} 22 Z`
+        `M ${hinge} 14 L ${tip} ${top + deflection} H ${tip + 3} L ${tip} 14 Z `
+        + `M ${hinge} 22 L ${tip} ${36 - top + deflection} H ${tip + 3} L ${tip} 22 Z`
     );
     context.fillStyle = skin.metal[0];
     context.fill(rudders);
@@ -86,6 +88,7 @@ function drawMissile(context, skin, deflection) {
     context.fillRect(64, 18, 14, 1);
     context.restore();
 
+    const bottom = skin.nozzleInset;
     context.fillStyle = '#26343b';
     context.fillRect(skin.width - 6, bottom - 1, 4, 38 - 2 * bottom);
     context.fillStyle = skin.metal[0];

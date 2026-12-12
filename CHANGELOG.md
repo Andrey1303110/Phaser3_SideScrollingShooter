@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0
+
+- Use one Daybreak encounter configuration for mission cards and enemy spawns. Mission 1 features FPV drones, Mi-28N and Ka-50, and later combat missions add Su-47 and Su-57.
+- Make the VIP helicopter follow the dragon with inertia and pitch. Enemies target the transport, and victory requires escorting it to the right edge after the countdown. Add escalating damage smoke and a distinct hit explosion.
+- Let the dragon fly up to the left edge outside escort missions. Enemy aircraft become vulnerable after fully entering the viewport, and missiles can be intercepted beyond the edge.
+- Rework ground missile salvos and guidance in the campaign, Daybreak and endless mode.
+- Add the Moscow mission's soundtrack and victory sequence with credits.
+
 ## 2.3.0
 
 - Turn three Daybreak episodes into VIP escort missions. Protect a Ukrainian Mi-2T with animated rotors, damage smoke, and a dedicated hull impact sound.

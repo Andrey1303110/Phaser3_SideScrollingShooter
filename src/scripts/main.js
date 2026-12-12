@@ -3,6 +3,7 @@ import initialTexts from '../assets/texts/initial_texts.json';
 import languageCatalog from '../assets/texts/languages.json';
 import { BootScene } from './scenes/BootScene';
 import { GameScene } from './scenes/GameScene';
+import { CreditsScene } from './scenes/CreditsScene';
 import { GameTypeSelect } from './scenes/GameTypeSelect';
 import { CampaignScene } from './scenes/CampaignScene';
 import { PauseScene } from './scenes/PauseScene';
@@ -57,7 +58,7 @@ const config = {
         fullscreenTarget: document.documentElement,
     },
 
-    scene: [BootScene, DisclaimerScene, SetLanguageScene, PreloadScene, GameTypeSelect, CampaignScene, GameScene, PauseScene, UpgradeScene, InfoScene, SettingsScene, AchievementsScene, AchievementNotice],
+    scene: [BootScene, DisclaimerScene, SetLanguageScene, PreloadScene, GameTypeSelect, CampaignScene, GameScene, CreditsScene, PauseScene, UpgradeScene, InfoScene, SettingsScene, AchievementsScene, AchievementNotice],
 };
 
 document.title = initialTexts.PageTitle;

@@ -1,60 +1,99 @@
 import { AIR_DEFENSE, DEPTH_LAYERS } from '../../constants';
+import { createAirDefenseSalvo } from '../../airDefenseSalvo';
 import { screenData } from '../../viewport';
 
 const WARNING_MS = 680;
-const TARGET_MARK_MS = 470;
 const CLEARANCE_MS = 3000;
+const SALVO_GAP_SCALE = 0.9;
+const MIN_MISSILE_GAP_MS = 150;
+const MAX_MISSILE_GAP_MS = 350;
 const LAUNCH_POSITIONS = [0.83, 0.46, 0.94, 0.61, 0.34, 0.73, 0.52];
+
+function runSalvoSize() {
+    const roll = Phaser.Math.Between(1, 100);
+    if (roll <= 25) {
+        return 3;
+    }
+    return roll <= 60 ? 2 : 1;
+}
 
 export class BattleAirDefense {
     constructor(scene, config, fires, onComplete) {
         this.scene = scene;
         this.fires = fires;
-        this.gaps = config.gaps;
-        const weapon = AIR_DEFENSE.dlc.weapon;
-        this.weapon = { ...weapon, maxSpeed: config.maxSpeed, groundLaunch: { ...weapon.groundLaunch, lockAtLaunch: true } };
-        this.shots = 0;
-        this.warningPosition = null;
+        this.gaps = config.gaps.map(gap => Math.round(gap * SALVO_GAP_SCALE));
+        const setRunWeapon = ({ weapon }) => ({
+            ...weapon, maxSpeed: config.maxSpeed, groundLaunch: { ...weapon.groundLaunch, lockAtLaunch: true },
+        });
+        this.weapon = setRunWeapon(AIR_DEFENSE.dlc);
+        this.alternateWeapon = setRunWeapon(AIR_DEFENSE.campaign);
+        this.salvoIndex = 0;
+        this.launchWarnings = new Set();
+        this.launchTimers = new Set();
         this.warning = scene.add.graphics().setDepth(DEPTH_LAYERS.DEFAULT + 0.2);
-        this.targetMark = scene.add.graphics().setDepth(DEPTH_LAYERS.DEFAULT - 0.01).setVisible(false)
-            .lineStyle(2, 0xffbb66, 0.82).strokeCircle(0, 0, 21)
-            .lineBetween(0, -30, 0, -16).lineBetween(0, 16, 0, 30)
-            .lineBetween(-30, 0, -16, 0).lineBetween(16, 0, 30, 0);
         this.timer = scene.time.delayedCall(config.duration, onComplete);
-        this._queueLaunch(2400);
+        this._queueSalvo(2400);
     }
 
     get secondsLeft() {
         return Math.ceil(this.timer.getRemaining() / 1000);
     }
 
-    _queueLaunch(delay) {
+    _queueSalvo(delay) {
         if (this.timer.getRemaining() <= delay + CLEARANCE_MS) {
             return;
         }
-        const position = LAUNCH_POSITIONS[this.shots % LAUNCH_POSITIONS.length];
-        this.launchTimer = this.scene.time.delayedCall(delay - WARNING_MS, () => {
-            this.warningPosition = position;
+        const index = this.salvoIndex;
+        const position = LAUNCH_POSITIONS[index % LAUNCH_POSITIONS.length];
+        const salvo = createAirDefenseSalvo(runSalvoSize(), position, this.weapon, this.alternateWeapon);
+        let launchDelay = delay;
+        const launchTimes = salvo.map((_, missileIndex) => {
+            if (missileIndex > 0) {
+                launchDelay += Phaser.Math.Between(MIN_MISSILE_GAP_MS, MAX_MISSILE_GAP_MS);
+            }
+            return launchDelay;
+        });
+        if (this.timer.getRemaining() <= launchDelay + CLEARANCE_MS) {
+            return;
+        }
+
+        const nextGap = this.gaps[index % this.gaps.length];
+        this.salvoIndex++;
+        salvo.forEach((missile, missileIndex) => {
+            this._queueMissile(launchTimes[missileIndex], missile, missileIndex === 0 ? nextGap : null);
+        });
+    }
+
+    _queueMissile(delay, missile, nextGap) {
+        this._schedule(delay - WARNING_MS, () => {
+            this.launchWarnings.add(missile);
             this.layout();
-            this.launchTimer = this.scene.time.delayedCall(WARNING_MS, () => {
-                this.warningPosition = null;
-                this.warning.clear();
-                this.fires.createGroundFire(screenData.left + screenData.width * position, this.weapon);
-                const { x, y } = this.scene.player.body.center;
-                this.targetMark.setPosition(x, y).setVisible(true);
-                this.markTimer = this.scene.time.delayedCall(TARGET_MARK_MS, () => this.targetMark.setVisible(false));
-                const gap = this.gaps[this.shots % this.gaps.length];
-                this.shots++;
-                this._queueLaunch(gap);
+            this._schedule(WARNING_MS, () => {
+                this.launchWarnings.delete(missile);
+                this.layout();
+                const { position, weapon } = missile;
+                this.fires.createGroundFire(screenData.left + screenData.width * position, weapon);
+                if (nextGap !== null) {
+                    this._queueSalvo(nextGap);
+                }
             });
         });
     }
 
+    _schedule(delay, callback) {
+        const timer = this.scene.time.delayedCall(delay, () => {
+            this.launchTimers.delete(timer);
+            callback();
+        });
+        this.launchTimers.add(timer);
+    }
+
     layout() {
-        if (this.warningPosition !== null) {
-            const x = screenData.left + screenData.width * this.warningPosition;
-            const y = screenData.bottom - 115;
-            this.warning.clear().fillStyle(0xff9a46, 0.2).fillRect(x - 8, y, 16, 115)
+        this.warning.clear();
+        const y = screenData.bottom - 115;
+        for (const { position } of this.launchWarnings) {
+            const x = screenData.left + screenData.width * position;
+            this.warning.fillStyle(0xff9a46, 0.2).fillRect(x - 8, y, 16, 115)
                 .fillStyle(0x392638, 0.9).fillTriangle(x, y - 12, x - 17, y + 20, x + 17, y + 20)
                 .lineStyle(2, 0xffbb66).strokeTriangle(x, y - 12, x - 17, y + 20, x + 17, y + 20)
                 .lineBetween(x, y - 2, x, y + 9)
@@ -64,10 +103,11 @@ export class BattleAirDefense {
 
     stop() {
         this.timer.remove();
-        this.launchTimer?.remove();
-        this.markTimer?.remove();
-        this.warningPosition = null;
+        for (const timer of this.launchTimers) {
+            timer.remove();
+        }
+        this.launchTimers.clear();
+        this.launchWarnings.clear();
         this.warning.clear();
-        this.targetMark.setVisible(false);
     }
 }

@@ -1,14 +1,14 @@
 // DLC-only encounter composition and steering math; no Phaser dependency.
-export const DLC_ENEMY_PHASES = [
-    { first: 1, weights: [65, 35, 0, 0, 0, 0] },
-    { first: 3, weights: [55, 45, 0, 0, 0, 0] },
-    { first: 6, weights: [40, 35, 25, 0, 0, 0], debut: 'MI28' },
-    { first: 9, weights: [30, 26, 24, 20, 0, 0], debut: 'SU47' },
-    { first: 10, weights: [27, 24, 21, 18, 10, 0], debut: 'MIG31' },
-    { first: 12, weights: [24, 20, 18, 14, 10, 14], debut: 'SU57' },
-    { first: 15, weights: [22, 18, 17, 15, 12, 16] },
+const DLC_ENEMY_PHASES = [
+    { first: 1, weights: { FPV: 40, MI28: 25, KA50: 35 } },
+    { first: 2, weights: { FPV: 40, MI28: 25, KA52: 35 } },
+    { first: 8, weights: { FPV: 24, MI28: 19, KA52: 21, SU47: 17, SU57: 19 } },
 ];
-export const DLC_TYPES = ['FPV', 'KA52', 'MI28', 'SU47', 'MIG31', 'SU57'];
+const DLC_ESCORT_ROSTERS = {
+    4: { weights: { FPV: 55, KA52: 45 } },
+    10: { weights: { FPV: 27, KA52: 24, MI28: 21, SU47: 18, MIG31: 10 }, debut: 'MIG31' },
+    13: { weights: { FPV: 24, KA52: 20, MI28: 18, SU47: 14, MIG31: 10, SU57: 14 } },
+};
 export const FPV_BALANCE = {
     speed: 155, approachMs: 1000, windupMs: 600, dashSpeed: 412, dashAcceleration: 760,
     dashTurnRate: Math.PI / 4, dashTurnLimit: Math.PI / 12, damage: 25, reward: 150,
@@ -32,20 +32,24 @@ export function allocateCounts(total, weights) {
     return counts;
 }
 
-function getDlcPhase(mission) {
-    return DLC_ENEMY_PHASES.filter(phase => phase.first <= mission).at(-1);
+export function getDlcEncounter({ index, enemies, escort, airDefenseRun }) {
+    if (airDefenseRun) {
+        return { counts: new Map(), escortAttacks: [] };
+    }
+    const escortPhase = escort ? DLC_ESCORT_ROSTERS[index] : undefined;
+    const phase = escortPhase ?? DLC_ENEMY_PHASES.filter(entry => entry.first <= index).at(-1);
+    const types = Object.keys(phase.weights);
+    const counts = allocateCounts(enemies, Object.values(phase.weights));
+    return {
+        counts: new Map(types.map((type, i) => [type, counts[i]]).filter(([, count]) => count > 0)),
+        debut: phase.debut,
+        escortAttacks: escort?.attackers ?? [],
+    };
 }
 
-export function getDlcEnemyCounts(mission, total) {
-    const phase = getDlcPhase(mission);
-    const counts = allocateCounts(total, phase.weights);
-    return new Map(DLC_TYPES.map((type, i) => [type, counts[i]]));
-}
-
-export function createDlcRoster(mission, total, random = Math.random) {
-    const phase = getDlcPhase(mission);
-    const pool = getDlcEnemyCounts(mission, total);
-    const debut = phase.first === mission ? phase.debut : null;
+export function createDlcRoster({ counts, debut }, random = Math.random) {
+    const pool = new Map(counts);
+    const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
     const debutCount = pool.get(debut) ?? 0;
     const debutIndex = debutCount > 0 ? Math.min(3, total - debutCount) : -1;
     const result = [];

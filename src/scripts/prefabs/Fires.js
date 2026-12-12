@@ -18,8 +18,8 @@ export class Fires extends Phaser.Physics.Arcade.Group {
         this._launch(fire, source.weapon, options?.direction ? CAMPAIGN_SKILL_BALANCE.doubleFireScale : 1);
     }
 
-    createGroundFire(x, weapon) {
-        const fire = new Fire({ ...weapon, scene: this.scene, x, y: screenData.bottom, sourceVelocity: 0 });
+    createGroundFire(x, weapon, attackTarget) {
+        const fire = new Fire({ ...weapon, scene: this.scene, x, y: screenData.bottom, sourceVelocity: 0, attackTarget });
         this._launch(fire, weapon);
     }
 

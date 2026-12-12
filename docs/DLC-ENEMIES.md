@@ -2,26 +2,25 @@
 
 Daybreak uses its own aircraft roster, with the MiG-31 as its sole strategic aircraft.
 The main campaign's strategic aircraft are the Tu-95, Tu-160 and Tu-22M. Endless
-mode combines both rosters once Daybreak is unlocked. DLC missions start with 15
-targets and reach 300 in mission 15. Missions 4, 10 and 13 use timed VIP escorts
+mode combines both rosters once Daybreak is unlocked. Mission 1 has 15 targets,
+and the Moscow finale has five. Missions 4, 10 and 13 use timed VIP escorts
 with additional attackers assigned to the transport. Missions 7 and 12 are silent
 air-defense crossings. The attack timings below are base values. FPV windup,
 DLC helicopter aim and launch intervals, and DLC jet salvo intervals are reduced by
 5% in missions 1–5, 7.5% in 6–10, and 10% in 11–15.
 
-| Missions | FPV | Ka-52 | Mi-28N | Su-47 | MiG-31 | Su-57 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1–2 | 65 | 35 | 0 | 0 | 0 | 0 |
-| 3–5 | 55 | 45 | 0 | 0 | 0 | 0 |
-| 6–8 | 40 | 35 | 25 | 0 | 0 | 0 |
-| 9 | 30 | 26 | 24 | 20 | 0 | 0 |
-| 10–11 | 27 | 24 | 21 | 18 | 10 | 0 |
-| 12–14 | 24 | 20 | 18 | 14 | 10 | 14 |
-| 15 | 22 | 18 | 17 | 15 | 12 | 16 |
+| Missions | FPV | Ka-50 | Ka-52 | Mi-28N | Su-47 | MiG-31 | Su-57 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 40 | 35 | 0 | 25 | 0 | 0 | 0 |
+| 2–3, 5–6 | 40 | 0 | 35 | 25 | 0 | 0 | 0 |
+| 8–9, 11, 14–15 | 24 | 0 | 21 | 19 | 17 | 0 | 19 |
+| 4 (escort) | 55 | 0 | 45 | 0 | 0 | 0 | 0 |
+| 10 (escort) | 27 | 0 | 24 | 21 | 18 | 10 | 0 |
+| 13 (escort) | 24 | 0 | 20 | 18 | 14 | 10 | 14 |
 
-The table applies to missions with aircraft waves. Largest remainders convert percentages to exact counts. New types introduced
-after mission 1 enter fourth in the regular roster for their debut mission.
-The rest of the order is shuffled per attempt.
+The table covers regular aircraft waves, including those in escort missions. Largest remainders convert percentages to exact counts.
+Mission cards list these aircraft and any extra attackers assigned to the transport.
+The MiG-31 enters fourth in the regular roster for mission 10. The rest of the order is shuffled per attempt.
 
 - FPV: 138px/s approach, 1000ms tracking after entry, a 600ms pause, then
   a fixed-bearing 368px/s dash. Contact damage 25, interceptable by shield;
@@ -31,7 +30,8 @@ The rest of the order is shuffled per attempt.
   pauses with the scene and is destroyed on shutdown.
 - Ka-52: 90% base helicopter speed, at least 900ms aiming and 3200ms between
   launches; reward 350. Mi-28N: 80%, 1100ms, 2800ms, reward 375.
-- Both helicopters: guided rockets at 220px/s, 45 degrees/s steering for 2500ms,
+- Ka-50 uses the campaign's Ka-50 sprite and unguided rockets.
+- Ka-52 and Mi-28N: guided rockets at 220px/s, 45 degrees/s steering for 2500ms,
   then straight flight; expire at 6000ms. Damage 35, interception reward 100.
 - Su-47: 250px/s, 2600ms salvo interval, reward 450. Su-57: 290px/s,
   2300ms salvo interval, reward 500. Both fire two ordinary jet missiles 333ms
@@ -46,14 +46,16 @@ into the sprite. Game atlases are packed at 2x logical resolution.
 Su-47 and Su-57 are named frames in `src/assets/sprites/jet.png` and its JSON.
 Ka-52, Mi-28N and FPV are named frames in `helicopter.png` and its JSON.
 
-The VIP flights take 50 seconds in Perm, 62 in Irkutsk and 72 in Ryazan. The
-transport takes five hits. Orange-tinted FPVs aim directly at it, and in the
-later missions orange-tinted helicopters launch guided missiles at it. The
-transport changes altitude once in Irkutsk and twice in Ryazan. Escort records
-use their own entries for these three episodes.
-Hull impacts use a dedicated metallic sound generated with ElevenLabs. After the
-first damaging hit, the engine emits light gray smoke for two seconds at a time.
-The fourth damaging hit switches it to continuous dense, dark smoke.
+The VIP departs after 50 seconds in Perm, 62 in Irkutsk and 72 in Ryazan. The
+escort succeeds once the transport reaches the right edge alive. The transport
+takes five hits and follows the dragon at a short distance, easing into changes
+of course and pitching with horizontal movement. The dragon's left flight
+boundary leaves space for the transport behind it. Enemy drones, aircraft and ground missiles target the
+transport. Orange-tinted aircraft are additional attackers assigned to the
+escort. Escort records use their own entries for these three episodes.
+Hull impacts use a dedicated short explosion sound. The engine emits light gray
+smoke after the first hit. The second and third hits produce thicker, longer
+plumes, and the fourth produces continuous dark smoke.
 
 Tula and Kaliningrad use 39- and 49-second crossings through S-400 fire. A ground
 marker precedes each launch. A brief targeting ring shows where the missile is

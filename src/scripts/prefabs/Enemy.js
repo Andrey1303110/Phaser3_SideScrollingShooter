@@ -64,6 +64,7 @@ export class Enemy extends MovableObject {
     }
 
     move(group) {
+        this.hasEnteredScreen = false;
         this._flightBounds = new Phaser.Geom.Rectangle();
         this._updateFlightBounds();
         const half = Math.min(this.displayHeight / 2, screenData.height / 2);
@@ -91,6 +92,11 @@ export class Enemy extends MovableObject {
         if (!this.active || !this._firesActivate) {
             return;
         }
+        if (!this.hasEnteredScreen) {
+            const { left, right, top, bottom } = this.getBounds();
+            this.hasEnteredScreen = left >= screenData.left && right <= screenData.right
+                && top >= screenData.top && bottom <= screenData.bottom;
+        }
         this._updateFlightBounds();
         if (this.category !== 'drone') {
             this._reactToFire(time);
@@ -112,11 +118,11 @@ export class Enemy extends MovableObject {
     }
 
     _tryAttackClimb(time) {
-        const { player } = this.scene;
-        // These missiles dip after launch, so aim to reach slightly above the player.
-        const target = Math.max(screenData.top + this.body.halfHeight, player.y - 40);
-        if (time < this._nextClimbCheck || !player.active || this.x > screenData.right
-            || this.x - player.x < this.displayWidth / 2 || this.y - target < 12) {
+        const attackTarget = this.attackTarget ?? this.scene.player;
+        // Aim to reach a firing position slightly above the target.
+        const target = Math.max(screenData.top + this.body.halfHeight, attackTarget.y - 40);
+        if (time < this._nextClimbCheck || !attackTarget.active || this.x > screenData.right
+            || this.x - attackTarget.x < this.displayWidth / 2 || this.y - target < 12) {
             return;
         }
         this._nextClimbCheck = time + Phaser.Math.Between(600, 950);
@@ -205,6 +211,7 @@ export class Enemy extends MovableObject {
     reset() {
         const data = Enemy.generateAttr(this.scene);
         super.reset(data.x, data.y);
+        this.hasEnteredScreen = false;
         this._setWeapon(data.config);
         this.setFrame(data.frame);
     }

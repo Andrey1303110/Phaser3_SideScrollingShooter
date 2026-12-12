@@ -68,6 +68,10 @@ export const TIMING = Object.freeze({
         ON_PLAYER_HIT_DURATION_MS: 125,
         VICTORY_EXIT_MS: 1050,
         VICTORY_SILENT_DISPLAY_MS: 2000,
+        MOSCOW_ANTHEM_FADE_MS: 650,
+        MOSCOW_VICTORY_FADE_MS: 450,
+        MOSCOW_FLAG_RISE_MS: 1750,
+        MOSCOW_VICTORY_DISPLAY_MS: 3200,
     }),
     GAME_TYPE_SELECT: Object.freeze({
         BUILD_DURATION_MS: 480,

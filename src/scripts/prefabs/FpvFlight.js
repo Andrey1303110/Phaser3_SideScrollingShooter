@@ -70,8 +70,9 @@ export class FpvFlight {
             return;
         }
         this.elapsed += delta;
+        const point = d.attackTarget?.body?.center ?? target;
         if (this.state === 'approach') {
-            const dy = target.active ? target.y - d.y : 0;
+            const dy = target.active ? point.y - d.y : 0;
             const vy = Math.max(-B.speed * 0.6, Math.min(B.speed * 0.6, dy * 2));
             d.body.setVelocity(-Math.sqrt(B.speed * B.speed - vy * vy), vy);
             if (this.elapsed >= B.approachMs) {
@@ -80,7 +81,7 @@ export class FpvFlight {
                 d.body.stop();
             }
         } else if (this.elapsed >= this.windupMs) {
-            this.launchHeading = target.active ? Math.atan2(target.y - d.y, target.x - d.x) : Math.PI;
+            this.launchHeading = target.active ? Math.atan2(point.y - d.y, point.x - d.x) : Math.PI;
             this.heading = this.launchHeading;
             this.dashSpeed = 0;
             this.state = 'dash';
@@ -92,8 +93,9 @@ export class FpvFlight {
         const { drone } = this;
         this.dashSpeed = Math.min(B.dashSpeed, this.dashSpeed + B.dashAcceleration * seconds);
         this.dashPower = this.dashSpeed / B.dashSpeed;
-        const dx = target.x - drone.x;
-        const dy = target.y - drone.y;
+        const point = drone.attackTarget?.body?.center ?? target;
+        const dx = point.x - drone.x;
+        const dy = point.y - drone.y;
         if (target.active && dx * Math.cos(this.launchHeading) + dy * Math.sin(this.launchHeading) > 0) {
             const bearing = steerAngle(this.launchHeading, Math.atan2(dy, dx), B.dashTurnLimit);
             this.heading = steerAngle(this.heading, bearing, B.dashTurnRate * seconds);

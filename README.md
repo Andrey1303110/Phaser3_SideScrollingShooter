@@ -20,3 +20,5 @@ Progress is stored locally on the device using WebView local storage. Clearing t
 Choose **About the game** in the main menu for a short guide to the story, touch controls, game modes, combat and upgrades. Swipe horizontally or tap the large tabs/arrows to change sections; drag vertically to scroll. The guide follows the selected English or Ukrainian language and adapts to different landscape screen sizes.
 
 The repository currently tracks `dist/`, and the Pages workflow publishes that directory directly. Rebuild before deploying source changes. See [REVIEW.md](REVIEW.md) for the code review, fixes and remaining limitations.
+
+The Moscow mission uses the 1977 instrumental recording of the Soviet anthem, performed by the Soviet Ministry of Defence orchestra conducted by N. Mikhailov. [Recording and provenance on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Soviet_Union_national_anthem_(instrumental),_1977.oga).

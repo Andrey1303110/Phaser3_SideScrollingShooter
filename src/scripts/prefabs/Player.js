@@ -105,9 +105,12 @@ export class Player extends MovableObject {
         const { left, right, top, bottom, width, height } = screenData;
         const insetX = Math.min(width / 2, Math.max(this.displayWidth / 1.5,
             Math.min(width * HORIZONTAL_INSET, height * 0.18)));
+        const leftInset = Math.min(width / 2, this.displayWidth * this.originX);
+        const maxX = right - insetX;
+        const minX = Math.min(maxX, Math.max(left + leftInset, this.scene.playerLeftLimit));
         // Keep the dragon inside the vertical band used to spawn enemy aircraft.
         const insetY = Math.min(height / 2, Math.max(this.displayHeight / 1.5, height * VERTICAL_INSET));
-        const x = Phaser.Math.Clamp(this.x, left + insetX, right - insetX);
+        const x = Phaser.Math.Clamp(this.x, minX, maxX);
         const y = Phaser.Math.Clamp(this.y, top + insetY, bottom - insetY);
         if (x !== this.x || y !== this.y) {
             this.setPosition(x, y);

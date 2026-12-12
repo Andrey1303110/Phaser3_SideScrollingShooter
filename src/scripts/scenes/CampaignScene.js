@@ -6,7 +6,7 @@ import { DialogBoxController } from '../classes/DialogBoxController';
 import { CAMPAIGN_LEVELS, DLC_LEVELS, DEPTH_LAYERS, SCENE_NAMES, ENEMIES } from '../constants';
 import { CommonScene } from './CommonScene';
 import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS } from '../campaignSkills';
-import { getDlcEnemyCounts } from '../dlcEnemies';
+import { getDlcEncounter } from '../dlcEnemies';
 import { UI, uiText, createButton, createBackArrow } from '../ui';
 import { getUiLayout } from '../uiConfig';
 import { CampaignMap, addCurrentMissionHalo } from './components/CampaignMap';
@@ -478,10 +478,14 @@ export class CampaignScene extends CommonScene {
         return this._voices.EPISODE_TITLE.replace('{city}', city).replace('{title}', title);
     }
 
-    _missionEnemyNames({ index, isDlc, difficultyLevel = index, enemies }) {
-        const types = isDlc ? [...getDlcEnemyCounts(index, enemies)]
-            .filter(([, count]) => count > 0).map(([type]) => type)
-            : Object.keys(ENEMIES).filter(type => !ENEMIES[type].dlcOnly && ENEMIES[type].entryLevel <= difficultyLevel);
+    _missionEnemyNames(level) {
+        const { index, isDlc, difficultyLevel = index } = level;
+        if (isDlc) {
+            const { counts, escortAttacks } = getDlcEncounter(level);
+            const types = new Set([...counts.keys(), ...escortAttacks]);
+            return [...types].map(type => this._getText(TEXT_KEYS.TYPE_ + type));
+        }
+        const types = Object.keys(ENEMIES).filter(type => !ENEMIES[type].dlcOnly && ENEMIES[type].entryLevel <= difficultyLevel);
         return types.map(type => this._getText(TEXT_KEYS.TYPE_ + type));
     }
 

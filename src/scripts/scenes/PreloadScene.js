@@ -82,6 +82,7 @@ export class PreloadScene extends CommonScene {
         this.load.audio(SOUND_KEYS.BATTLE_CALL, `./assets/sounds/battle_call_${this.model.lang}.mp3`);
         this.load.audio(SOUND_KEYS.BATTLE_BEAT, './assets/sounds/battle_beat.wav');
         this.load.audio(SOUND_KEYS.MAP_THEME, './assets/sounds/map_theme.wav');
+        this.load.audio(SOUND_KEYS.ESCORT_HULL_HIT, './assets/sounds/escort_hull_hit.wav');
         AUDIO_FILES.filter(name => !this.cache.audio.exists(name)).forEach(name => this.load.audio(name, `./assets/sounds/${name}.mp3`));
     }
 
