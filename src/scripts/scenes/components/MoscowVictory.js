@@ -3,8 +3,8 @@ import { TIMING } from '../../timing';
 import { screenData } from '../../viewport';
 
 // The Spasskaya Tower spire in the Moscow skyline texture.
-const TOWER_X = 443;
-const TOWER_Y = 103;
+const TOWER_X = 479;
+const TOWER_Y = 164;
 const MAST_HEIGHT = 70;
 const FLAG_WIDTH = 53;
 const FLAG_HEIGHT = 35;

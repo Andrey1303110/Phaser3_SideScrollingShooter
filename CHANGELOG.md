@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.3
+
+- Redraw all 15 Voices on Air city panoramas at 1720 × 576 with more detailed skylines, waterfronts and reflections.
+- Align bridge traffic, boats, lights, smoke, flags and the Kaliningrad lighthouse with the new artwork. Reposition the victory flag on the Moscow clock tower.
+
 ## 2.5.2
 
 - Recharge the shield 30 seconds after a hit, absorb collisions and reduce Storm Pulse to 215 pixels.
