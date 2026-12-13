@@ -24,7 +24,8 @@ export const CAMPAIGN_SKILL_BALANCE = {
     experienceMultiplier: 2,
     beamLightningHalfWidth: 35,
     lightningInitialRange: 140,
-    stormRadius: 340,
+    shieldRechargeMs: 30000,
+    stormRadius: 215,
     stormIntervalMs: 10000,
 };
 

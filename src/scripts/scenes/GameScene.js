@@ -433,6 +433,7 @@ export class GameScene extends CommonScene {
         }
 
         if (source === this._player) {
+            if (aircraft) this.model.achievements.recordRam();
             this._onPlayerHit(source, target);
         } else {
             this._onProjectileHit(source, target);
@@ -553,7 +554,7 @@ export class GameScene extends CommonScene {
 
     _onPlayerHit(source, target, damageMultiplier = 1) {
         const aircraft = this._enemies.contains(target);
-        if ((!aircraft || target.category === 'drone') && this.skills.blockHit()) {
+        if (this.skills.blockHit()) {
             damageFeedback(this, 0);
             return;
         }
@@ -667,6 +668,7 @@ export class GameScene extends CommonScene {
             return;
         }
         this._roundEnding = true;
+        if (!isWin && !this.info.isUnlim) this.sound.play(SOUND_KEYS.DEFEAT, { volume: 0.5 });
         this.tutorial?.close(false);
         this.stats.hp = Phaser.Math.Clamp(this.player.currentHealth / this.player.maxHealth, 0, 1);
         this._resultLabel = {};

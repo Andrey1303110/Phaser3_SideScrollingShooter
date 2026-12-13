@@ -289,16 +289,10 @@ export class UpgradeScene extends CommonScene {
         return key;
     }
 
-    _showPurchase(key, cost, age) {
+    _showPurchase(cost) {
         this._showEvolution();
-        const evolved = age < 6 && age !== this.model.dragonAge;
-        const text = evolved ? (this.model.lang === 'ukr' ? 'Нова форма!' : 'New form!')
-            : this._getText(STATS[key]) + ' +1';
-        const popup = this.add.text(this._player.x, this._player.y, text,
-            this._style.text(21, UI.colors.accent)).setOrigin(0.5).setDepth(5);
         const debit = this.add.text(this._moneyValueText.x, this._moneyValueText.y, '−' + cost,
             this._style.text(19, '#ffba92')).setOrigin(1, 0).setDepth(5);
-        this.tweens.add({ targets: popup, y: popup.y - 65, alpha: 0, duration: 1100, onComplete: () => popup.destroy() });
         this.tweens.add({ targets: debit, y: debit.y + 52, alpha: 0, duration: 850, onComplete: () => debit.destroy() });
     }
 
@@ -373,11 +367,10 @@ export class UpgradeScene extends CommonScene {
         if (!button.active || this._cooldown) {
             return;
         }
-        const age = this.model.dragonAge;
         if (!this.model.purchaseUpgrade(key)) {
             return;
         }
-        this._showPurchase(key, button.cost, age);
+        this._showPurchase(button.cost);
         refreshDragonAppearance(this);
         this._player.setScale(this._dragonBaseScale * dragonGrowthScale(this.model.dragonAge));
         this._cooldown = true;
@@ -407,13 +400,27 @@ export class UpgradeScene extends CommonScene {
         this.tweens.add({ targets: stats, alpha: { from: 0.75, to: 1 }, duration: effectDuration,
             onComplete: () => stats.setColor(UI.colors.muted) });
 
-        // Pulse the preview without interrupting its idle flight animation.
-        this.tweens.add({ targets: this._player, scaleX: this._player.scaleX * 1.08,
+        const start = icon.getWorldTransformMatrix();
+        for (let i = 0; i < 12; i++) {
+            const spark = this.add.circle(start.tx, start.ty, (2 + i % 3) * u, i % 3 ? 0xffdc84 : color).setDepth(6);
+            const arc = (i % 2 ? 1 : -1) * (22 + i * 4) * u;
+            this.tweens.addCounter({
+                from: 0, to: 1, duration: 380, delay: i * 15, ease: 'Sine.InOut',
+                onUpdate: tween => {
+                    const t = tween.getValue();
+                    spark.setPosition(start.tx + (this._player.x - start.tx) * t,
+                        start.ty + (this._player.y - start.ty) * t + arc * Math.sin(Math.PI * t));
+                    spark.setAlpha(1 - t ** 5);
+                },
+                onComplete: () => spark.destroy(),
+            });
+        }
+        this.tweens.add({ targets: this._player, delay: 300, scaleX: this._player.scaleX * 1.08,
             scaleY: this._player.scaleY * 1.08, duration: pulseDuration, yoyo: true, ease: 'Sine.InOut' });
         const x = this._player.x;
         const y = this._player.y;
         const radius = Math.min(72 * u, this._player.displayWidth * 0.45);
-        this._drawUpgradeBurst(key, x, y, radius, color, effectDuration, u);
+        this.time.delayedCall(330, () => this._drawUpgradeBurst(key, x, y, radius, color, 390, u));
     }
 
     _drawUpgradeBurst(key, x, y, radius, color, duration, unit) {

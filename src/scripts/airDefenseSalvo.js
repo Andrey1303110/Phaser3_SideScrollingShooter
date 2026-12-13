@@ -1,11 +1,21 @@
+import { DLC_LEVELS } from './constants';
+
 const LAUNCH_SPACING = 0.16;
 
-export function campaignSalvoSize() {
+const firstZone = DLC_LEVELS.find(level => level.airDefenseRun);
+
+export function campaignPattern({ index, isDlc, airDefenseRun }) {
+    return {
+        advanced: Boolean(isDlc && index > firstZone.index),
+        limit: airDefenseRun ? 3 : isDlc ? 2 : 1,
+    };
+}
+
+export function campaignSalvoSize(limit) {
+    if (limit === 1) return 1;
     const roll = Phaser.Math.Between(1, 100);
-    if (roll <= 4) {
-        return 3;
-    }
-    return roll <= 18 ? 2 : 1;
+    if (limit === 3 && roll <= 25) return 3;
+    return roll <= (limit === 3 ? 60 : 18) ? 2 : 1;
 }
 
 export function survivalSalvoSize(maxMissiles) {
@@ -22,11 +32,11 @@ export function survivalSalvoSize(maxMissiles) {
     return roll <= 73 ? 2 : 1;
 }
 
-export function createAirDefenseSalvo(count, position, primaryWeapon, secondaryWeapon) {
+export function createAirDefenseSalvo(count, position, weapon) {
     const spread = (count - 1) * LAUNCH_SPACING / 2;
     const center = Phaser.Math.Clamp(position, 0.26 + spread, 0.95 - spread);
     return Array.from({ length: count }, (_, index) => ({
         position: center - spread + index * LAUNCH_SPACING,
-        weapon: index % 2 === 0 ? primaryWeapon : secondaryWeapon,
+        weapon,
     }));
 }

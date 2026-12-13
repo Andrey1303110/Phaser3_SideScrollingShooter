@@ -12,6 +12,7 @@ const finale = CAMPAIGN_LEVELS.length;
 export const ACHIEVEMENTS = [
     ...series('flight', 'level', [20, 50, 100], [2, 5, 9], 0),
     ...series('flight', 'lastBreath', [1], [4], 3),
+    ...series('flight', 'ram', [1, 10, 50, 100, 500], [1, 2, 4, 6, 10], 3).map(entry => ({ ...entry, frame: 3 })),
     ...series('campaign', 'mission', [4, 8, 12, 14, finale], [1, 3, 5, 7, 10], 15).map(entry => ({
         ...entry, frame: 15, location: entry.goal === finale ? null : entry.goal,
     })),
@@ -43,6 +44,7 @@ export class AchievementBook {
         this.unlocked = new Set(ACHIEVEMENTS.filter(a => Array.isArray(saved?.unlocked)
             && saved.unlocked.includes(a.id)).map(a => a.id));
         this.counts = {
+            ram: count(saved?.ram),
             aircraft: count(saved?.aircraft),
             lastBreath: count(saved?.lastBreath),
             // Older saves combined both jet missile types but tracked helicopter rockets separately.
@@ -52,9 +54,18 @@ export class AchievementBook {
         };
     }
 
+    visible(group) {
+        return group !== 'dlc' || (this.model.canFlyVoices(1) && (this.model.voices.mapRevealed || this.model.voices.mission > 1));
+    }
+
+    recordRam() {
+        this.counts.ram++;
+        this.refresh({ saveCounts: true });
+    }
+
     hasUnclaimed(group) {
         return ACHIEVEMENTS.some(({ id, group: category }) => (!group || group === category)
-            && this.unlocked.has(id) && !this.model.claimedAchievements.has(id));
+            && this.visible(category) && this.unlocked.has(id) && !this.model.claimedAchievements.has(id));
     }
 
     progress({ id, metric, goal }) {

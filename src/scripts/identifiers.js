@@ -73,6 +73,7 @@ export const TEXTURE_KEYS = Object.freeze({
 
 export const SOUND_KEYS = Object.freeze({
     FPV_MOTOR: "fpv_motor",
+    DEFEAT: 'defeat',
     SHIELD_BREAK: "shield_break",
     DRAGON_HURT: "dragon_hurt",
     DRAGON_FIRE_BEAM: "dragon_fire_beam",

@@ -4,7 +4,7 @@ import { Fires } from "./Fires";
 import { Enemy } from "./Enemy";
 import { AIR_DEFENSE, EVENTS, GAME_ACTOR_SCALE_MULTIPLIER, ENEMIES } from "../constants";
 import { createDlcRoster, getDlcEncounter } from '../dlcEnemies';
-import { campaignSalvoSize, createAirDefenseSalvo, survivalSalvoSize } from '../airDefenseSalvo';
+import { campaignPattern, campaignSalvoSize, createAirDefenseSalvo, survivalSalvoSize } from '../airDefenseSalvo';
 import { FpvMotorAudio } from './FpvMotorAudio';
 import { screenData } from "../Utils";
 
@@ -85,19 +85,20 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         });
     }
 
-    _startAirDefense({ firstMission, firstDelay, interval, intervalStep = 0, weapon }, mission) {
+    _startAirDefense({ firstMission, firstDelay, interval, intervalStep = 0 }, mission) {
         if (mission < firstMission) {
             return;
         }
         const delay = interval - (mission - firstMission) * intervalStep;
-        const alternate = weapon === AIR_DEFENSE.campaign.weapon ? AIR_DEFENSE.dlc.weapon : AIR_DEFENSE.campaign.weapon;
+        const { advanced, limit } = campaignPattern(this.scene.info);
+        const weapon = advanced ? AIR_DEFENSE.dlc.weapon : AIR_DEFENSE.campaign.weapon;
         this._airDefenseTimer = this.scene.time.addEvent({
             delay,
             startAt: delay - firstDelay,
             loop: true,
             callback: () => {
                 const position = Phaser.Math.FloatBetween(0.7, 0.95);
-                this._launchSalvo(createAirDefenseSalvo(campaignSalvoSize(), position, weapon, alternate));
+                this._launchSalvo(createAirDefenseSalvo(campaignSalvoSize(limit), position, weapon));
             },
         });
     }
@@ -125,8 +126,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         const center = Phaser.Math.FloatBetween(0.72, 0.78);
         const s400First = wave >= doubleSalvoWave && wave % 2 === 0;
         const primary = s400First ? AIR_DEFENSE.dlc.weapon : AIR_DEFENSE.campaign.weapon;
-        const secondary = s400First ? AIR_DEFENSE.campaign.weapon : AIR_DEFENSE.dlc.weapon;
-        this._launchSalvo(createAirDefenseSalvo(count, center, primary, secondary));
+        this._launchSalvo(createAirDefenseSalvo(count, center, primary));
     }
 
     tick() {

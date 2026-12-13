@@ -39,6 +39,7 @@
         },
         "conditions": {
             "level": "Reach dragon level {n}",
+            "ram": "Ram {n} enemies out of the sky",
             "lastBreath": "Finish a mission with less than 5% health",
             "mission": "Clear mission {n} · {city}",
             "voicesMission": "Clear DLC mission {n}",
@@ -56,6 +57,11 @@
             "level_20": "Licensed to Scorch",
             "level_50": "Cloud Nine Veteran",
             "level_100": "Crown of the Sky",
+            "ram_1": "Oops, My Lane!",
+            "ram_10": "Brakes Are for Quitters",
+            "ram_50": "Flying Bulldozer",
+            "ram_100": "I Am the Missile!",
+            "ram_500": "Tower, We Have a Dragon!",
             "lastBreath_1": "Held Together by Scales",
             "mission_4": "Podil Night Watch",
             "mission_8": "Wings over Rynok",
@@ -239,7 +245,7 @@
         "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In the campaign, points also grant experience: each new player level gives one crystal. Earn three more per campaign mission by winning and completing two mission objectives. Check both goals on pause. Each requires a win and can be completed on a separate attempt. Each reward can be earned once.\n\nSpend crystals in Upgrades to increase health, fireball speed or dragon defense, or to shorten reload time. Each upgrade changes its stat by {percent}%. The dragon starts by taking 100% of incoming damage. The first defense upgrade lowers that to 97.5%. Your dragon matures as you upgrade all four stats and takes its final form after 29 upgrades to each stat.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save."
     },
     "Campaign": {
-        "TOTAL_CASUALTIES_DRONES": "DRONES:",
+        "TOTAL_CASUALTIES_DRONES": "Drones:",
         "TITLE": "Campaign",
         "PROGRESS": "Liberated {done} of {total} locations",
         "REPORT": "Report",
@@ -349,7 +355,8 @@
         "BEAM_DETAIL": "Every 10 seconds, a beam strikes targets directly ahead",
         "BEAM_SHORT": "Scorching beam",
         "SHIELD": "Shield",
-        "SHIELD_DETAIL": "Blocks one enemy projectile per sortie",
+        "SHIELD_TIMER": "Shield · {seconds}s",
+        "SHIELD_DETAIL": "Blocks one hit or collision. Recharges in 30 seconds.",
         "VAMPIRISM": "Life steal",
         "VAMPIRISM_DETAIL": "Every four aircraft destroyed restore 10% of maximum health",
         "DOUBLE_XP": "Double XP",

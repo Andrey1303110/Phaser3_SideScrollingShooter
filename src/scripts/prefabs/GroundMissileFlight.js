@@ -9,10 +9,9 @@ const BOOST_TURN_LIMIT = Math.PI / 12;
 const PROXIMITY_RADIUS = 38;
 
 export class GroundMissileFlight {
-    constructor(missile, { ejectSpeed, coastPauseMs, lockAtLaunch, boostGuidanceFraction = 0 }) {
+    constructor(missile, { ejectSpeed, lockAtLaunch, boostGuidanceFraction = 0 }) {
         this.missile = missile;
         this.ejectSpeed = ejectSpeed;
-        this.pauseRemaining = coastPauseMs;
         this.lockAtLaunch = lockAtLaunch;
         this.boostGuidanceFraction = boostGuidanceFraction;
         this.guidanceDistance = 0;
@@ -53,19 +52,8 @@ export class GroundMissileFlight {
 
         const { body } = this.missile;
         if (this.phase === 'eject') {
-            if (body.velocity.y >= 0) {
-                body.setVelocity(0, 0);
-                body.setAcceleration(0, 0);
-                this.phase = 'pause';
-            }
-            return;
-        }
-        if (this.phase === 'pause') {
-            this.pauseRemaining -= delta;
-            if (this.pauseRemaining > 0) {
-                return;
-            }
-            delta = -this.pauseRemaining;
+            if (body.velocity.y < -this.ejectSpeed * 0.06) return;
+            body.setAcceleration(0, 0);
             this.phase = 'turn';
         }
 
@@ -89,7 +77,7 @@ export class GroundMissileFlight {
             }
         } else {
             this.missile.setFrame(remaining < 0 ? 'steer-down' : 'steer-up');
-            this._setCourse(this.heading + Math.sign(remaining) * step, 0);
+            this._setCourse(this.heading + Math.sign(remaining) * step, this.ejectSpeed * 0.06);
         }
     }
 

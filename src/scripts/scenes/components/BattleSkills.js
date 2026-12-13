@@ -33,6 +33,16 @@ export class BattleSkills {
             return false;
         }
         this._shield.setVisible(false);
+        this._shieldTimer = this.scene.time.delayedCall(SKILLS.shieldRechargeMs, () => {
+            this._shieldTimer = null;
+            if (!this.player.active || !this._shield.active) return;
+            const shield = this._shield.setVisible(true);
+            this.scene.tweens.add({
+                targets: shield, duration: 320, ease: 'Back.Out',
+                scaleX: { from: shield.scaleX * 0.5, to: shield.scaleX },
+                scaleY: { from: shield.scaleY * 0.5, to: shield.scaleY },
+            });
+        });
         this.scene.sound.play(SOUND_KEYS.SHIELD_BREAK, { volume: 0.52 });
         const player = this.player;
         playSkillPulse(this.scene, 'shatter', player.x, player.y, player.displayWidth * 1.28, SKILLS.healFadeMs, DEPTH_LAYERS.DEFAULT);
@@ -45,17 +55,14 @@ export class BattleSkills {
         if (this.survivalTier > 0) {
             this._createShield();
         }
-        if (!offenseEnabled) {
-            return;
-        }
-        if (this.fireTier >= 3) {
+        if (offenseEnabled && this.fireTier >= 3) {
             this._beamTimer = this.scene.time.addEvent({
                 delay: SKILLS.beamIntervalMs,
                 loop: true,
                 callback: () => this.fireBeam(),
             });
         }
-        if (this.survivalTier >= DLC_SKILL_TIER) {
+        if (offenseEnabled && this.survivalTier >= DLC_SKILL_TIER) {
             this._stormTimer = this.scene.time.addEvent({
                 delay: SKILLS.stormIntervalMs,
                 loop: true,
@@ -66,7 +73,7 @@ export class BattleSkills {
                 },
             });
         }
-        if (this._beamTimer || this.survivalTier >= 2) {
+        if (this._beamTimer || this._shield) {
             this._skillHud = this.scene.add.text(0, 0, '',
                 uiText(UI.type.caption, UI.colors.accent)
             ).setOrigin(0.5, 1).setDepth(DEPTH_LAYERS.UI);
@@ -88,6 +95,7 @@ export class BattleSkills {
     }
 
     stop() {
+        this._shieldTimer?.remove();
         this._beamTimer?.remove();
         this._stormTimer?.remove();
     }
@@ -98,6 +106,9 @@ export class BattleSkills {
             return;
         }
         const labels = [];
+        if (this._shieldTimer) {
+            labels.push(this._skillTexts.SHIELD_TIMER.replace('{seconds}', Math.ceil(this._shieldTimer.getRemaining() / 1000)));
+        }
         if (this._beamTimer) {
             labels.push(this._skillTexts.BEAM_TIMER.replace('{seconds}', Math.ceil(this._beamTimer.getRemaining() / 1000)));
         }
@@ -111,6 +122,7 @@ export class BattleSkills {
             labels.push(this._skillTexts.XP_SHORT + ' ×2');
         }
         this._skillHud.setText(labels.join('   ·   '));
+        this._skillHud.setScale(Math.min(1, (screenData.width - 32) / Math.max(1, this._skillHud.width)));
     }
 
     recordKill({ x, y }) {

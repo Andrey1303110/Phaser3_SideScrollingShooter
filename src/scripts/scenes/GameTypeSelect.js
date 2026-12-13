@@ -55,6 +55,10 @@ export class GameTypeSelect extends CommonScene {
         this._createHero(left, actionX - left - 24 * u);
 
         const cardHeight = 120 * u;
+        const titleWidth = actionWidth - Math.min(122 * u, actionWidth * 0.25) - Math.min(49 * u, actionWidth * 0.12) - 10 * u;
+        const measure = this.add.text(0, 0, '', { ...uiText(46 * u), fontFamily: 'Arial', fontStyle: 'bold' });
+        this._titleScale = Math.min(1, ...ACTIONS.map(action => titleWidth / measure.setText(this._getText(action.text)).width));
+        measure.destroy();
         const gap = 18 * u;
         const top = screenData.top + 26 * u;
         ACTIONS.forEach((action, index) => {
@@ -157,16 +161,15 @@ export class GameTypeSelect extends CommonScene {
         const title = this.add.text(titleX, 0, this._getText(action.text), {
             ...uiText(46 * u, '#f6f1e4'), fontFamily: 'Arial', fontStyle: 'bold',
         });
-        title.setScale(Math.min(1, textWidth / title.width));
+        title.setScale(this._titleScale);
         const caption = this.add.text(titleX, 0, this._actionCaption(action), {
             ...uiText(26 * u, action.primary ? '#d4e8d0' : '#c1d1c9'), fontFamily: 'Arial',
             wordWrap: { width: textWidth, useAdvancedWrap: true },
         });
         const gap = 4 * u;
-        const textHeight = title.displayHeight + gap + caption.height;
-        const fit = Math.min(1, (height - 24 * u) / textHeight);
-        title.setScale(title.scaleX * fit).setY((height - textHeight * fit) / 2);
-        caption.setScale(fit).setY(title.y + title.displayHeight + gap * fit);
+        const fit = Math.min(1, (height - 20 * u - title.displayHeight - gap) / caption.height);
+        title.setY((height - title.displayHeight - gap - caption.height * fit) / 2);
+        caption.setScale(fit).setY(title.y + title.displayHeight + gap);
         const arrow = this.add.graphics().lineStyle(3 * u, 0xd4e1d1, 0.8);
         arrow.beginPath().moveTo(width - arrowInset, height / 2 - 9 * u)
             .lineTo(width - arrowInset + 9 * u, height / 2)

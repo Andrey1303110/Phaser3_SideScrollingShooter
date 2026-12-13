@@ -94,8 +94,9 @@ export class Enemy extends MovableObject {
         }
         if (!this.hasEnteredScreen) {
             const { left, right, top, bottom } = this.getBounds();
-            this.hasEnteredScreen = left >= screenData.left && right <= screenData.right
-                && top >= screenData.top && bottom <= screenData.bottom;
+            const width = Math.max(0, Math.min(right, screenData.right) - Math.max(left, screenData.left));
+            const height = Math.max(0, Math.min(bottom, screenData.bottom) - Math.max(top, screenData.top));
+            this.hasEnteredScreen = width * height > 0 && width * height >= 0.8 * (right - left) * (bottom - top);
         }
         this._updateFlightBounds();
         if (this.category !== 'drone') {

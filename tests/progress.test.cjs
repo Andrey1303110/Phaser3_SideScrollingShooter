@@ -10,6 +10,9 @@ require.extensions['.js'] = (module, file) => {
         babelrc: false, configFile: false }).code, file);
 };
 const { GameModel } = require('../src/scripts/GameModel');
+const { CAMPAIGN_LEVELS, DLC_LEVELS } = require('../src/scripts/constants');
+const { campaignPattern, campaignSalvoSize } = require('../src/scripts/airDefenseSalvo');
+const { bodyInStorm, CAMPAIGN_SKILL_BALANCE } = require('../src/scripts/campaignSkills');
 const { earnedMask, campaignRoster, flightStats, recordTarget, missionGoals } = require('../src/scripts/missionRewards');
 const { StorageService: store } = require('../src/scripts/StorageService');
 require.extensions['.js'] = loader;
@@ -34,6 +37,47 @@ function reload() {
     model.initGameData();
     return model;
 }
+
+test('ram medals persist and start from zero on older saves', () => {
+    const book = fresh().achievements;
+    assert.equal(book.visible('dlc'), false);
+    for (let i = 1; i <= 500; i++) {
+        assert.equal(book.unlocked.has('ram_' + i), false);
+        book.recordRam();
+        assert.equal(book.unlocked.has('ram_' + i), [1, 10, 50, 100, 500].includes(i));
+    }
+    assert.equal(reload().achievements.counts.ram, 500);
+});
+
+test('campaign timing and launch limits follow mission type', () => {
+    assert.equal(CAMPAIGN_LEVELS[2].enemiesDelay, 3710);
+    assert.equal(CAMPAIGN_LEVELS[3].enemiesDelay, Math.round(3490 * 1.15));
+    assert.equal(campaignSalvoSize(campaignPattern(CAMPAIGN_LEVELS[11]).limit), 1);
+    for (const level of DLC_LEVELS) {
+        assert.deepEqual(campaignPattern(level), {
+            advanced: level.index > 7, limit: [7, 12].includes(level.index) ? 3 : 2,
+        });
+    }
+});
+
+test('all rolls respect single, double and zone limits', t => {
+    let roll;
+    const previous = global.Phaser;
+    t.after(() => { global.Phaser = previous; });
+    global.Phaser = { Math: { Between: () => roll } };
+    for (const limit of [1, 2, 3]) {
+        const outcomes = new Set();
+        for (roll = 1; roll <= 100; roll++) outcomes.add(campaignSalvoSize(limit));
+        assert.deepEqual(outcomes, new Set([1, 2, 3].slice(0, limit)));
+    }
+});
+
+test('shield recharge and storm boundary', () => {
+    assert.equal(CAMPAIGN_SKILL_BALANCE.shieldRechargeMs, 30000);
+    const body = { left: 215, right: 240, top: -5, bottom: 5 };
+    assert.ok(bodyInStorm(0, 0, body));
+    assert.ok(!bodyInStorm(-1, 0, body));
+});
 
 test('legacy rewards and reduced XP threshold migrate once', () => {
     const m = fresh({ money: '7', currentLevelScene: '5', totalScore: '850', playerAbilityLevel_scale: '4' });

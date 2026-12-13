@@ -10,7 +10,7 @@ import { drawAchievementArt } from './components/achievementArt';
 import { onViewportResize } from '../viewport';
 
 const TUTORIAL_KEY = "achievements.tutorialSeen";
-const groups = [...new Set(ACHIEVEMENTS.map(entry => entry.group))];
+const allGroups = [...new Set(ACHIEVEMENTS.map(entry => entry.group))];
 
 export class AchievementsScene extends CommonScene {
     constructor() {
@@ -19,7 +19,7 @@ export class AchievementsScene extends CommonScene {
 
     create() {
         this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK) };
-        this.group = groups[0];
+        this.group = allGroups[0];
         this.page = 0;
         this.showTutorial = !StorageService.get(TUTORIAL_KEY, false);
         this.renderBook();
@@ -70,6 +70,7 @@ export class AchievementsScene extends CommonScene {
         const { root: back } = this._backButton;
         const words = this._translationTexts;
         const book = this.model.achievements;
+        const visible = ACHIEVEMENTS.filter(entry => book.visible(entry.group));
         this._bookTitle = this.add.text(Math.max(back.x + 52, boardLeft), back.y, words.title,
             { ...uiText(26), fontStyle: 'bold' }).setOrigin(0, 0.5);
         this._bookTitle.setScale(Math.min(1, boardWidth * 0.38 / this._bookTitle.width));
@@ -77,7 +78,7 @@ export class AchievementsScene extends CommonScene {
             { ...uiText(32, UI.colors.accent), fontStyle: 'bold' }).setOrigin(1, 0.5);
         this._walletGem = createCrystal(this, 0, back.y, 34);
         this._collectedLabel = this.add.text(0, back.y,
-            words.collected.replace('{n}', book.unlocked.size).replace('{total}', ACHIEVEMENTS.length),
+            words.collected.replace('{n}', visible.filter(entry => book.unlocked.has(entry.id)).length).replace('{total}', visible.length),
             { ...uiText(28, UI.colors.accent), fontStyle: 'bold' }).setOrigin(1, 0.5);
         this._layoutBookBalance();
     }
@@ -93,6 +94,7 @@ export class AchievementsScene extends CommonScene {
         const { top } = screenData;
         const words = this._translationTexts;
         const gap = 8;
+        const groups = allGroups.filter(group => this.model.achievements.visible(group));
         const tabWidth = (boardWidth - gap * (groups.length - 1)) / groups.length;
         this._unclaimedDots = new Map();
         groups.forEach((group, i) => {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.2
+
+- Recharge the shield 30 seconds after a hit, absorb collisions and reduce Storm Pulse to 215 pixels.
+- Add five ramming medals and hide DLC achievements until the map opens.
+- Allow hits at 80% visibility and increase campaign spawn intervals by 15% from mission 4.
+- Use single launches in the campaign, up to two in regular DLC missions and up to three in both special zones. Switch types after the first zone.
+- Update the mission 12 briefing in both languages, add a defeat cue and improve upgrade feedback, menus and reports.
+
 ## 2.5.1
 
 - Restore the original image formats and loading paths for campaign and DLC assets.

@@ -1,5 +1,5 @@
 import { AIR_DEFENSE, DEPTH_LAYERS } from '../../constants';
-import { createAirDefenseSalvo } from '../../airDefenseSalvo';
+import { campaignPattern, campaignSalvoSize, createAirDefenseSalvo } from '../../airDefenseSalvo';
 import { screenData } from '../../viewport';
 
 const WARNING_MS = 680;
@@ -9,14 +9,6 @@ const MIN_MISSILE_GAP_MS = 150;
 const MAX_MISSILE_GAP_MS = 350;
 const LAUNCH_POSITIONS = [0.83, 0.46, 0.94, 0.61, 0.34, 0.73, 0.52];
 
-function runSalvoSize() {
-    const roll = Phaser.Math.Between(1, 100);
-    if (roll <= 25) {
-        return 3;
-    }
-    return roll <= 60 ? 2 : 1;
-}
-
 export class BattleAirDefense {
     constructor(scene, config, fires, onComplete) {
         this.scene = scene;
@@ -25,8 +17,9 @@ export class BattleAirDefense {
         const setRunWeapon = ({ weapon }) => ({
             ...weapon, maxSpeed: config.maxSpeed, groundLaunch: { ...weapon.groundLaunch, lockAtLaunch: true },
         });
-        this.weapon = setRunWeapon(AIR_DEFENSE.dlc);
-        this.alternateWeapon = setRunWeapon(AIR_DEFENSE.campaign);
+        const { advanced, limit } = campaignPattern(scene.info);
+        this.limit = limit;
+        this.weapon = setRunWeapon(advanced ? AIR_DEFENSE.dlc : AIR_DEFENSE.campaign);
         this.salvoIndex = 0;
         this.launchWarnings = new Set();
         this.launchTimers = new Set();
@@ -45,7 +38,7 @@ export class BattleAirDefense {
         }
         const index = this.salvoIndex;
         const position = LAUNCH_POSITIONS[index % LAUNCH_POSITIONS.length];
-        const salvo = createAirDefenseSalvo(runSalvoSize(), position, this.weapon, this.alternateWeapon);
+        const salvo = createAirDefenseSalvo(campaignSalvoSize(this.limit), position, this.weapon);
         let launchDelay = delay;
         const launchTimes = salvo.map((_, missileIndex) => {
             if (missileIndex > 0) {

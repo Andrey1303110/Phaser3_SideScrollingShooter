@@ -192,7 +192,7 @@ export const AIR_DEFENSE = {
             texture: TEXTURE_KEYS.S300_MISSILE,
             interceptTexture: TEXTURE_KEYS.MISSILE,
             scale: 0.48,
-            groundLaunch: { ejectSpeed: 330, coastPauseMs: 260 },
+            groundLaunch: { ejectSpeed: 330 },
             acceleration: 1300,
             maxSpeed: 410,
         },
@@ -207,7 +207,7 @@ export const AIR_DEFENSE = {
             texture: TEXTURE_KEYS.S400_MISSILE,
             interceptTexture: TEXTURE_KEYS.MISSILE_2,
             scale: 0.52,
-            groundLaunch: { ejectSpeed: 390, coastPauseMs: 130, boostGuidanceFraction: 1 / 3 },
+            groundLaunch: { ejectSpeed: 390, boostGuidanceFraction: 1 / 3 },
             particlesSetting: { ...MISSILE_EXHAUST, tint: [0xb0d9ff, 0x8e84ed] },
             acceleration: 2000,
             maxSpeed: 620,
@@ -515,7 +515,9 @@ export const CAMPAIGN_LEVELS = [
             recoveryDelay: 408,
         },
     },
-].map(withHelicopterDefaults);
+].map(level => withHelicopterDefaults(level.index < 4 ? level : {
+    ...level, enemiesDelay: Math.round(level.enemiesDelay * 1.15),
+}));
 
 // Difficulty controls encounter size, aircraft availability and the score multiplier.
 export const DLC_LEVELS = [

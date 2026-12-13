@@ -9,7 +9,7 @@ export function rewardRows(scene, parent, index, x, y, width, added = 0, stats) 
     const uk = model.lang === 'ukr';
     const rows = [uk ? 'Перемогти' : 'Win the mission'];
     for (const goal of missionGoals(index, model.lang, stats)) {
-        rows.push(stats ? goal.text + '   ' + goal.progress + (['✓', '×'].includes(goal.progress) ? '' : goal.done ? ' ✓' : ' ×') : goal.text);
+        rows.push(stats && !['✓', '×'].includes(goal.progress) ? goal.text + '   ' + goal.progress : goal.text);
     }
     let offset = 0;
     rows.forEach((text, i) => {

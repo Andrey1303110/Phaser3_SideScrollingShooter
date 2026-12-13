@@ -80,6 +80,7 @@ export class PreloadScene extends CommonScene {
         PARALLAX_IMAGE_FILES.filter(name => !this.textures.exists(name)).forEach(name => this.load.image(name, `./assets/sprites/${name}.png`));
         this.cache.audio.remove(SOUND_KEYS.BATTLE_CALL);
         this.load.audio(SOUND_KEYS.BATTLE_CALL, `./assets/sounds/battle_call_${this.model.lang}.mp3`);
+        this.load.audio(SOUND_KEYS.DEFEAT, './assets/sounds/defeat.wav');
         this.load.audio(SOUND_KEYS.BATTLE_BEAT, './assets/sounds/battle_beat.wav');
         this.load.audio(SOUND_KEYS.MAP_THEME, './assets/sounds/map_theme.wav');
         this.load.audio(SOUND_KEYS.ESCORT_HULL_HIT, './assets/sounds/escort_hull_hit.wav');

@@ -2,6 +2,17 @@ import { LEVEL_BACKGROUNDS } from '../../constants';
 import { TEXTURE_KEYS, resourceKey } from '../../identifiers';
 
 export function drawAchievementArt(scene, parent, entry, x, y, size) {
+    if (entry.metric === 'ram') {
+        const badge = scene.add.graphics().setPosition(x, y).setScale(size / 100);
+        badge.fillStyle(0x163842).fillCircle(0, 0, 46).lineStyle(4, 0xf9c675).strokeCircle(0, 0, 44);
+        badge.fillStyle(0xffbd54).fillPoints(Array.from({ length: 16 }, (_, i) => {
+            const radius = i % 2 ? 15 : 34;
+            return { x: 6 + radius * Math.cos(i * Math.PI / 8), y: radius * Math.sin(i * Math.PI / 8) };
+        }), true);
+        badge.lineStyle(5, 0xfff8d4).lineBetween(-35, -8, -9, -8).lineBetween(-38, 2, 2, 2).lineBetween(-32, 12, -10, 12);
+        parent.add(badge);
+        return;
+    }
     if (entry.location) {
         const key = resourceKey.background(entry.location);
         const texture = scene.textures.get(key);
