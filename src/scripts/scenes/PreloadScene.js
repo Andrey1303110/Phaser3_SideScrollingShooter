@@ -7,12 +7,6 @@ import { tweenPromise } from '../Utils';
 import { refreshDragonAppearance } from '../dragonAppearance';
 import dialogueCatalog from '../dialogueCatalog.json';
 
-const WEBP_TEXTURES = new Set([
-    TEXTURE_KEYS.MARTA, TEXTURE_KEYS.DARYNA, TEXTURE_KEYS.CHIEF_COMMANDER, TEXTURE_KEYS.COMMANDER,
-    TEXTURE_KEYS.PRESIDENT, TEXTURE_KEYS.SKOBEEVA, TEXTURE_KEYS.TREES_MID, TEXTURE_KEYS.TREES_NEAR,
-    TEXTURE_KEYS.SUN, TEXTURE_KEYS.SUN_SUNSET, TEXTURE_KEYS.MOON, TEXTURE_KEYS.CLOUDS_DAWN, TEXTURE_KEYS.CLOUDS_SUNSET,
-]);
-
 const DIALOGUE_IDS = [...dialogueCatalog.campaign, ...dialogueCatalog.dlc];
 
 export class PreloadScene extends CommonScene {
@@ -72,21 +66,18 @@ export class PreloadScene extends CommonScene {
     }
 
     _preloadResources() {
-        this.load.spritesheet(TEXTURE_KEYS.ACHIEVEMENT_PATCHES, './assets/sprites/achievement_patches.webp',
+        this.load.spritesheet(TEXTURE_KEYS.ACHIEVEMENT_PATCHES, './assets/sprites/achievement_patches.png',
             { frameWidth: 160, frameHeight: 160 });
-        this.load.image(TEXTURE_KEYS.VICTORY_BG, "./assets/sprites/victory_bg.webp");
-        this.load.image(TEXTURE_KEYS.SKILL_PREVIEW_BG, './assets/sprites/skill_preview_bg.webp');
+        this.load.image(TEXTURE_KEYS.VICTORY_BG, "./assets/sprites/victory_bg.jpg");
+        this.load.image(TEXTURE_KEYS.SKILL_PREVIEW_BG, './assets/sprites/skill_preview_bg.png');
         this.load.image(TEXTURE_KEYS.SKILL_ICONS, './assets/sprites/skill_icons.png');
         this.load.image(TEXTURE_KEYS.VIP_HELICOPTER, './assets/sprites/vip_helicopter.png');
         this._assetLoadReport.expect('./assets/sprites/vip_helicopter.png', () => this.textures.exists(TEXTURE_KEYS.VIP_HELICOPTER));
-        CAMPAIGN_LEVELS.forEach(level => this.load.image(resourceKey.background(level.index), `./assets/sprites/bg${level.index}.webp`));
+        CAMPAIGN_LEVELS.forEach(level => this.load.image(resourceKey.background(level.index), `./assets/sprites/bg${level.index}.png`));
 
         ATLAS_FILES.forEach(name => this.load.atlas(name, `./assets/sprites/${name}.png`, `./assets/sprites/${name}.json`));
-        for (const name of [...IMAGE_FILES, ...PARALLAX_IMAGE_FILES]) {
-            if (this.textures.exists(name)) continue;
-            const extension = WEBP_TEXTURES.has(name) ? 'webp' : 'png';
-            this.load.image(name, './assets/sprites/' + name + '.' + extension);
-        }
+        IMAGE_FILES.filter(name => !this.textures.exists(name)).forEach(name => this.load.image(name, `./assets/sprites/${name}.png`));
+        PARALLAX_IMAGE_FILES.filter(name => !this.textures.exists(name)).forEach(name => this.load.image(name, `./assets/sprites/${name}.png`));
         this.cache.audio.remove(SOUND_KEYS.BATTLE_CALL);
         this.load.audio(SOUND_KEYS.BATTLE_CALL, `./assets/sounds/battle_call_${this.model.lang}.mp3`);
         this.load.audio(SOUND_KEYS.BATTLE_BEAT, './assets/sounds/battle_beat.wav');

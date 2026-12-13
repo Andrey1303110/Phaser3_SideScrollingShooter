@@ -3,7 +3,7 @@ import { CACHE_KEYS, INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS } from '../ident
 import { screenData, tweenPromise } from '../Utils';
 import { SCENE_NAMES } from '../constants';
 import { uiText } from '../ui';
-import { resizeOverlay, onViewportResize } from '../viewport';
+import { resizeOverlay, onViewportResize, STARTUP_VIEWPORT_READY } from '../viewport';
 import { CommonScene } from './CommonScene';
 
 const PRESS_LABEL_MAX_SCALE = 1.05;
@@ -108,17 +108,18 @@ export class DisclaimerScene extends CommonScene {
             return;
         }
         this.input.enabled = false;
-        this._requestFullscreen();
+        const fullscreen = this._requestFullscreen();
         this.tweens.killTweensOf([this._textLabel, this._pressLabel]);
         this.sounds.click.play({ volume: 0.3 });
 
-        await this._tweenHideScene();
+        await Promise.all([fullscreen, this._tweenHideScene()]);
+        this.game.events.emit(STARTUP_VIEWPORT_READY);
 
         const nextScene = this.model.lang === '' ? SCENE_NAMES.SET_LANGUAGE : SCENE_NAMES.PRELOAD;
         this.scene.start(nextScene);
     }
 
-    _requestFullscreen() {
+    async _requestFullscreen() {
         if (this.scale.isFullscreen) {
             return;
         }
@@ -126,9 +127,9 @@ export class DisclaimerScene extends CommonScene {
         const target = document.documentElement;
         try {
             if (target.requestFullscreen && document.fullscreenEnabled !== false) {
-                target.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+                await target.requestFullscreen({ navigationUI: 'hide' });
             } else if (document.webkitFullscreenEnabled !== false) {
-                target.webkitRequestFullscreen?.();
+                await target.webkitRequestFullscreen?.();
             }
         } catch {
             // Keep entering the game when the browser disallows fullscreen.

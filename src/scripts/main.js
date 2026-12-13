@@ -17,7 +17,7 @@ import { AchievementsScene } from './scenes/AchievementsScene';
 import { AchievementNotice } from './scenes/AchievementNotice';
 import { SCENE_NAMES } from './constants';
 import { getFontName } from './Utils';
-import { screenData, VIEW_HEIGHT } from './viewport';
+import { screenData, STARTUP_VIEWPORT_READY, VIEW_HEIGHT } from './viewport';
 
 const config = {
     type: Phaser.AUTO,
@@ -35,6 +35,12 @@ const config = {
             });
         },
         postBoot: instance => {
+            instance.events.once(STARTUP_VIEWPORT_READY, () => {
+                const { width, height } = gameHost.getBoundingClientRect();
+                if (height > 0 && width >= height) {
+                    instance.scale.setGameSize(Math.round(VIEW_HEIGHT * width / height), VIEW_HEIGHT);
+                }
+            });
             // The page lifecycle owns sound pausing, including overlapping pause reasons.
             instance.sound.pauseOnBlur = false;
             instance.renderer?.on(Phaser.Renderer.Events.LOSE_WEBGL, updatePageLifecycle);
@@ -115,7 +121,7 @@ function updatePageLifecycle() {
     if (!game) {
         const { width, height } = gameHost.getBoundingClientRect();
         if (!shouldPause && height > 0 && width >= height) {
-            // Keep world coordinates from the first playable viewport.
+            // Use the window dimensions provisionally until the disclaimer completes.
             game = new Phaser.Game({ ...config, width: Math.round(VIEW_HEIGHT * width / height) });
         }
         return;

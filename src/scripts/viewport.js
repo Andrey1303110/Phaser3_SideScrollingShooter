@@ -1,5 +1,6 @@
 export const VIEW_HEIGHT = 720;
 export const DESIGN_WIDTH = 1280;
+export const STARTUP_VIEWPORT_READY = 'startup-viewport-ready';
 
 export const screenData = {
     left: 0,

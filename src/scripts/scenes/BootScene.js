@@ -32,7 +32,7 @@ export class BootScene extends CommonScene {
     preload() {
         super.preload();
     
-        this.load.image(TEXTURE_KEYS.BOOT_SCENE_BG, './assets/sprites/boot_scene_bg.webp');
+        this.load.image(TEXTURE_KEYS.BOOT_SCENE_BG, './assets/sprites/boot_scene_bg.png');
         this.load.atlas(TEXTURE_KEYS.DRAGON_FORMS, './assets/sprites/dragon.png', './assets/sprites/dragon.json');
         this.load.audio(SOUND_KEYS.WINGS, './assets/sounds/wings.mp3');
         this.load.image(TEXTURE_KEYS.ENG, './assets/sprites/eng.png');

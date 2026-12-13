@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.1
+
+- Restore the original image formats and loading paths for campaign and DLC assets.
+- Optimize PNG images in place while preserving dimensions and pixel alpha.
+
 ## 2.5.0
 
 - Include Ukrainian and English Google Play screenshots for phones and tablets, the store icon and the feature graphic.

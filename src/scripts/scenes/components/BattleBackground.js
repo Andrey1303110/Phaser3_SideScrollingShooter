@@ -62,7 +62,7 @@ export function preloadBattleBackground(scene, { city }) {
     if (!city) return;
     const texture = 'voices-city-' + city;
     if (!scene.textures.exists(texture)) {
-        scene.load.image(texture, './assets/sprites/voices/' + city + '.webp');
+        scene.load.image(texture, './assets/sprites/voices/' + city + '.png');
     }
     return texture;
 }
