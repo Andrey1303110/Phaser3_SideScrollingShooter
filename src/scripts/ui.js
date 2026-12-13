@@ -32,6 +32,7 @@ export function createButton(scene, options) {
     let selected = false;
     let hovered = false;
     const draw = () => {
+        label.setY(pointerId === null ? 0 : 2);
         const style = selected ? 'primary' : variant;
         const highlight = hovered || pointerId !== null;
         const color = enabled ? UI.colors[style + (highlight ? 'Pressed' : '')] : UI.colors.disabled;

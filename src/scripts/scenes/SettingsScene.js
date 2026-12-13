@@ -1,3 +1,4 @@
+import { StorageService } from '../StorageService';
 import languageCatalog from '../../assets/texts/languages.json';
 import { refreshDragonAppearance } from '../dragonAppearance';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXT_KEYS } from '../identifiers';
@@ -28,7 +29,7 @@ export class SettingsScene extends CommonScene {
         this.add.rectangle(this.cameras.main.centerX, this.cameras.main.centerY,
             this.cameras.main.width, this.cameras.main.height, 0x102323, 0.88);
         const width = Math.min(1020, screenData.width - 32);
-        const height = Math.min(584, screenData.height - 24);
+        const height = Math.min(680, screenData.height - 24);
         const x = (screenData.left + screenData.right) / 2;
         const y = (screenData.top + screenData.bottom) / 2;
         const left = x - width / 2;
@@ -50,7 +51,7 @@ export class SettingsScene extends CommonScene {
         const columnX = [left + UI.padding, left + width / 2 + 12];
         const footerY = top + height - 48;
         const firstRow = top + 95;
-        const rowHeight = (footerY - 49 - firstRow) / 4;
+        const rowHeight = (footerY - 49 - firstRow) / 5;
         const rowY = index => {
             return firstRow + (index + 0.5) * rowHeight;
         };
@@ -60,6 +61,18 @@ export class SettingsScene extends CommonScene {
             .lineBetween(left + 16, footerY - 43, left + width - 16, footerY - 43);
         this._renderGeneralSettings(columnX[0], columnWidth, rowY);
         this._renderControlSettings(columnX[1], columnWidth, rowY);
+        const effects = this.model.lang === 'ukr' ? ['Тряска', 'Вібрація', 'Ефекти шкоди'] : ['Shake', 'Vibration', 'Damage FX'];
+        const slot = (width - 44) / 3;
+        ['shake', 'vibration', 'damageFx'].forEach((key, i) => {
+            const supported = key !== 'vibration' || typeof navigator.vibrate === 'function';
+            const active = supported && this.model[key];
+            this._button(left + 16 + slot * (i + 0.5), rowY(4), slot - 6,
+                effects[i] + ' · ' + (supported ? this._getText(active ? TEXT_KEYS.ON : TEXT_KEYS.OFF) : '—'), () => {
+                    this.model[key] = !active;
+                    StorageService.set(key, !active);
+                    this._render();
+                }, active ? 'primary' : 'secondary').setEnabled(supported);
+        });
         this._renderFooter(columnX, columnWidth, footerY);
         if (this._confirmingReset) {
             this._createResetDialog();

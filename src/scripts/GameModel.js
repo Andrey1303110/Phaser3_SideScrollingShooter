@@ -1,3 +1,4 @@
+import { countRewards } from './missionRewards';
 import languageCatalog from '../assets/texts/languages.json';
 import { STORAGE_KEYS, STORAGE_PREFIXES } from './identifiers';
 import { StorageService } from "./StorageService";
@@ -30,7 +31,15 @@ export class GameModel {
             return GameModel._instance;
         }
 
+        StorageService.batch(() => this._load());
+    }
+
+    _load() {
         this._loadProgress();
+        for (const { index } of CAMPAIGN_LEVELS) {
+            const key = 'task.' + index;
+            if (StorageService.get(key) !== undefined) StorageService.remove(key);
+        }
         this.voices = new VoicesProgress();
         this._loadWallet();
         this.player = { ...PLAYER };
@@ -40,6 +49,27 @@ export class GameModel {
             [type, StorageService.getInteger(CASUALTIES_PREFIX + type, 0)]));
         this._loadSettings();
         this.achievements = new AchievementBook(this);
+        if (!StorageService.get('migrated2', '')) {
+            for (let i = 1; i < this.currentLevelScene; i++) this.claimMission(i, 1);
+            this.applyExperienceProgress();
+            StorageService.set('tutorial', this.currentLevelScene > 1);
+            StorageService.set('migrated2', true);
+        }
+    }
+
+    missionMask(index) {
+        return StorageService.getInteger('rewards.' + index, 0, 0, 7);
+    }
+
+    claimMission(index, mask) {
+        if (!CAMPAIGN_LEVELS[index - 1] || !(mask & 1)) return 0;
+        const previous = this.missionMask(index);
+        const added = mask & ~previous & 7;
+        if (added) StorageService.batch(() => {
+            StorageService.set('rewards.' + index, previous | added);
+            this.setMoney(this.money + countRewards(added));
+        });
+        return added;
     }
 
     _loadProgress() {
@@ -75,6 +105,9 @@ export class GameModel {
     }
 
     _loadSettings() {
+        for (const key of ['shake', 'vibration', 'damageFx']) {
+            this[key] = StorageService.get(key, true, value => value !== 'false');
+        }
         this.lang = StorageService.get(STORAGE_KEYS.LANG, '', String);
         if (!languageCatalog.languages.some(language => language.id === this.lang)) {
             this.lang = '';
@@ -120,7 +153,7 @@ export class GameModel {
     }
 
     setMoney(value) {
-        this.money = value;
+        this.money = Math.min(Number.MAX_SAFE_INTEGER, value);
         StorageService.set(STORAGE_KEYS.MONEY, JSON.stringify({
             balance: this.money, claimed: [...this.claimedAchievements], tieredRewards: true,
         }));
@@ -129,7 +162,7 @@ export class GameModel {
     addTotalScore(amount, experienceMultiplier = 1) {
         this.setTotalScore(this.totalScore + amount);
         if (experienceMultiplier > 1) {
-            this._campaignExperienceBonus += amount * (experienceMultiplier - 1);
+            this._campaignExperienceBonus = Math.min(Number.MAX_SAFE_INTEGER, this._campaignExperienceBonus + amount * (experienceMultiplier - 1));
             StorageService.set(STORAGE_KEYS.CAMPAIGN_EXPERIENCE_BONUS, this._campaignExperienceBonus);
         }
     }
@@ -195,7 +228,7 @@ export class GameModel {
     }
 
     setTotalScore(value) {
-        this.totalScore = value;
+        this.totalScore = Math.min(Number.MAX_SAFE_INTEGER, value);
         StorageService.set(STORAGE_KEYS.TOTAL_SCORE, this.totalScore);
     }
 
@@ -345,6 +378,15 @@ export class GameModel {
     }
 
     resetProgress() {
+        StorageService.batch(() => this._reset());
+    }
+
+    _reset() {
+        StorageService.remove('tutorial');
+        StorageService.remove(LEGACY_DEFENSE_LEVEL);
+        for (const { index } of CAMPAIGN_LEVELS) {
+            StorageService.remove('rewards.' + index);
+        }
         this.initSceneLevel();
         this.campaignIntroSeen = false;
         StorageService.remove(STORAGE_KEYS.CAMPAIGN_INTRO_SEEN);
@@ -398,8 +440,8 @@ export class GameModel {
         this._abilitiesInitialized = true;
         for (const [key, [group, property, base]] of Object.entries(UPGRADABLE_STATS)) {
             // Carry over purchased levels from the stat that defense replaces.
-            const fallback = key === 'defense' ? StorageService.getInteger(LEGACY_DEFENSE_LEVEL, 1, 1) : 1;
-            const level = StorageService.getInteger(ABILITY_PREFIX + key, fallback, 1);
+            const fallback = key === 'defense' ? StorageService.getInteger(LEGACY_DEFENSE_LEVEL, 1, 1, 500) : 1;
+            const level = StorageService.getInteger(ABILITY_PREFIX + key, fallback, 1, 500);
             const value = base * this._abilityMultiplier(key) ** (level - 1);
             const valid = Number.isFinite(value) && value > 0;
             this.currentUpgradableStats[key] = valid ? level : 1;
@@ -425,7 +467,20 @@ export class GameModel {
         return 1 + (decreases ? -UPGRADE_MULTIPLIER : UPGRADE_MULTIPLIER);
     }
 
-    upgradePlayerAbility(key) {
+    upgradeCost(key) {
+        return 1 + Math.floor(this.currentUpgradableStats[key] / 10);
+    }
+
+    purchaseUpgrade(key) {
+        if (!Object.hasOwn(UPGRADABLE_STATS, key) || this.currentUpgradableStats[key] >= 500) return false;
+        return StorageService.batch(() => {
+            if (!this.decreaseMoney(this.upgradeCost(key))) return false;
+            this._upgradePlayerAbility(key);
+            return true;
+        });
+    }
+
+    _upgradePlayerAbility(key) {
         const value = this.getUpgradedAbilityValue(key);
         const [group, property] = UPGRADABLE_STATS[key];
         this[group][property] = value;

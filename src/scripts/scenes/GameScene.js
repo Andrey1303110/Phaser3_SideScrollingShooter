@@ -1,3 +1,7 @@
+import { StorageService } from '../StorageService';
+import { earnedMask, flightStats, recordTarget } from '../missionRewards';
+import { resultSummary, notifyGoal } from './components/missionPanel';
+import { Tutorial, damageFeedback } from './components/battleFeedback';
 import { TIMING } from '../timing';
 import { ACTOR_ART_DENSITY } from '../actorArt';
 import { dragonGrowthScale } from '../dragonAppearance';
@@ -42,8 +46,17 @@ export class GameScene extends CommonScene {
         this._player = null;
         this._currentLevelScene = this.info.index;
         this._currentScore = 0;
+        this.tutorial = null;
+        this._lastBuzz = -Infinity;
+        this.isCampaign = !info.isDlc && !info.isUnlim;
+        this.notified = this.isCampaign ? this.model.missionMask(info.index) : 0;
+        this.stats = { ...flightStats(),
+            xp: this.model.campaignExperience, level: this.model.currentLevelPlayer, balance: this.model.money,
+            previous: info.isUnlim ? this.model.unlimHiScores : info.isDlc
+                ? this.model.voices.bestScore(info.index) : this.model.getLevelHiScore(info.index) };
         this._blackBG = null;
         this._result = null;
+        this._resultCard = null;
         this._resultLeaving = false;
         this._victorySound = null;
         this._moscowVictory = null;
@@ -115,7 +128,10 @@ export class GameScene extends CommonScene {
         this.controls = new BattleControls(this, {
             canFire: () => !this._roundEnding,
             fireEnabled: offenseEnabled,
-            onFire: () => this._player.shooting(),
+            onFire: () => {
+                if (this.tutorial?.step === 1) this.tutorial.fired = true;
+                this._player.shooting();
+            },
         });
         this._createPauseButton();
         this.skills = new BattleSkills(this, this._healthBar, {
@@ -133,6 +149,9 @@ export class GameScene extends CommonScene {
             this.events.once(EVENTS.ALL_ENEMIES_KILLED, this._onLevelComplete, this);
         }
         this._setupOverlapping();
+        if (this.isCampaign && this.info.index === 1 && StorageService.get('tutorial', '') !== 'true') {
+            this.tutorial = new Tutorial(this);
+        }
     }
 
     update(time, delta) {
@@ -141,6 +160,7 @@ export class GameScene extends CommonScene {
             return;
         }
         this._background.update(delta);
+        this.tutorial?.update();
         this._player.move();
         this._player.shooting();
         this._updateHealthBarPosition();
@@ -189,6 +209,7 @@ export class GameScene extends CommonScene {
         this._escort?.layout();
         this._airDefenseRun?.layout();
         this.controls.layout();
+        this.tutorial?.layout();
         this._pauseButton.root.setPosition(screenData.left + 55, screenData.top + 55);
         this.scoreText.setX(right - 20);
         this._layoutRemaining();
@@ -436,6 +457,10 @@ export class GameScene extends CommonScene {
     }
 
     _onTargetHit(target) {
+        StorageService.batch(() => this._scoreHit(target));
+    }
+
+    _scoreHit(target) {
         const aircraft = this._enemies.contains(target);
         const texture = target.interceptTexture ?? target.texture.key;
         this.model.achievements.recordHit(texture, aircraft, this.info.isUnlim);
@@ -449,9 +474,9 @@ export class GameScene extends CommonScene {
         const multiplier = this.skills.experienceMultiplier;
         this.model.addTotalScore(reward, multiplier);
         this._experienceHud.update(this.model.applyExperienceProgress(), reward * multiplier);
-        if (aircraft) {
-            this.skills.recordKill(target);
-        }
+        recordTarget(this.stats, aircraft, target);
+        if (aircraft) this.skills.recordKill(target);
+        if (this.isCampaign) notifyGoal(this);
     }
 
     _recordMissionHit(target, aircraft, texture) {
@@ -529,6 +554,7 @@ export class GameScene extends CommonScene {
     _onPlayerHit(source, target, damageMultiplier = 1) {
         const aircraft = this._enemies.contains(target);
         if ((!aircraft || target.category === 'drone') && this.skills.blockHit()) {
+            damageFeedback(this, 0);
             return;
         }
         const { maxHealth } = this._player;
@@ -536,17 +562,16 @@ export class GameScene extends CommonScene {
         const run = this.info.airDefenseRun;
         const damage = damageMultiplier * (run
             ? Phaser.Math.Clamp(baseDamage, maxHealth * run.minDamageFraction, maxHealth * run.maxDamageFraction) : baseDamage);
-        const shakeMagnitude = damage * 2 / this._player.maxHealth * 0.05;
-        const duration = TIMING.GAME_SCENE.ON_PLAYER_HIT_DURATION_MS;
-        const color = [255, 0, 0];
-
+        this.stats.damage += damage;
+        if (aircraft) this.stats.collisions++;
+        else this.stats.hits++;
         this._player.currentHealth -= damage;
+        if (this.isCampaign && this.player.currentHealth > 0) notifyGoal(this);
         if (this._player.currentHealth > 0) {
             this.sound.play(SOUND_KEYS.DRAGON_HURT, { volume: 0.54 });
         }
 
-        this.cameras.main.flash(duration, ...color);
-        this.cameras.main.shake(duration, shakeMagnitude);
+        damageFeedback(this, damage / maxHealth);
         this._healthBar.updateHealthBar();
 
         if (this._player.currentHealth <= 0) {
@@ -642,6 +667,18 @@ export class GameScene extends CommonScene {
             return;
         }
         this._roundEnding = true;
+        this.tutorial?.close(false);
+        this.stats.hp = Phaser.Math.Clamp(this.player.currentHealth / this.player.maxHealth, 0, 1);
+        this._resultLabel = {};
+        StorageService.batch(() => {
+            if (isWin) {
+                this._successLevelComplete(this._resultLabel);
+                if (this.isCampaign) {
+                    const mask = earnedMask(this.info.index, this.stats, isWin);
+                    this.stats.added = this.model.claimMission(this.info.index, mask);
+                }
+            } else this._failureLevelComplete(this._resultLabel);
+        });
         this._groundMissileTargetMarks.setVisible(false);
         this._fadeMoscowAnthem(isWin);
         this._removeOverlaps();
@@ -700,18 +737,15 @@ export class GameScene extends CommonScene {
         }).setOrigin(0.5);
         const status = this.add.text(0, 0, this._getText(isWin ? 'RESULT_WIN' : 'RESULT_LOSE'),
             uiText(23, '#d9e0d4')).setOrigin(0.5);
-        if (isWin) {
-            this._successLevelComplete(message);
-        } else {
-            this._failureLevelComplete(message);
-        }
-        this._result.add([this._resultFrame, status, message]);
+        message.text = this._resultLabel.text;
+        this._resultSummary = resultSummary(this);
+        this._result.add([this._resultFrame, this._resultSummary, status, message]);
         this._resultStatus = status;
         this._resultMessage = message;
         this._resultActions = [];
-        if (!isWin) {
+        if (!this.info.isUnlim || !isWin) {
             this._resultActions.push(createButton(this, { x: 0, y: 0, width: 216, height: 84, fontSize: 27,
-                text: this._getText('RESULT_RETRY'), canPress: () => !this._resultLeaving, parent: this._result, variant: 'primary',
+                text: this._getText('RESULT_RETRY'), canPress: () => !this._resultLeaving, parent: this._result, variant: isWin ? 'secondary' : 'primary',
                 onPress: () => this._leaveResult(true) }).root);
         }
         this._resultActions.push(createButton(this, { x: 0, y: 0, width: 216, height: 84, fontSize: 27,
@@ -721,11 +755,7 @@ export class GameScene extends CommonScene {
         this._layoutResult();
         this._result.setAlpha(0);
         if (isWin) {
-            this._blackBG.on(INPUT_EVENTS.POINTERDOWN, () => this._leaveResult());
             this._playVictorySound();
-            if (!this._victorySound) {
-                this.time.delayedCall(TIMING.GAME_SCENE.VICTORY_SILENT_DISPLAY_MS, () => this._leaveResult());
-            }
         }
         this.tweens.add({
             targets: this._result, alpha: 1, duration: 500, ease: 'Sine.Out',
@@ -746,7 +776,6 @@ export class GameScene extends CommonScene {
             return;
         }
         this._victorySound = sound;
-        sound.once(Phaser.Sound.Events.COMPLETE, () => this._leaveResult());
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => sound.destroy());
     }
 
@@ -754,20 +783,24 @@ export class GameScene extends CommonScene {
         const { width, height } = screenData;
         const x = width / 2;
         const y = height / 2;
-        const panel = Math.min(660, width - 40);
-        const stacked = panel < 490 && this._resultActions.length > 1;
-        const panelHeight = stacked ? 336 : 252;
-        const top = y - panelHeight / 2;
+        const h = this.isCampaign ? 548 : 394;
         const art = this._resultArt;
         art.setPosition(x, y).setScale(Math.max(width / art.width, height / art.height));
-        paintHudFrame(this._resultFrame.clear(), x - panel / 2, top, panel, panelHeight);
-        this._resultStatus.setPosition(x, top + 38);
-        this._resultMessage.setPosition(x, top + 96).setWordWrapWidth(panel - 34);
-        this._resultMessage.setScale(Math.min(1, 76 / this._resultMessage.height));
-        this._resultActions.forEach((button, index, actions) => {
-            const offset = stacked ? 0 : (index - (actions.length - 1) / 2) * 234;
-            button.setPosition(x + offset, top + 173 + (stacked ? index * 94 : 0));
-        });
+        if (!this._resultCard?.active) {
+            this._resultCard = this.add.container();
+            this._result.add(this._resultCard);
+            this._resultCard.add([this._resultFrame, this._resultStatus, this._resultMessage,
+                this._resultSummary, ...this._resultActions]);
+        }
+        this._resultCard.setPosition(x, y).setScale(Math.min(1, (width - 24) / 660, (height - 24) / h));
+        const top = -h / 2;
+        paintHudFrame(this._resultFrame.clear(), -330, top, 660, h);
+        this._resultStatus.setPosition(0, top + 31);
+        this._resultMessage.setPosition(0, top + 83).setWordWrapWidth(605);
+        this._resultMessage.setScale(Math.min(1, 66 / this._resultMessage.height));
+        this._resultSummary.setPosition(0, top + 150);
+        this._resultActions.forEach((button, i, actions) =>
+            button.setPosition((i - (actions.length - 1) / 2) * 246, h / 2 - 62));
     }
 
     _successLevelComplete(label) {
@@ -856,7 +889,7 @@ export class GameScene extends CommonScene {
             x: screenData.left + 55, y: screenData.top + 55, width: 88, height: 88, text: '',
             canPress: () => !this._roundEnding,
             onPress: () => {
-                this.controls.releaseFire();
+                this.controls.resetInput();
                 const sounds = this.sound.sounds.filter(sound => sound.isPlaying)
                     .map(sound => ({ sound, volume: sound.currentConfig?.volume ?? sound.volume }));
                 this.scene.launch(SCENE_NAMES.PAUSE, { sounds });
@@ -883,7 +916,7 @@ export class GameScene extends CommonScene {
 
     _createExperienceHud() {
         this._experienceHud = new ExperienceHud(this, {
-            progress: this.model.applyExperienceProgress(),
+            progress: StorageService.batch(() => this.model.applyExperienceProgress()),
             multiplier: this.skills.experienceMultiplier,
             locale: this.model.lang === 'ukr' ? 'uk' : 'en',
             words: this._translationTexts,

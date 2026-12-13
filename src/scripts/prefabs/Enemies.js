@@ -1,3 +1,4 @@
+import { campaignRoster } from '../missionRewards';
 import { TIMING } from '../timing';
 import { Fires } from "./Fires";
 import { Enemy } from "./Enemy";
@@ -47,6 +48,10 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         this.endlessRoster = [];
         const encounter = isDlc ? getDlcEncounter(scene.info) : null;
         this.roster = encounter && createDlcRoster(encounter);
+        if (scene.isCampaign) {
+            this.roster = campaignRoster(index);
+            scene.stats.jets = this.roster.filter(type => type === 'JET').length;
+        }
         this.rosterIndex = 0;
         this.stopped = Boolean(airDefenseRun);
         if (airDefenseRun) {
@@ -194,6 +199,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
 
         const type = attackType ?? (this.scene.info.isUnlim ? this._nextEndlessType() : this.roster?.[this.rosterIndex++]);
         const enemy = Enemy.generate(this.scene, this.fires, type);
+        enemy.missionType = type;
         enemy.attackTarget = this.escortTarget ?? attackTarget;
         enemy.setScale(enemy.scaleX * GAME_ACTOR_SCALE_MULTIPLIER);
         if (lanes > 1) {

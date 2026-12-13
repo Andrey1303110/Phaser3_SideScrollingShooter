@@ -236,7 +236,7 @@
         "MODES_BODY": "Campaign: survive waves across {levels} locations. Completing a mission unlocks the next one; completed missions can be replayed.\n\nSurvival: an endless stream of enemies. Stay alive and beat your high score. Purchased upgrades and the skills unlocked in your chosen campaign branch carry over. Once Operation Daybreak unlocks, survival includes maps and enemies from both campaigns.\n\nFire destroys aircraft and intercepts missiles. Missiles drain health; colliding with an aircraft is fatal. A new attempt starts at full health.",
         "UPGRADES_TAB": "Progress",
         "UPGRADES_TITLE": "Turn points into upgrades",
-        "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In the campaign, points also grant experience: each new player level gives one crystal.\n\nSpend crystals in Upgrades to increase health, fireball speed or dragon defense, or to shorten reload time. Each upgrade changes its stat by {percent}%. The dragon starts by taking 100% of incoming damage. The first defense upgrade lowers that to 97%. Your dragon matures as you upgrade all four stats and takes its final form after 29 upgrades to each stat.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save."
+        "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In the campaign, points also grant experience: each new player level gives one crystal. Earn three more per campaign mission by winning and completing two mission objectives. Check both goals on pause. Each requires a win and can be completed on a separate attempt. Each reward can be earned once.\n\nSpend crystals in Upgrades to increase health, fireball speed or dragon defense, or to shorten reload time. Each upgrade changes its stat by {percent}%. The dragon starts by taking 100% of incoming damage. The first defense upgrade lowers that to 97.5%. Your dragon matures as you upgrade all four stats and takes its final form after 29 upgrades to each stat.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save."
     },
     "Campaign": {
         "TOTAL_CASUALTIES_DRONES": "DRONES:",
@@ -252,8 +252,6 @@
         "BRIEFING": "Briefing",
         "REPLAY_BRIEFING": "Replay briefing",
         "START": "Start",
-        "KYIV_MISSIONS": "Kyiv: select a district",
-        "KYIV_CLUSTER": "Kyiv · 3",
         "TYPE_FPV": "FPV drones",
         "TYPE_KA50": "Ka-50",
         "TYPE_KA52": "Ka-52",

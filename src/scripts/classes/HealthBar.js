@@ -19,11 +19,21 @@ export class HealthBar extends Phaser.GameObjects.Container {
         const { currentHealth, maxHealth } = this.scene.player;
         const progress = Phaser.Math.Clamp(currentHealth / maxHealth, 0, 1);
         this.setVisible(currentHealth > 0);
+        const low = progress < 0.25 && progress > 0;
+        this.fill.setFillStyle(low ? 0xff705c : 0xa4f083);
+        if (low && !this.warning && this.scene.model.damageFx) {
+            this.warning = this.scene.tweens.add({ targets: this.fill, alpha: 0.42, duration: 360, yoyo: true, repeat: -1 });
+        } else if (!low && this.warning) {
+            this.warning.stop();
+            this.warning = null;
+            this.fill.setAlpha(1);
+        }
         this.cutWidth = (BAR_WIDTH - 4) * progress;
         if (immediate) {
             this._drawFill();
             return;
         }
+        this.scene.tweens.add({ targets: this.fill, displayWidth: this.cutWidth, duration: 160 });
         return this._pulse();
     }
 

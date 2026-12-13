@@ -69,7 +69,7 @@ export class UpgradeScene extends CommonScene {
         if (this._showSkills) {
             coverSkillArt(this, screenData.left, screenData.top, screenData.width, screenData.height).setTint(0xb4bdab);
         } else {
-            this._createBg();
+            this._createBg().disableInteractive();
         }
         this.add.rectangle(this.cameras.main.centerX, this.cameras.main.centerY,
             this.cameras.main.width, this.cameras.main.height, 0x0a1c20, this._showSkills ? 0.53 : 0.88);
@@ -236,16 +236,70 @@ export class UpgradeScene extends CommonScene {
         this._dragonBaseScale = Math.min(306 / this._player.width, areaWidth / this._player.width,
             statsHeight * 0.42 / this._player.height);
         this._player.setScale(this._dragonBaseScale * dragonGrowthScale(this.model.dragonAge));
-        syncPreviewFlight(this._player, y, 7 * u, this.sounds.wings);
-        const summary = this._getSkillSummary();
-        if (summary) {
-            const label = this.add.text(x, top + statsHeight * 0.5, summary, {
-                ...this._style.text(17, UI.colors.accent), lineSpacing: 3,
-                wordWrap: { width: areaWidth, useAdvancedWrap: true },
-            }).setOrigin(0.5, 0);
-            const availableHeight = Math.max(1, statsHeight * 0.5 - 108);
-            label.setScale(Math.min(1, availableHeight / label.height));
+        syncPreviewFlight(this._player, y, 7 * u, this.sounds.wings, 0.04);
+        this._evolution = this.add.container(x, top + statsHeight * 0.47);
+        this._previewSpace = { width: areaWidth, height: statsHeight * 0.5 };
+        this._showEvolution();
+    }
+
+    _showEvolution() {
+        const root = this._evolution;
+        root.removeAll(true);
+        const { width, height } = this._previewSpace;
+        const age = this.model.dragonAge;
+        const uk = this.model.lang === 'ukr';
+        const next = (age + 1) * 5;
+        const title = age >= 6 ? (uk ? 'Фінальна форма' : 'Final form')
+            : (uk ? 'Наступна форма · усі рівні ≥ ' : 'Next form · all levels ≥ ') + next;
+        const label = (text, y, size, color) => {
+            const item = this.add.text(0, y, text, { ...this._style.text(size, color), align: 'center' }).setOrigin(0.5);
+            item.setScale(Math.min(1, width / item.width, height * 0.15 / item.height));
+            root.add(item);
+        };
+        label(title, height * 0.09, 18, UI.colors.accent);
+        if (age < 6) {
+            const preview = this.add.sprite(0, height * 0.42, TEXTURE_KEYS.DRAGON_FORMS, 'age' + (age + 1) + '-1');
+            preview.setScale(Math.min(height * 0.43 / preview.height, width / preview.width)).setAlpha(0.72);
+            preview.play({ key: this._previewAnim(age + 1), repeat: -1 });
+            root.add(preview);
+            const names = uk ? ['Здоров’я', 'Перезаряджання', 'Швидкість', 'Захист']
+                : ['Health', 'Reload', 'Speed', 'Defense'];
+            const deficits = Object.keys(STATS).map((key, i) => {
+                const missing = next - this.model.currentUpgradableStats[key];
+                return names[i] + (missing > 0 ? ' +' + missing : ' ✓');
+            });
+            label(deficits.slice(0, 2).join('   ·   '), height * 0.75, 17, '#c3d6d2');
+            label(deficits.slice(2).join('   ·   '), height * 0.91, 17, '#c3d6d2');
+        } else {
+            const summary = this._getSkillSummary();
+            if (!summary) return;
+            const skills = this.add.text(0, height * 0.59, summary, {
+                ...this._style.text(18, '#d4e6df'), align: 'center', lineSpacing: 4,
+                wordWrap: { width },
+            }).setOrigin(0.5);
+            skills.setScale(Math.min(1, width / skills.width, height * 0.78 / skills.height));
+            root.add(skills);
         }
+    }
+
+    _previewAnim(age) {
+        const key = 'preview-age-' + age;
+        if (!this.anims.exists(key)) this.anims.create({ key, frameRate: 12,
+            frames: this.anims.generateFrameNames(TEXTURE_KEYS.DRAGON_FORMS, { prefix: 'age' + age + '-', start: 1, end: 12 }) });
+        return key;
+    }
+
+    _showPurchase(key, cost, age) {
+        this._showEvolution();
+        const evolved = age < 6 && age !== this.model.dragonAge;
+        const text = evolved ? (this.model.lang === 'ukr' ? 'Нова форма!' : 'New form!')
+            : this._getText(STATS[key]) + ' +1';
+        const popup = this.add.text(this._player.x, this._player.y, text,
+            this._style.text(21, UI.colors.accent)).setOrigin(0.5).setDepth(5);
+        const debit = this.add.text(this._moneyValueText.x, this._moneyValueText.y, '−' + cost,
+            this._style.text(19, '#ffba92')).setOrigin(1, 0).setDepth(5);
+        this.tweens.add({ targets: popup, y: popup.y - 65, alpha: 0, duration: 1100, onComplete: () => popup.destroy() });
+        this.tweens.add({ targets: debit, y: debit.y + 52, alpha: 0, duration: 850, onComplete: () => debit.destroy() });
     }
 
     _getSkillSummary() {
@@ -266,13 +320,13 @@ export class UpgradeScene extends CommonScene {
     _renderUpgradeHint() {
         const u = this._unit;
         this.add.text((screenData.left + screenData.right) / 2, screenData.bottom - 16 * u,
-            this._getText(TEXT_KEYS.BOTTOM_DESCRIPTION).replace('{percent}', Math.round(UPGRADE_MULTIPLIER * 100)),
+            this._getText(TEXT_KEYS.BOTTOM_DESCRIPTION).replace('{percent}', UPGRADE_MULTIPLIER * 100),
             { ...this._style.text(UI.type.caption, UI.colors.muted), align: 'center',
                 wordWrap: { width: screenData.width - 32 * u } }).setOrigin(0.5, 1);
     }
 
     _formatAbilityValue(key, value) {
-        return key === 'defense' ? `${Math.round(value * 100)}%` : Math.round(value);
+        return key === 'defense' ? `${+(value * 100).toFixed(1)}%` : +value.toFixed(1);
     }
 
     _refresh() {
@@ -282,17 +336,16 @@ export class UpgradeScene extends CommonScene {
         for (const key of Object.keys(STATS)) {
             const level = this.model.currentUpgradableStats[key];
             const button = this.buttons[key];
-            const cost = Math.floor(level / 10) + 1;
+            const cost = this.model.upgradeCost(key);
             if (button.cost !== cost) {
                 this._drawUpgradeCost(button, cost);
             }
-            button.active = !this._cooldown && this.model.money >= button.cost;
+            button.active = level < 500 && !this._cooldown && this.model.money >= button.cost;
             button.clicked = this._cooldown;
             button.setEnabled(button.active);
             const current = this._formatAbilityValue(key, this.model.getAbilityValue(key));
             const next = this._formatAbilityValue(key, this.model.getUpgradedAbilityValue(key));
-            const displayedLevel = key === 'defense' ? level - 1 : level;
-            const label = this.statsText[key].setText(`${current} → ${next} · ${this._getText(TEXT_KEYS.LEVEL_TEXT).trim()} ${displayedLevel}`);
+            const label = this.statsText[key].setText(`${current} → ${next} · ${this._getText(TEXT_KEYS.LEVEL_TEXT).trim()} ${level}`);
             label.setScale(Math.min(1, button.statTextWidth / label.width));
         }
     }
@@ -320,10 +373,11 @@ export class UpgradeScene extends CommonScene {
         if (!button.active || this._cooldown) {
             return;
         }
-        if (!this.model.decreaseMoney(button.cost)) {
+        const age = this.model.dragonAge;
+        if (!this.model.purchaseUpgrade(key)) {
             return;
         }
-        this.model.upgradePlayerAbility(key);
+        this._showPurchase(key, button.cost, age);
         refreshDragonAppearance(this);
         this._player.setScale(this._dragonBaseScale * dragonGrowthScale(this.model.dragonAge));
         this._cooldown = true;

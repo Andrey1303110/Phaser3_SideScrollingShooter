@@ -1,6 +1,6 @@
 {
   "name": "invaders-must-die",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "description": "Phaser 3 Side scrolling shooter game",
   "main": "src/scripts/main.js",
   "engines": {
@@ -10,7 +10,8 @@
     "start": "webpack serve --mode development",
     "build": "webpack --mode production",
     "voiceover:export": "node scripts/export-voiceover.cjs",
-    "voiceover:check": "node scripts/export-voiceover.cjs --check"
+    "voiceover:check": "node scripts/export-voiceover.cjs --check",
+    "test": "node --test tests/*.test.cjs"
   },
   "repository": {
     "type": "git",

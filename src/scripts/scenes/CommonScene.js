@@ -1,3 +1,4 @@
+import { StorageService } from '../StorageService';
 import { LIFECYCLE_EVENTS, TEXTURE_KEYS } from '../identifiers';
 import { SCENE_NAMES } from '../constants';
 import { GameModel } from '../GameModel';
@@ -21,6 +22,24 @@ export class CommonScene extends Phaser.Scene {
             this.sounds = null;
         });
         this._createTranslations();
+        this.events.once(Phaser.Scenes.Events.CREATE, () => {
+            const checkSave = () => {
+                StorageService.flush();
+                if (StorageService.dirty && !this._warning?.active) {
+                    const warning = this.model.lang === 'ukr' ? 'Прогрес зберігається лише до закриття гри'
+                        : 'Progress is saved only until you close the game';
+                    this._warning = this.add.text(screenData.width / 2, screenData.top + 2, warning,
+                        { fontSize: 18, backgroundColor: '#6f2420', padding: { x: 10, y: 4 } })
+                        .setOrigin(0.5, 0).setDepth(99999);
+                } else if (!StorageService.dirty && this._warning?.active) {
+                    this._warning.destroy();
+                }
+            };
+            checkSave();
+            this.time.addEvent({ delay: 3000, loop: true, callback: checkSave });
+            if ([SCENE_NAMES.CAMPAIGN, SCENE_NAMES.SETTINGS, SCENE_NAMES.UPGRADE, SCENE_NAMES.ACHIEVEMENTS,
+                SCENE_NAMES.MAIN_MENU].includes(this.name)) this.cameras.main.fadeIn(200);
+        });
     }
 
     preload() {

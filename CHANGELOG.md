@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.5.0
+
+- Include Ukrainian and English Google Play screenshots for phones and tablets, the store icon and the feature graphic.
+- Enlarge the final-form skill list and halve wing volume in the workshop and skill previews.
+- Compress backgrounds and portraits with WebP and losslessly repack PNG artwork and icons.
+- Select Kyiv missions 1, 4 and 7 directly via standard map markers linked to the printed Kyiv dot.
+- Migrate progress to versioned snapshots with atomic purchases and session fallback.
+- Award up to three crystals per campaign mission, with two hand-crafted objectives per mission and live progress on pause.
+- Lower upgrade increments to 2.5% and XP requirements by 15%.
+- Add a skippable first flight, damage feedback controls, evolution previews and persistent result cards.
+
 ## 2.4.1
 
 - Restore 300 enemy aircraft in the Moscow finale.

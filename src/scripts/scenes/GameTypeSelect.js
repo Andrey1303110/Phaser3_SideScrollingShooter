@@ -143,7 +143,9 @@ export class GameTypeSelect extends CommonScene {
                 .strokeRoundedRect(0, 0, width, height, radius);
         };
         draw(false);
-        if (action.scene === SCENE_NAMES.ACHIEVEMENTS && this.model.achievements.hasUnclaimed()) {
+        const firstUpgrade = action.scene === SCENE_NAMES.UPGRADE && this.model.currentLevelScene === 2
+            && this.model.money > 0 && Object.values(this.model.currentUpgradableStats).every(level => level === 1);
+        if (firstUpgrade || (action.scene === SCENE_NAMES.ACHIEVEMENTS && this.model.achievements.hasUnclaimed())) {
             const rim = this.add.graphics().lineStyle(2 * u, 0xe9c17c)
                 .strokeRoundedRect(0, 0, width, height, radius);
             button.add([background, rim]);

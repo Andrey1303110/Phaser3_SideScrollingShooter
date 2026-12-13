@@ -137,7 +137,7 @@ export class InfoScene extends CommonScene {
         this._body.setY(this._heading.height + 14);
         const body = this._getText(`${key}_BODY`)
             .replace('{levels}', CAMPAIGN_LEVELS.length)
-            .replace('{percent}', Math.round(UPGRADE_MULTIPLIER * 100));
+            .replace('{percent}', UPGRADE_MULTIPLIER * 100);
         this._body.setText(body);
         this._cards.removeAll(true);
         this._contentHeight = this._body.y + this._body.height;

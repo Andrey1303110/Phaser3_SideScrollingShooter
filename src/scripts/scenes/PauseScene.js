@@ -3,6 +3,7 @@ import { LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS, UI_ACTIONS } fro
 import { SCENE_NAMES } from '../constants';
 import { CommonScene } from './CommonScene';
 import { getSceneTexts, screenData, tweenPromise } from '../Utils';
+import { missionGoals } from '../missionRewards';
 import { UI, uiText, createButton } from '../ui';
 import { onViewportResize } from '../viewport';
 
@@ -62,7 +63,8 @@ export class PauseScene extends CommonScene {
 
     _createMenu() {
         const width = Math.min(744, screenData.width - 32);
-        const height = Math.min(376, screenData.height - 24);
+        const campaign = !this._info.isUnlim && !this._info.isDlc;
+        const height = Math.min(campaign ? 466 : 376, screenData.height - 24);
         this._blackBG = this.add.rectangle((screenData.left + screenData.right) / 2,
             (screenData.top + screenData.bottom) / 2, screenData.width, screenData.height,
             0x101c21, 0.65).setInteractive();
@@ -83,13 +85,13 @@ export class PauseScene extends CommonScene {
         const subtitle = this.add.text(0, -height / 2 + 68, this._getPauseContext(), {
             ...uiText(21, UI.colors.muted), align: 'center', wordWrap: { width: width - 32 },
         }).setOrigin(0.5, 0);
-        subtitle.setScale(Math.min(1, 46 / subtitle.height));
+        subtitle.setScale(Math.min(1, (campaign ? 130 : 46) / subtitle.height));
         this._panel.add([title, subtitle]);
 
         const buttonWidth = width - 32;
         const secondaryWidth = (buttonWidth - 12) / 2;
         this._buttons = [
-            this._createButton(0, -height / 2 + 163, buttonWidth, 88,
+            this._createButton(0, -height / 2 + (campaign ? 253 : 163), buttonWidth, 88,
                 this._getText(TEXT_KEYS.RESUME), UI_ACTIONS.PLAY, true),
             this._createButton(-(secondaryWidth + 12) / 2, height / 2 - 64,
                 secondaryWidth, 88, this._getText(TEXT_KEYS.RESTART), UI_ACTIONS.RESTART),
@@ -108,7 +110,10 @@ export class PauseScene extends CommonScene {
             return this._getText('DLC_CONTEXT').replace('{operation}', voices.TITLE)
                 .replace('{episode}', this._info.index).replace('{city}', city);
         }
-        return `${this._getText(TEXT_KEYS.CAMPAIGN)} · ${this._getText(TEXT_KEYS.LEVEL)} ${this._info.index}`;
+        const battle = this.scene.get(SCENE_NAMES.GAME);
+        const stats = { ...battle.stats, hp: battle.player.currentHealth / battle.player.maxHealth };
+        const rows = missionGoals(this._info.index, this.model.lang, stats);
+        return rows.map(goal => goal.text + '   ' + goal.progress).join('\n');
     }
 
     _createButton(x, y, width, height, text, command, primary = false) {

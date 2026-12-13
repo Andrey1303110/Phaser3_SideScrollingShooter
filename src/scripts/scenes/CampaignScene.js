@@ -1,3 +1,4 @@
+import { rewardRows } from './components/missionPanel';
 import { createCrystal } from './components/crystal';
 import { TIMING } from '../timing';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS, resourceKey } from '../identifiers';
@@ -139,12 +140,6 @@ export class CampaignScene extends CommonScene {
                 }
                 this.sounds.click.play({ volume: 0.3 });
                 this._selectMission(level);
-            }, levels => {
-                if (this._busy) {
-                    return;
-                }
-                this.sounds.click.play({ volume: 0.3 });
-                this._openCluster(levels);
             }, this._celebrate);
         this._ui.add(this._map);
         this._createLegend();
@@ -157,9 +152,9 @@ export class CampaignScene extends CommonScene {
         if (this._celebrate) {
             const x = this._voicesMap ? (screenData.left + screenData.right) / 2 : this._mapView.x + this._mapView.width / 2;
             const width = this._voicesMap ? screenData.width * 0.38 : this._mapView.width - 12;
-            const toast = this._text(x, screenData.top + (this._voicesMap ? 17 : 59),
+            const toast = this._text(x, this._voicesMap ? screenData.top + 17 : this._mapView.y,
                 this._getText(this.model.currentLevelScene > CAMPAIGN_LEVELS.length ? TEXT_KEYS.CAMPAIGN_COMPLETE : TEXT_KEYS.MISSION_COMPLETE),
-                14, '#e4c284').setOrigin(0.5, 0).setWordWrapWidth(width).setAlign('center');
+                14, '#ffe4ab').setBackgroundColor('#142827').setPadding(8, 3).setOrigin(0.5, 0).setWordWrapWidth(width - 16).setAlign('center');
             this._fadeToast(toast);
             this._celebrate = false;
         }
@@ -346,6 +341,18 @@ export class CampaignScene extends CommonScene {
         ]);
         const labels = [TEXT_KEYS.LIBERATED, TEXT_KEYS.CURRENT, TEXT_KEYS.LOCKED].map((key, index) =>
             this._text(x + 24, y + index * 36, this._getText(key), 24, '#c1d1c9').setOrigin(0, 0.5));
+        if (this.model.currentLevelScene === 2 && this.model.money > 0
+            && Object.values(this.model.currentUpgradableStats).every(level => level === 1)) {
+            const right = Math.max(...labels.map(label => label.x + label.width));
+            const width = Math.min(230, this._panel.x - right - 24);
+            if (width >= 110) {
+                const hint = this._button(this._ui, (right + this._panel.x) / 2, y + 36, width, 72,
+                    this.model.lang === 'ukr' ? 'Апгрейд' : 'Upgrades',
+                    () => this.scene.start(SCENE_NAMES.UPGRADE, { fromCampaign: true, showSkills: false }),
+                    { primary: true });
+                this.tweens.add({ targets: hint.root, scale: 1.05, duration: 550, yoyo: true, repeat: 2 });
+            }
+        }
         if (!this._voicesMap && this.model.currentLevelScene > CAMPAIGN_LEVELS.length) {
             const legendRight = Math.max(...labels.map(label => label.x + label.width));
             const { report } = this._layout;
@@ -437,6 +444,9 @@ export class CampaignScene extends CommonScene {
             const line = this._text(-innerWidth / 2, row, value, 27, color, details).setWordWrapWidth(innerWidth);
             row += line.height + 13;
         };
+        if (!dlc && available) {
+            row += rewardRows(this, details, number, -innerWidth / 2, row, innerWidth) + 6;
+        }
         const rewardButtonHeight = this._drawMissionReward(entry, { details, row, innerWidth, addLine });
         row += rewardButtonHeight;
 
@@ -651,19 +661,6 @@ export class CampaignScene extends CommonScene {
             this._overview.selectEpisode(null);
         }
         this._openedEpisode = null;
-    }
-
-    _openCluster(levels) {
-        if (this._busy) {
-            return;
-        }
-        const frame = this._modalFrame(this._getText(TEXT_KEYS.KYIV_MISSIONS), 400);
-        this._reopenModal = () => this._openCluster(levels);
-        this._clusterButtons = levels.map((level, index) => this._button(frame.root,
-            frame.left + frame.width / 2, frame.top + (135 + index * 90),
-            frame.width - 40, 80,
-            level.index + ' · ' + this._getText(TEXT_KEYS.LEVEL_ + level.index + '_NAME'),
-            () => this._selectMission(level), { primary: level.index === this._selected.index }));
     }
 
     _openReport() {
