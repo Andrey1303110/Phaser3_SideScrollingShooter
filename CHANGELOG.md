@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.1
+
+- Reduce the size of Standard and HD images while keeping their formats and dimensions.
+- Remove unused MP3 tags from English and Ukrainian dialogue. Encode higher-bitrate lines at 96 kbps and retain the existing audio stream for lines already at or below that bitrate.
+
 ## 2.7.0
 
 - Give all speaking characters consistent fictional first and last names in Ukrainian and English.
