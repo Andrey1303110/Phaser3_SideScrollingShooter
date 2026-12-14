@@ -1,11 +1,11 @@
 {
     "DialogueSpeakers": {
-        "president": ["President", "Head of State"],
+        "president": ["Nazar Haivoron", "Head of State"],
         "chief_commander": ["Ostap Vernyhora", "Commander-in-Chief of the Armed Forces of Ukraine"],
-        "commander": ["Bondarenko", "Squadron Commander"],
-        "skobeeva": ["Skobeeva", "TV Presenter"],
-        "daryna": ["Daryna", "Communications Operator"],
-        "marta": ["Marta", "Engineering Team"]
+        "commander": ["Andrii Bondarenko", "Squadron Commander"],
+        "skobeeva": ["Olha Skobtsova", "TV Presenter"],
+        "daryna": ["Daryna Solovii", "Communications Operator"],
+        "marta": ["Marta Vilkhova", "Engineering Team"]
     },
     "MainMenu": {
         "GAME_TITLE": "INVADERS\nMUST DIE",
@@ -38,6 +38,8 @@
             "intercepts": "Intercepts"
         },
         "conditions": {
+            "chooseBranch": "Choose the {branch} branch",
+            "fullMedals": "Earn all three crystals in {n} campaign missions",
             "level": "Reach dragon level {n}",
             "ram": "Ram {n} enemies out of the sky",
             "lastBreath": "Finish a mission with less than 5% health",
@@ -54,6 +56,22 @@
         "finale": "Complete all 15 campaign missions",
         "voicesFinale": "Complete all 15 DLC missions",
         "names": {
+            "chooseBranch_fire": "Claws Out",
+            "chooseBranch_survival": "Hold the Line",
+            "level_75": "Airspace Legend",
+            "ram_250": "Dragon Right of Way",
+            "fullMedals_8": "Crystal Cartographer",
+            "fullMedals_12": "No Crystal Left Behind",
+            "aircraft_200": "Unscheduled Landings",
+            "aircraft_350": "Closed Airspace",
+            "oneSkill_30": "Forge Regular",
+            "allSkills_30": "Fourfold Flame",
+            "rocket_200": "Rotor Route Closed",
+            "rocket_350": "Fireworks Inspector",
+            "missile_200": "Missile Traffic Jam",
+            "missile_350": "Return to Sender",
+            "missile_2_200": "Violet Curtain",
+            "missile_2_350": "Strategic Detour",
             "level_20": "Licensed to Scorch",
             "level_50": "Cloud Nine Veteran",
             "level_100": "Crown of the Sky",
@@ -104,9 +122,9 @@
         "BACK": "Back",
         "SOUND": "Sound",
         "FPS": "FPS counter",
-        "GRAPHICS_QUALITY": "Graphics quality",
-        "GRAPHICS_STANDARD": "Standard",
-        "GRAPHICS_HIGH": "High",
+        "GRAPHICS_QUALITY": "Graphics quality · restart on exit",
+        "GRAPHICS_STANDARD": "720p",
+        "GRAPHICS_HIGH": "1080p",
         "AUTO_FIRE": "Auto-fire",
         "MOVEMENT_CONTROL": "Movement controls",
         "MOVEMENT_FIXED": "Fixed joystick",
@@ -218,6 +236,18 @@
             "name": "Helicopter rocket",
             "description": "The Ka-27, Ka-50, Mi-8 and Mi-24 aim this rocket before launch. It then follows a fixed path."
         },
+        "S300_MISSILE": {
+            "name": "S-300",
+            "description": "A red reticle flashes on the dragon for each launch."
+        },
+        "S400_MISSILE": {
+            "name": "S-400",
+            "description": "First appears over Ufa in DLC mission 3. Cross the zone without firing."
+        },
+        "S500_MISSILE": {
+            "name": "S-500",
+            "description": "First appears over Tula in mission 7. In mission 12 the dragon faces more frequent salvos."
+        },
         "HOMING_MISSILE": {
             "name": "Homing missile",
             "description": "Launched by the Ka-52 and Mi-28N. It follows the dragon briefly, then flies straight."
@@ -228,7 +258,7 @@
         },
         "MISSILE_2": {
             "name": "Heavy missile",
-            "description": "Launched by the MiG-31 and Tupolev bombers. It is the fastest missile in the game."
+            "description": "Launched by the MiG-31 and Tupolev bombers."
         },
         "FOOTER": "Swipe to change section",
         "ABOUT_TAB": "The game",
@@ -242,7 +272,7 @@
         "MODES_BODY": "Campaign: survive waves across {levels} locations. Completing a mission unlocks the next one; completed missions can be replayed.\n\nSurvival: an endless stream of enemies. Stay alive and beat your high score. Purchased upgrades and the skills unlocked in your chosen campaign branch carry over. Once Operation Daybreak unlocks, survival includes maps and enemies from both campaigns.\n\nFire destroys aircraft and intercepts missiles. Missiles drain health; colliding with an aircraft is fatal. A new attempt starts at full health.",
         "UPGRADES_TAB": "Progress",
         "UPGRADES_TITLE": "Turn points into upgrades",
-        "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In the campaign, points also grant experience: each new player level gives one crystal. Earn three more per campaign mission by winning and completing two mission objectives. Check both goals on pause. Each requires a win and can be completed on a separate attempt. Each reward can be earned once.\n\nSpend crystals in Upgrades to increase health, fireball speed or dragon defense, or to shorten reload time. Each upgrade changes its stat by {percent}%. The dragon starts by taking 100% of incoming damage. The first defense upgrade lowers that to 97.5%. Your dragon matures as you upgrade all four stats and takes its final form after 29 upgrades to each stat.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save."
+        "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In the campaign, points also grant experience: each new player level gives one crystal. Earn three more per campaign mission by winning and completing two mission objectives. Check both goals on pause. Each requires a win and can be completed on a separate attempt. Each reward can be earned once.\n\nSpend crystals in Upgrades to increase health, fireball speed or dragon defense, or to shorten reload time. Each upgrade changes its stat by {percent}%. The dragon starts by taking 100% of incoming damage. The first defense upgrade lowers that to 98%. Your dragon matures as you upgrade all four stats and takes its final form after 29 upgrades to each stat.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save."
     },
     "Campaign": {
         "TOTAL_CASUALTIES_DRONES": "Drones:",
@@ -302,6 +332,16 @@
         "BEST_KILLS": "Best: {count}/{total} aircraft downed"
     },
     "GameScene": {
+        "RESULT_SCORE_LABEL": "Score",
+        "RESULT_HEALTH_LABEL": "Health",
+        "RESULT_BEST_LABEL": "Best",
+        "RESULT_NEW_BEST_LABEL": "New best!",
+        "RESULT_CRYSTALS_LABEL": "Crystals",
+        "RESULT_MISSION_GEMS": "(mission +{n})",
+        "RESULT_LEVEL_LABEL": "Level",
+        "RESULT_DOWNED_LABEL": "Downed",
+        "RESULT_HP_LABEL": "HP",
+        "RESULT_WIN_GOAL": "Win the mission",
         "EXPERIENCE_TITLE": "EXPERIENCE",
         "EXPERIENCE_LEVEL_SHORT": "LEVEL",
         "EXPERIENCE_LEVEL_UP": "LEVEL UP",
@@ -324,6 +364,9 @@
         "AIR_DEFENSE_WIN": "Air defense zone cleared"
     },
     "Upgrade": {
+        "EVOLUTION_BONUS": "Fire size and flight speed +{bonus}% · +{step}% every {levels} levels in all stats",
+        "EVOLUTION_FINAL": "Final form",
+        "EVOLUTION_NEXT": "Next form · all stats ≥ {level}",
         "TITLE": "Upgrades",
         "HEALTH_TITLE": "Health",
         "RELOAD_TITLE": "Reload time (milliseconds)",
@@ -349,10 +392,10 @@
         "DOUBLE_FIRE": "Double fire",
         "DOUBLE_FIRE_DETAIL": "Alternates a straight fireball with two smaller shots at ±20°",
         "DOUBLE_PIERCE": "Double pierce",
-        "DOUBLE_PIERCE_DETAIL": "Each fireball can hit up to two targets, including missiles",
+        "DOUBLE_PIERCE_DETAIL": "Only the central fireball hits up to two targets. Side shots hit one each.",
         "DOUBLE_PIERCE_SHORT": "Double pierce",
         "BEAM": "Scorching beam",
-        "BEAM_DETAIL": "Every 10 seconds, a beam strikes targets directly ahead",
+        "BEAM_DETAIL": "Every 20 targets destroyed, including intercepted missiles, trigger a beam straight ahead.",
         "BEAM_SHORT": "Scorching beam",
         "SHIELD": "Shield",
         "SHIELD_TIMER": "Shield · {seconds}s",
@@ -380,7 +423,7 @@
         "BRANCH_REWARD": "Choose a skill branch",
         "TIER_REWARD": "Next upgrade in your branch",
         "NEXT": "Next: {skill} · after mission {level}",
-        "BEAM_TIMER": "Beam · {seconds}s",
+        "BEAM_COUNTER": "Beam · {count}/{total}",
         "STORM_TIMER": "Pulse · {seconds}s",
         "VAMPIRISM_COUNTER": "Life steal · {count}/{total}"
     },

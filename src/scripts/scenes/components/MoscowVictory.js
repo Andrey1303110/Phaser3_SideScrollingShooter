@@ -1,6 +1,6 @@
 import { DEPTH_LAYERS } from '../../constants';
 import { TIMING } from '../../timing';
-import { screenData } from '../../viewport';
+import { RENDER_SCALE, screenData } from '../../viewport';
 
 // The Spasskaya Tower spire in the Moscow skyline texture.
 const TOWER_X = 479;
@@ -28,9 +28,10 @@ export class MoscowVictory {
         const { width, height } = screenData;
         const x = width / 2;
         const y = height * 0.43;
-        const zoom = Math.max(height / this.city.height, x / TOWER_X, x / (this.city.width - TOWER_X));
+        const zoom = Math.max(height * RENDER_SCALE / this.city.height, x / TOWER_X,
+            x / (this.city.width / RENDER_SCALE - TOWER_X));
         this.sky.setDisplaySize(width, height);
-        this.city.setPosition(x - TOWER_X * zoom, y - TOWER_Y * zoom).setScale(zoom);
+        this.city.setPosition(x - TOWER_X * zoom, y - TOWER_Y * zoom).setScale(zoom / RENDER_SCALE);
         this.flag.setPosition(x, y).setScale(zoom);
     }
 

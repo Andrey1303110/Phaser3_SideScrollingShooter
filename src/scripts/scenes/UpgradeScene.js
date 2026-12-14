@@ -3,7 +3,7 @@ import { createCrystal } from './components/crystal';
 import { StorageService } from '../StorageService';
 import { TIMING } from '../timing';
 import { ANIMATION_KEYS, FRAME_KEYS, LIFECYCLE_EVENTS, STORAGE_KEYS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
-import { SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
+import { DRAGON_EVOLUTION, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
 import { CommonScene } from './CommonScene';
 import { delayInMSec, getSceneTexts, screenData } from '../Utils';
 import { UI, createButton } from '../ui';
@@ -53,7 +53,7 @@ export class UpgradeScene extends CommonScene {
     }
 
     create() {
-        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK), upgrade: this.sound.add(SOUND_KEYS.UPGRADE), wings: this.sound.add(SOUND_KEYS.WINGS) };
+        this.sounds = { upgrade: this.sound.add(SOUND_KEYS.UPGRADE), wings: this.sound.add(SOUND_KEYS.WINGS) };
         this.skillTree = new CampaignSkillTree(this, this._skillTexts, () => {
             this._render();
         });
@@ -71,8 +71,8 @@ export class UpgradeScene extends CommonScene {
         } else {
             this._createBg().disableInteractive();
         }
-        this.add.rectangle(this.cameras.main.centerX, this.cameras.main.centerY,
-            this.cameras.main.width, this.cameras.main.height, 0x0a1c20, this._showSkills ? 0.53 : 0.88);
+        this.add.rectangle(screenData.width / 2, screenData.height / 2,
+            screenData.width, screenData.height, 0x0a1c20, this._showSkills ? 0.53 : 0.88);
         const u = 1.5;
         this._interfaceScale = u;
         this._unit = u;
@@ -123,7 +123,7 @@ export class UpgradeScene extends CommonScene {
                     this._showSkills = showSkills;
                     this._rememberTab();
                     this.skillTree.confirming = false;
-                    this.sounds.click.play({ volume: 0.3 });
+                    this._playClick();
                     this._render();
                 },
             });
@@ -132,7 +132,7 @@ export class UpgradeScene extends CommonScene {
     }
 
     _onReturnButtonClick() {
-        this.sounds.click.play({ volume: 0.3 });
+        this._playClick();
         this.scene.start(this._fromCampaign ? SCENE_NAMES.CAMPAIGN : SCENE_NAMES.MAIN_MENU);
     }
 
@@ -248,18 +248,22 @@ export class UpgradeScene extends CommonScene {
         const { width, height } = this._previewSpace;
         const age = this.model.dragonAge;
         const uk = this.model.lang === 'ukr';
-        const next = (age + 1) * 5;
-        const title = age >= 6 ? (uk ? 'Фінальна форма' : 'Final form')
-            : (uk ? 'Наступна форма · усі рівні ≥ ' : 'Next form · all levels ≥ ') + next;
+        const next = (age + 1) * DRAGON_EVOLUTION.levelsPerStage;
+        const title = age >= 6 ? this._getText('EVOLUTION_FINAL')
+            : this._getText('EVOLUTION_NEXT').replace('{level}', next);
         const label = (text, y, size, color) => {
             const item = this.add.text(0, y, text, { ...this._style.text(size, color), align: 'center' }).setOrigin(0.5);
             item.setScale(Math.min(1, width / item.width, height * 0.15 / item.height));
             root.add(item);
         };
-        label(title, height * 0.09, 18, UI.colors.accent);
+        label(title, height * 0.08, 18, UI.colors.accent);
+        const bonus = Math.round((this.model.dragonEvolutionMultiplier - 1) * 100);
+        label(this._getText('EVOLUTION_BONUS').replace('{bonus}', bonus)
+            .replace('{step}', DRAGON_EVOLUTION.bonusPercentPerStage)
+            .replace('{levels}', DRAGON_EVOLUTION.levelsPerStage), height * 0.23, 16, '#c3d6d2');
         if (age < 6) {
-            const preview = this.add.sprite(0, height * 0.42, TEXTURE_KEYS.DRAGON_FORMS, 'age' + (age + 1) + '-1');
-            preview.setScale(Math.min(height * 0.43 / preview.height, width / preview.width)).setAlpha(0.72);
+            const preview = this.add.sprite(0, height * 0.46, TEXTURE_KEYS.DRAGON_FORMS, 'age' + (age + 1) + '-1');
+            preview.setScale(Math.min(height * 0.36 / preview.height, width / preview.width)).setAlpha(0.72);
             preview.play({ key: this._previewAnim(age + 1), repeat: -1 });
             root.add(preview);
             const names = uk ? ['Здоров’я', 'Перезаряджання', 'Швидкість', 'Захист']
@@ -277,7 +281,7 @@ export class UpgradeScene extends CommonScene {
                 ...this._style.text(18, '#d4e6df'), align: 'center', lineSpacing: 4,
                 wordWrap: { width },
             }).setOrigin(0.5);
-            skills.setScale(Math.min(1, width / skills.width, height * 0.78 / skills.height));
+            skills.setScale(Math.min(1, width / skills.width, height * 0.49 / skills.height));
             root.add(skills);
         }
     }

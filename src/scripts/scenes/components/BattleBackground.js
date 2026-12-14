@@ -1,6 +1,6 @@
+import { RENDER_SCALE, SPRITES, DESIGN_WIDTH, screenData } from '../../viewport';
 import { CAMPAIGN_LEVELS, LEVEL_BACKGROUNDS } from '../../constants';
 import { TEXTURE_KEYS, resourceKey } from '../../identifiers';
-import { DESIGN_WIDTH, screenData } from '../../viewport';
 import { BattleCity } from './BattleCity';
 import { BattleWater } from './BattleWater';
 
@@ -58,13 +58,61 @@ export function selectBattleBackground(scene) {
     return { level: index, difficultyLevel, city: isDlc && VOICES_CITIES[index - 1] };
 }
 
-export function preloadBattleBackground(scene, { city }) {
-    if (!city) return;
-    const texture = 'voices-city-' + city;
-    if (!scene.textures.exists(texture)) {
-        scene.load.image(texture, './assets/sprites/voices/' + city + '.png');
+export function preloadBattleBackground(scene, { city, level, difficultyLevel = level }) {
+    const load = (key, file) => {
+        if (scene.textures.exists(key)) return;
+        scene.load.image(key, SPRITES + file + '.png');
+        scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            if (scene.textures.exists(key)) scene.textures.remove(key);
+        });
+    };
+    if (!city) {
+        load(resourceKey.background(difficultyLevel), 'bg' + difficultyLevel);
+        return;
     }
+    const texture = 'voices-city-' + city;
+    load(texture, 'voices/' + city);
     return texture;
+}
+
+// Reuse the source texture directly. Phaser TileSprite otherwise builds another
+// power-of-two copy of each panorama for WebGL repeat sampling.
+class Panorama {
+    constructor(scene, key, speed, depth, y = 0) {
+        this.scene = scene;
+        this.speed = speed;
+        this.depth = depth;
+        this.displayTexture = scene.textures.get(key);
+        this.displayFrame = this.displayTexture.get();
+        this.tilePositionX = 0;
+        this.y = y;
+        this.images = [];
+    }
+
+    layout() {
+        this.width = screenData.width;
+        this.tileScaleX = this.tileScaleY = screenData.height / (576 * RENDER_SCALE);
+        const { width, height } = this.displayFrame;
+        const top = this.depth >= -2 ? screenData.height - height * this.tileScaleY : this.y;
+        const count = Math.ceil(this.width / (width * this.tileScaleX)) + 1;
+        while (this.images.length < count) {
+            const image = this.scene.add.image(0, 0, this.displayTexture.key, this.displayFrame.name)
+                .setOrigin(0).setDepth(this.depth);
+            if (this.depth >= -2) image.setTint(this.depth === -1 ? 0x87918c : 0xa0aaa6);
+            this.images.push(image);
+        }
+        for (const image of this.images) image.setScale(this.tileScaleX).setY(top);
+        this.scroll(0);
+    }
+
+    scroll(distance) {
+        const width = this.displayFrame.width;
+        this.tilePositionX = (this.tilePositionX + distance * this.speed / this.tileScaleX) % width;
+        for (let i = 0; i < this.images.length; i++) {
+            const x = (width * i - this.tilePositionX) * this.tileScaleX;
+            this.images[i].setX(x).setVisible(x < this.width);
+        }
+    }
 }
 
 export class BattleBackground {
@@ -76,21 +124,15 @@ export class BattleBackground {
         this.cityLife = new BattleCity(scene, city, atmosphere.sky);
         const cityLayer = BattleWater.prepareTexture(scene, city, this.cityLife.texture);
         this.sky = scene.add.image(0, 0, atmosphere.sky).setOrigin(0).setDepth(-7);
+        this.effects = scene.effects;
+        this.city = new Panorama(scene, cityLayer, 1, -4, screenData.height * this.cityDrop);
         this.layers = [
-            [atmosphere.clouds, 0.45, -5],
-            [cityLayer, 1, -4],
-            [TEXTURE_KEYS.TREES_MID, 1.5, -2],
-            [TEXTURE_KEYS.TREES_NEAR, 2.2, -1],
-        ].map(([texture, speedMultiplier, depth]) => {
-            const source = scene.textures.get(texture).getSourceImage();
-            const sprite = scene.add.tileSprite(0, 0, screenData.width, screenData.height, texture)
-                .setOrigin(0).setTileScale(screenData.height / source.height).setDepth(depth);
-            if (depth >= -2) {
-                sprite.setTint(depth === -1 ? 0x87918c : 0xa0aaa6);
-            }
-            return { sprite, speedMultiplier, textureHeight: source.height };
-        });
-        this.water = BattleWater.create(scene, city, this.layers[1].sprite, scene.model.highGraphics);
+            new Panorama(scene, atmosphere.clouds, 0.45, -5),
+            this.city,
+            new Panorama(scene, TEXTURE_KEYS.TREES_MID, 1.5, -2),
+            new Panorama(scene, TEXTURE_KEYS.TREES_NEAR, 2.2, -1),
+        ];
+        this.water = BattleWater.create(scene, city, this.city, scene.model.highGraphics);
 
         if (atmosphere.celestial) {
             const { x, heightRatio } = atmosphere.lowSun
@@ -108,25 +150,32 @@ export class BattleBackground {
             const size = screenData.height * 0.17;
             this.celestialBody.setDisplaySize(size, size).setY(screenData.height * this.celestialHeight);
         }
-        this.layers[1].sprite.setY(screenData.height * this.cityDrop);
-        for (const { sprite, textureHeight } of this.layers) {
-            sprite.setSize(screenData.width, screenData.height - sprite.y)
-                .setTileScale(screenData.height / textureHeight);
-        }
-        this.water?.update(0);
-        this.cityLife.update(this.layers[1].sprite, 0);
+        for (const layer of this.layers) layer.layout();
+        this.detailAge = 0;
+        this.detailTravel = 0;
+        this.detailClock = 0;
+        this.water?.update(0, this.effects.level);
+        this.cityLife.update(this.city, 0);
     }
 
     update(delta) {
         const distance = DESIGN_WIDTH / 10000 * this.speed * delta / (1000 / 60);
-        for (const { sprite, speedMultiplier } of this.layers) {
-            // Tile offsets use texture pixels; keep the visible speed independent of scale.
-            sprite.tilePositionX = (sprite.tilePositionX + distance * speedMultiplier / sprite.tileScaleX)
-                % sprite.displayFrame.width;
+        for (const layer of this.layers) layer.scroll(distance);
+        this.detailAge += delta;
+        this.detailTravel += distance;
+        this.detailClock += delta;
+        const interval = this.effects.detailInterval;
+        if (this.detailClock >= interval - 0.5) {
+            this.detailClock = Math.max(0, this.detailClock - interval) % interval;
+            this.water?.update(this.detailAge, this.effects.level);
+            this.cityLife.update(this.city, this.detailAge, this.detailTravel / this.city.tileScaleX);
+            this.detailAge = 0;
+            this.detailTravel = 0;
+        } else {
+            // Keep all landmarks registered to the moving skyline between redraws.
+            this.water?.scroll(distance);
+            this.cityLife.scroll(distance);
         }
-        this.water?.update(delta);
-        const city = this.layers[1].sprite;
-        this.cityLife.update(city, delta, distance / city.tileScaleX);
 
         const body = this.celestialBody;
         if (!body) {

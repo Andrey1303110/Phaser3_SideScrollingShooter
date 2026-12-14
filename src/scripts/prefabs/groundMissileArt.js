@@ -1,3 +1,4 @@
+import { RENDER_SCALE } from '../viewport';
 import { TEXTURE_KEYS } from '../identifiers';
 
 const SKINS = {
@@ -12,6 +13,18 @@ const SKINS = {
         metal: ['#acb3a0', '#eef0d8', '#606e62'],
         fin: '#788b6d',
         stripe: '#a94832',
+    },
+    [TEXTURE_KEYS.S500_MISSILE]: {
+        width: 140,
+        body: 'M 1 18 L 33 9 H 113 L 136 14 V 22 L 113 27 H 33 Z',
+        fins: 'M 40 12 L 70 2 L 62 12 Z M 40 24 L 70 34 L 62 24 Z '
+            + 'M 88 12 L 129 1 L 120 13 Z M 88 24 L 129 35 L 120 23 Z',
+        noseRudder: [23, 38, 5],
+        nozzleInset: 17,
+        bands: [[34, 5], [44, 2], [103, 3], [113, 6]],
+        metal: ['#33344c', '#8891ad', '#121320'],
+        fin: '#751d39',
+        stripe: '#ff3842',
     },
     [TEXTURE_KEYS.S400_MISSILE]: {
         width: 130,
@@ -33,15 +46,17 @@ export function prepareGroundMissileTexture(textures, key) {
     }
 
     const skin = SKINS[key];
-    const height = 36;
+    const height = 36 * RENDER_SCALE;
+    const width = skin.width * RENDER_SCALE;
     const frames = [['straight', 0], ['steer-up', -4], ['steer-down', 4]];
-    const texture = textures.createCanvas(key, skin.width * frames.length, height);
+    const texture = textures.createCanvas(key, width * frames.length, height);
     const context = texture.getContext();
     for (const [index, [name, deflection]] of frames.entries()) {
-        const x = skin.width * index;
-        texture.add(name, 0, x, 0, skin.width, height);
+        const x = width * index;
+        texture.add(name, 0, x, 0, width, height);
         context.save();
         context.translate(x, 0);
+        context.scale(RENDER_SCALE, RENDER_SCALE);
         drawMissile(context, skin, deflection);
         context.restore();
     }

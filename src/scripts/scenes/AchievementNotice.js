@@ -1,3 +1,4 @@
+import { configureCamera } from '../viewport';
 import { SOUND_KEYS } from '../identifiers';
 import { GameModel } from '../GameModel';
 import { SCENE_NAMES } from '../constants';
@@ -16,6 +17,7 @@ export class AchievementNotice extends Phaser.Scene {
     }
 
     create() {
+        configureCamera(this);
         this.book = GameModel.getInstance().achievements;
         this.input.enabled = false;
         this.banner = null;

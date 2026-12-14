@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.7.0
+
+- Give all speaking characters consistent fictional first and last names in Ukrainian and English.
+- Fade from mission selection into combat, keep menu clicks audible through scene changes, and reveal results and rewards in sequence.
+- Limit simultaneous aircraft in campaign and DLC missions, space out late waves, and scale campaign aircraft weapons by mission tier.
+- Smooth fighter altitude changes, give fighters more room to start an overflight, and allow hits once two thirds of an aircraft is visible.
+- Count ramming toward mission objectives and move the dragon’s rear contact boundary inward by 20% of its hitbox width.
+- Give campaign ground missiles a chance to miss, with 10% for S-300, 5% for S-400 and 3% for S-500.
+- Lower level XP requirements by another 15%. Increase fireball size and flight speed by 5% for every five levels reached in all four stats.
+- Add intermediate achievements, increase late rewards, and highlight page controls when unclaimed rewards are in that direction. Award 3 crystals for choosing Attack and 6 for choosing Defense.
+- Match the fireball across graphics settings with fewer particles on Standard. Strengthen water movement in Zaporizhzhia and clean up sky remnants around the Zaporizhzhia and Mariupol skylines.
+
+## 2.6.1
+
+- Keep Full HD at native resolution while adapting cosmetic effects to sustained frame times. Keep texture filtering enabled and avoid full-frame WebGL multisampling.
+- Scroll native panorama strips, crop transparent HD rows and share a small effects atlas for city lights, ripples and engine glow.
+- Reuse player shots, particle emitters and explosions. Limit particle counts, update HUD labels only on changes and skip unrelated projectiles in ground-effect checks.
+
+## 2.6.0
+
+- Add a first air-defense crossing over Ufa, introduce S-500 encounters over Tula and intensify the Kaliningrad finale. Update six English and Ukrainian briefing recordings.
+- Stagger salvos, show a pulsing red reticle per launch, strengthen DLC helicopter projectiles and animate aircraft pitch around individual pivots.
+- Charge the beam with 20 destroyed targets including interceptions. Only central fireballs can pierce two targets. Each upgrade now changes its stat by 2%.
+- Allow overlapping fire sounds and fade the oldest when more than ten are playing.
+- Render at 720p or 1080p with separate texture sets, load mission backgrounds on demand and restart after a graphics quality change.
+
 ## 2.5.3
 
 - Redraw all 15 Voices on Air city panoramas at 1720 × 576 with more detailed skylines, waterfronts and reflections.

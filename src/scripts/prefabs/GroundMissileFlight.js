@@ -9,11 +9,13 @@ const BOOST_TURN_LIMIT = Math.PI / 12;
 const PROXIMITY_RADIUS = 38;
 
 export class GroundMissileFlight {
-    constructor(missile, { ejectSpeed, lockAtLaunch, boostGuidanceFraction = 0 }) {
+    constructor(missile, { ejectSpeed, lockAtLaunch, missPercent = 0, boostGuidanceFraction = 0, turnLimit = BOOST_TURN_LIMIT }) {
         this.missile = missile;
+        this.turnLimit = turnLimit;
         this.ejectSpeed = ejectSpeed;
         this.lockAtLaunch = lockAtLaunch;
-        this.boostGuidanceFraction = boostGuidanceFraction;
+        this.misses = missPercent > 0 && Phaser.Math.Between(1, 100) <= missPercent;
+        this.boostGuidanceFraction = this.misses ? 0 : boostGuidanceFraction;
         this.guidanceDistance = 0;
         this.phase = 'eject';
     }
@@ -28,8 +30,12 @@ export class GroundMissileFlight {
 
     launch() {
         const { body, x, displayWidth, width, height, maxSpeed } = this.missile;
-        if (this.lockAtLaunch && this.target.active) {
+        if ((this.lockAtLaunch || this.misses) && this.target.active) {
             this.lockedTarget = this.target.body.center.clone();
+            if (this.misses) {
+                const away = this.lockedTarget.y < screenData.height / 2 ? 1 : -1;
+                this.lockedTarget.y += away * screenData.height * 0.24;
+            }
         }
         const launchY = screenData.bottom + displayWidth / 2;
         const rise = APEX_HEIGHT + displayWidth / 2;
@@ -93,7 +99,7 @@ export class GroundMissileFlight {
         this.guidancePosition.copy(body.center);
         const target = this.target.body.center;
         const bearing = Math.atan2(target.y - y, target.x - x);
-        const limitedBearing = steerAngle(this.boostHeading, bearing, BOOST_TURN_LIMIT);
+        const limitedBearing = steerAngle(this.boostHeading, bearing, this.turnLimit);
         const heading = steerAngle(this.heading, limitedBearing, BOOST_TURN_RATE * delta / 1000);
         this._setBoostCourse(heading, body.velocity.length());
     }
@@ -105,7 +111,7 @@ export class GroundMissileFlight {
     }
 
     passedNear(targetBody) {
-        if (this.phase !== 'boost') {
+        if (this.misses || this.phase !== 'boost') {
             return false;
         }
 

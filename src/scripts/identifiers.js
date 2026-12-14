@@ -45,6 +45,7 @@ export const TEXTURE_KEYS = Object.freeze({
     MISSILE_2: "missile_2",
     S300_MISSILE: "s300_missile",
     S400_MISSILE: "s400_missile",
+    S500_MISSILE: "s500_missile",
     MOON: "moon",
     NEXT: "next",
     PAUSE: "pause",

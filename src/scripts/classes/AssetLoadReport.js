@@ -1,3 +1,4 @@
+import { RENDER_SCALE, restartStandard } from '../viewport';
 import { getFontName } from '../Utils';
 
 const WORDS = {
@@ -24,6 +25,7 @@ export class AssetLoadReport {
         this.expectedFiles = [];
         const event = Phaser.Loader.Events.FILE_LOAD_ERROR;
         const onError = file => {
+            if (RENDER_SCALE > 1 && file.url?.includes?.('/assets/hd/')) restartStandard();
             return this.failedPaths.add(file.url || file.src || String(file.key));
         };
         scene.load.on(event, onError);

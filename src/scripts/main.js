@@ -17,28 +17,38 @@ import { AchievementsScene } from './scenes/AchievementsScene';
 import { AchievementNotice } from './scenes/AchievementNotice';
 import { SCENE_NAMES } from './constants';
 import { getFontName } from './Utils';
-import { screenData, STARTUP_VIEWPORT_READY, VIEW_HEIGHT } from './viewport';
+import { RENDER_SCALE, restartStandard, screenData, STARTUP_VIEWPORT_READY, VIEW_HEIGHT } from './viewport';
 
+const renderHeight = VIEW_HEIGHT * RENDER_SCALE;
 const config = {
     type: Phaser.AUTO,
-    height: VIEW_HEIGHT,
+    // Keep filtered textures, avoid multisampling the entire WebGL framebuffer.
+    antialiasGL: false,
+    antialias: true,
+    height: renderHeight,
     input: {
 		activePointers: 5,
 	},
     callbacks: {
         preBoot: instance => {
             instance.scale.on(Phaser.Scale.Events.RESIZE, gameSize => {
-                screenData.width = gameSize.width;
-                screenData.right = gameSize.width;
-                screenData.height = gameSize.height;
-                screenData.bottom = gameSize.height;
+                screenData.width = gameSize.width / RENDER_SCALE;
+                screenData.right = gameSize.width / RENDER_SCALE;
+                screenData.height = VIEW_HEIGHT;
+                screenData.bottom = VIEW_HEIGHT;
             });
         },
         postBoot: instance => {
+            const gl = instance.renderer.gl;
+            if (RENDER_SCALE > 1 && gl && (gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096
+                || gl.drawingBufferHeight < renderHeight)) {
+                restartStandard();
+                return;
+            }
             instance.events.once(STARTUP_VIEWPORT_READY, () => {
                 const { width, height } = gameHost.getBoundingClientRect();
                 if (height > 0 && width >= height) {
-                    instance.scale.setGameSize(Math.round(VIEW_HEIGHT * width / height), VIEW_HEIGHT);
+                    instance.scale.setGameSize(Math.round(renderHeight * width / height), renderHeight);
                 }
             });
             // The page lifecycle owns sound pausing, including overlapping pause reasons.
@@ -55,7 +65,7 @@ const config = {
         }
     },
 
-    backgroundColor: '#F3F3F3',
+    backgroundColor: '#000000',
     orientation: Phaser.Scale.LANDSCAPE,
     scale: {
         mode: Phaser.Scale.FIT,
@@ -122,7 +132,7 @@ function updatePageLifecycle() {
         const { width, height } = gameHost.getBoundingClientRect();
         if (!shouldPause && height > 0 && width >= height) {
             // Use the window dimensions provisionally until the disclaimer completes.
-            game = new Phaser.Game({ ...config, width: Math.round(VIEW_HEIGHT * width / height) });
+            game = new Phaser.Game({ ...config, width: Math.round(renderHeight * width / height) });
         }
         return;
     }

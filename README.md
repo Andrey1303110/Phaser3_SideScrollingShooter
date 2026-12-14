@@ -13,6 +13,8 @@ Animation durations, UI delays and timer variation are configured in `src/script
 - `npm start` starts the Webpack development server.
 - `npm run build` creates the production site in `dist/`.
 
+Keep HD images and their atlas JSON files in `src/assets/hd/`, mirroring the paths under `src/assets/`. Update both versions when changing artwork. Webpack copies both sets unchanged, so a clean build needs no upscaling tools.
+
 On Windows PowerShell, use `npm.cmd` if execution policy blocks `npm.ps1`.
 
 Progress is stored locally on the device using WebView local storage. Clearing the app data removes the save. When storage is unavailable, the game continues with in-memory progress.

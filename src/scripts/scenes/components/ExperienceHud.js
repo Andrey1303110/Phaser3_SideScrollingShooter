@@ -38,7 +38,7 @@ export class ExperienceHud {
         this.fill = { value: progress.earned };
         this.gainTotal = 0;
 
-        this.root = scene.add.container().setDepth(DEPTH_LAYERS.UI + 0.05).setScrollFactor(0);
+        this.root = scene.add.container().setDepth(DEPTH_LAYERS.UI + 0.05);
         this.progressPlate = scene.add.container();
         this.root.add(this.progressPlate);
         this.shell = scene.add.graphics();

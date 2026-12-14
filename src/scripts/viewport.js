@@ -1,3 +1,26 @@
+import { StorageService } from './StorageService';
+import { STORAGE_KEYS } from './identifiers';
+
+export const RENDER_SCALE = StorageService.get(STORAGE_KEYS.GRAPHICS_QUALITY, 'high') === 'standard' ? 1 : 1.5;
+export const SPRITES = RENDER_SCALE === 1 ? './assets/sprites/' : './assets/hd/sprites/';
+
+export function restartStandard() {
+    StorageService.set(STORAGE_KEYS.GRAPHICS_QUALITY, 'standard');
+    StorageService.flush();
+    if (!StorageService.dirty) window.location.reload();
+}
+
+export function configureCamera(scene) {
+    const layout = () => {
+        const camera = scene.cameras.main;
+        camera.setZoom(RENDER_SCALE).setScroll((screenData.width - camera.width) / 2,
+            (screenData.height - camera.height) / 2);
+        camera.preRender();
+    };
+    layout();
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, onViewportResize(scene, layout));
+}
+
 export const VIEW_HEIGHT = 720;
 export const DESIGN_WIDTH = 1280;
 export const STARTUP_VIEWPORT_READY = 'startup-viewport-ready';

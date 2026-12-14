@@ -1,25 +1,43 @@
+import { RENDER_SCALE as density } from '../../viewport';
 // Lift the moving pieces out of the painted skyline so the sky shows through as they move.
 export class BattleCityParts {
-    constructor(scene, texture, { cranes = [], flags = [], tower }) {
+    constructor(scene, texture, { cranes = [], flags = [], tower, skyCleanupHeight }) {
         this.scene = scene;
         this.cranes = [];
         this.texture = texture;
-        if (!cranes.length && !flags.length && !tower) return;
+        if (!cranes.length && !flags.length && !tower && !skyCleanupHeight) return;
 
         const source = scene.textures.get(texture).getSourceImage();
         this.texture = texture + '-scenery';
         const skyline = scene.textures.createCanvas(this.texture, source.width, source.height);
         const context = skyline.getContext();
         context.drawImage(source, 0, 0);
+        if (skyCleanupHeight) {
+            const height = Math.round(skyCleanupHeight * density);
+            const sky = context.getImageData(0, 0, source.width, height);
+            // Strip the faint baked sky around chimney and lattice cutouts.
+            // Ease out the correction near the roofline to preserve its soft edges.
+            const fade = 20 * density;
+            for (let y = 0; y < height; y++) {
+                const strength = Math.min(1, (height - y) / fade);
+                for (let i = (y * source.width * 4) + 3; i < (y + 1) * source.width * 4; i += 4) {
+                    const alpha = sky.data[i];
+                    const clean = 255 * Math.max(0, Math.min(1, (alpha - 65) / 175));
+                    sky.data[i] = alpha + (clean - alpha) * strength;
+                }
+            }
+            context.putImageData(sky, 0, 0);
+        }
+        context.scale(density, density);
         if (tower) {
             const { left, right, top, ledge, base, lift } = tower;
             const width = right - left;
             const upperHeight = ledge - top;
             const lowerHeight = base - ledge;
             context.clearRect(left, top - lift, width, base - top + lift);
-            context.drawImage(source, left, top, width, upperHeight,
+            context.drawImage(source, left * density, top * density, width * density, upperHeight * density,
                 left, top - lift, width, upperHeight);
-            context.drawImage(source, left, ledge, width, lowerHeight,
+            context.drawImage(source, left * density, ledge * density, width * density, lowerHeight * density,
                 left, ledge - lift, width, lowerHeight + lift);
         }
         for (const [x, y, length, height] of flags) {
@@ -34,13 +52,14 @@ export class BattleCityParts {
             const width = Math.max(...cut.map(([x]) => x)) - left + 2;
             const height = Math.max(...cut.map(([, y]) => y)) - top + 3;
             const key = this.texture + '-crane-' + index;
-            const piece = scene.textures.createCanvas(key, width, height);
+            const piece = scene.textures.createCanvas(key, Math.ceil(width * density), Math.ceil(height * density));
             const paint = piece.getContext();
             paint.save();
+            paint.scale(density, density);
             paint.translate(-left, -top);
             this._trace(paint, cut);
             paint.clip();
-            paint.drawImage(source, 0, 0);
+            paint.drawImage(skyline.getSourceImage(), 0, 0, source.width / density, source.height / density);
             paint.clearRect(tip[0] - 4, tip[1] + 1, 8, height);
             paint.restore();
             piece.refresh();
@@ -86,7 +105,7 @@ export class BattleCityParts {
                 image.setVisible(copy < tileCount);
                 if (copy >= tileCount) return;
                 const offset = firstX + tileWidth * copy;
-                image.setPosition((offset + x) * scale, cityY + y * scale).setScale(scale).setRotation(angle);
+                image.setPosition((offset + x) * scale, cityY + y * scale).setScale(scale / density).setRotation(angle);
                 graphics.lineStyle(1.15, daylight ? 0x99bac8 : 0x7285a4, 0.89);
                 graphics.lineBetween(offset + pulley, pulleyY, offset + pulley + hookDrift, hookY);
                 graphics.fillStyle(daylight ? 0x547989 : 0x9d7963, 0.92);

@@ -1,3 +1,5 @@
+import { DetailSprites } from '../../battleArt';
+import { RENDER_SCALE } from '../../viewport';
 // First open-water row in each city texture, below the shoreline and bridge piers.
 const WATERLINE = {
     bg1: 371, bg2: 407, bg4: 411, bg5: 400, bg6: 424, bg7: 413,
@@ -15,6 +17,12 @@ const WATERLINE = {
     'voices-city-tver': 408,
     'voices-city-ufa': 424,
     'voices-city-yaroslavl': 392,
+};
+const ZAPORIZHZHIA_WATER = {
+    foreground: 0.91, contrast: 0.57, reflectionMotion: 2.4, drift: 0.065, crestHeight: 2.6,
+};
+const DEFAULT_WATER = {
+    foreground: 0.81, contrast: 0.32, reflectionMotion: 1, drift: 0, crestHeight: 1.4,
 };
 
 // The painted fountain fixes the origin of the animated jets in the Vinnytsia tile.
@@ -78,7 +86,7 @@ export class BattleWater {
     }
 
     static prepareTexture(scene, texture, cityTexture) {
-        const waterline = WATERLINE[texture];
+        const waterline = WATERLINE[texture] && Math.round(WATERLINE[texture] * RENDER_SCALE);
         if (waterline === undefined) {
             return cityTexture;
         }
@@ -123,20 +131,22 @@ export class BattleWater {
     }
 
     static create(scene, texture, city, animateReflections) {
-        const waterline = WATERLINE[texture];
+        const waterline = WATERLINE[texture] && Math.round(WATERLINE[texture] * RENDER_SCALE);
         return waterline === undefined ? null : new BattleWater(scene, texture, city, waterline, animateReflections);
     }
 
     constructor(scene, texture, city, waterline, animateReflections) {
         this.scene = scene;
+        this.crests = new DetailSprites(scene, -3.01);
         this.graphics = scene.add.graphics().setDepth(-3);
         this.city = city;
-        this.fountain = texture === 'bg6' ? FOUNTAIN : null;
-        this.rippleContrast = texture === 'bg14' ? 0.48 : 0.32;
+        this.fountain = texture === 'bg6' ? { x: FOUNTAIN.x * RENDER_SCALE, y: FOUNTAIN.y * RENDER_SCALE } : null;
+        this.motion = texture === 'bg12' ? ZAPORIZHZHIA_WATER : DEFAULT_WATER;
+        this.rippleContrast = texture === 'bg14' ? 0.48 : this.motion.contrast;
         this.time = 0;
         const { width, height } = city.displayFrame;
         const random = new Phaser.Math.RandomDataGenerator([texture]);
-        const foreground = height * 0.81;
+        const foreground = height * this.motion.foreground;
         this.reflections = animateReflections ? this._createReflections(waterline, foreground) : [];
         this.ripples = [];
         for (let y = waterline + 3; y < foreground; y += height * 0.018) {
@@ -160,7 +170,7 @@ export class BattleWater {
         const reflections = [];
         const source = city.displayTexture;
         const defaultFrame = source.firstFrame;
-        const stripHeight = 3;
+        const stripHeight = Math.round(3 * RENDER_SCALE);
         // Reuse the painted reflection in small strips so nearby rows can drift at different speeds.
         for (let y = waterline; y + stripHeight <= foreground; y += stripHeight) {
             const frame = `water-strip-${y}`;
@@ -180,7 +190,7 @@ export class BattleWater {
         const copies = Math.ceil(visibleWidth / tileWidth) + 1;
         const scale = city.tileScaleX;
         for (const { frame, y, blend, images } of this.reflections) {
-            const offset = blend * (Math.sin(time * 2.2 - y * 0.27) * 1.7
+            const offset = this.motion.reflectionMotion * blend * (Math.sin(time * 2.2 - y * 0.27) * 1.7
                 + Math.sin(time * 0.95 + y * 0.13) * 1.5);
             const startX = Phaser.Math.Wrap(offset - city.tilePositionX, -tileWidth, 0);
             while (images.length < copies) {
@@ -189,32 +199,49 @@ export class BattleWater {
             }
             images.forEach((image, index) => {
                 image.setVisible(index < copies).setScale(scale)
-                    .setPosition((startX + index * tileWidth) * scale, y * scale);
+                    .setPosition((startX + index * tileWidth) * scale, y * scale)
+                    .setAlpha(blend * (0.55 + 0.1 * Math.sin(time * 1.8 + y * 0.11)));
             });
         }
     }
 
-    update(delta) {
+    scroll(distance) {
+        this.graphics.x -= distance;
+        this.crests.scroll(distance);
+        for (const strip of this.reflections) {
+            for (const image of strip.images) image.x -= distance;
+        }
+    }
+
+    update(delta, level) {
         this.time += delta / 1000;
         const { graphics, city, time } = this;
         const tileWidth = city.displayFrame.width;
         const visibleWidth = city.width / city.tileScaleX;
-        this._moveReflections(visibleWidth, tileWidth);
-        graphics.clear().setScale(city.tileScaleX, city.tileScaleY);
+        if (level < 2) {
+            this._moveReflections(visibleWidth, tileWidth);
+        } else if (this.level !== level) {
+            for (const strip of this.reflections) {
+                for (const image of strip.images) image.setVisible(false);
+            }
+        }
+        this.level = level;
+        graphics.clear().setX(0).setScale(city.tileScaleX, city.tileScaleY);
 
         // Include the previous tile so crests that cross the seam stay continuous.
         for (let offset = -city.tilePositionX - tileWidth; offset < visibleWidth + 60; offset += tileWidth) {
-            for (const { x, y, length, thickness, phase, rate } of this.ripples) {
+            for (let i = 0; i < this.ripples.length; i += level + 1) {
+                const { x, y, length, thickness, phase, rate } = this.ripples[i];
                 const wave = time * rate + phase;
-                const crestX = x + offset + Math.sin(wave * 0.6) * length * 0.65;
+                const travel = time * tileWidth * this.motion.drift;
+                const crestX = (x + travel) % tileWidth + offset + Math.sin(wave * 0.6) * length * 0.65;
                 if (crestX < -length || crestX > visibleWidth + length) continue;
                 const gleam = (1 + Math.sin(wave)) * 0.5;
-                const crestY = y + Math.sin(wave) * 1.4;
+                const crestY = y + Math.sin(wave) * this.motion.crestHeight;
                 const crestWidth = length * (0.65 + gleam * 0.5);
-                graphics.fillStyle(0x143b63, this.rippleContrast * 0.55 * gleam);
-                graphics.fillEllipse(crestX, crestY + thickness, crestWidth, thickness, 8);
-                graphics.fillStyle(0xa9e1ff, this.rippleContrast * gleam * gleam);
-                graphics.fillEllipse(crestX, crestY, crestWidth, thickness, 8);
+                const scale = city.tileScaleX;
+                this.crests.put('ripple', crestX * scale, (crestY + thickness / 2) * scale,
+                    crestWidth * scale, thickness * 2 * scale, this.rippleContrast * gleam * gleam);
             }
             if (this.fountain) {
                 const x = offset + this.fountain.x;
@@ -223,5 +250,6 @@ export class BattleWater {
                 }
             }
         }
+        this.crests.finish();
     }
 }

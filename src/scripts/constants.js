@@ -82,11 +82,13 @@ export const DEPTH_LAYERS = {
 }
 
 export const GAME_ACTOR_SCALE_MULTIPLIER = 1.5;
-export const UPGRADE_MULTIPLIER = 0.025;
+export const UPGRADE_MULTIPLIER = 0.02;
+export const DRAGON_EVOLUTION = { levelsPerStage: 5, bonusPercentPerStage: 5 };
+export const AIRCRAFT_COLLISION = { visibleWidthFraction: 2 / 3, dragonRearInset: 0.2 };
 export const JOYSTICK_RADIUS = 90;
 export const MOVEMENT_CONTROL_MODES = Object.freeze(['fixed', 'floating', 'arrows']);
 export const JOYSTICK_GAP = 35;
-export const LEVEL_REQUIRED_SCORE = 850;
+export const LEVEL_REQUIRED_SCORE = 850 * 0.85;
 export const LEVEL_SCORE_MULTIPLIER = 1.25;
 export const LEVEL_REQUIRED_SCORE_MULTIPLIER = 1.275;
 
@@ -129,7 +131,8 @@ export const WEAPONS = {
         acceleration: 500,
         damage: 100,
         particlesSetting: {
-            quantity: 15,
+            frequency: 16,
+            quantity: 5,
             speedX: { min: -5, max: 250 },
             speedY: { min: -75, max: 75 },
             lifespan: { min: 25, max: 250 },
@@ -146,7 +149,7 @@ export const WEAPONS = {
     ROCKET: HELICOPTER_ROCKET,
     HOMING_MISSILE: {
         ...HELICOPTER_ROCKET,
-        damage: 35,
+        damage: 38,
         texture: TEXTURE_KEYS.HOMING_MISSILE,
         interceptTexture: TEXTURE_KEYS.ROCKET,
         homing: HOMING_BALANCE,
@@ -181,6 +184,22 @@ export const WEAPONS = {
 };
 
 const AIRCRAFT_CONTACT_DAMAGE = { helicopter: 80, fighter: 105, strategic: 125 };
+export const CAMPAIGN_WEAPON_LEVELS = [
+    { first: 1, damage: 0.82, reload: 1.25, fighterReload: 2.45 },
+    { first: 8, damage: 0.91, reload: 1.18, fighterReload: 2.25 },
+    { first: 12, damage: 1, reload: 1.12, fighterReload: 2.05 },
+];
+export const FIGHTER_MANEUVER = {
+    climbChancePercent: 28, evadeChancePercent: 30,
+    verticalSpeedRatio: 0.34, strategicVerticalSpeed: 40,
+    climbClearance: 26, minimumRise: 12, maximumRise: 145, clearAhead: 38,
+    abortClearAhead: 24, abortLookAheadSeconds: 0.3, abortVerticalTolerance: 10,
+};
+export const AIR_DEFENSE_RUN_MISS_PERCENT = {
+    [TEXTURE_KEYS.S300_MISSILE]: 10,
+    [TEXTURE_KEYS.S400_MISSILE]: 5,
+    [TEXTURE_KEYS.S500_MISSILE]: 3,
+};
 
 export const AIR_DEFENSE = {
     campaign: {
@@ -212,6 +231,16 @@ export const AIR_DEFENSE = {
             acceleration: 2000,
             maxSpeed: 620,
         },
+    },
+};
+
+AIR_DEFENSE.s500 = {
+    weapon: {
+        ...AIR_DEFENSE.dlc.weapon,
+        texture: TEXTURE_KEYS.S500_MISSILE,
+        maxSpeed: 710,
+        groundLaunch: { ejectSpeed: 420, boostGuidanceFraction: 0.48, turnLimit: Math.PI / 9 },
+        particlesSetting: { ...MISSILE_EXHAUST, tint: [0xffcd75, 0xff3548] },
     },
 };
 
@@ -301,6 +330,7 @@ export const HELICOPTER_FLIGHT_DEFAULTS = {
 
 const withHelicopterDefaults = level => ({
     ...level,
+    aircraftLimit: level.airDefenseRun ? 0 : Math.min(5, 2 + Math.floor((level.index - 1) / 3)),
     helicopter: { ...HELICOPTER_FLIGHT_DEFAULTS, ...level.helicopter },
 });
 
@@ -515,8 +545,9 @@ export const CAMPAIGN_LEVELS = [
             recoveryDelay: 408,
         },
     },
-].map(level => withHelicopterDefaults(level.index < 4 ? level : {
-    ...level, enemiesDelay: Math.round(level.enemiesDelay * 1.15),
+].map(level => withHelicopterDefaults({
+    ...level,
+    enemiesDelay: level.index < 4 ? level.enemiesDelay : Math.max(3650, Math.round(level.enemiesDelay * 1.15)),
 }));
 
 // Difficulty controls encounter size, aircraft availability and the score multiplier.
@@ -550,7 +581,8 @@ export const DLC_LEVELS = [
     {
         index: 3,
         difficultyLevel: 9,
-        enemies: 50,
+        enemies: 0,
+        airDefenseRun: { duration: 32000, gaps: [2700, 2300, 2900, 2100], maxSpeed: 500, minDamageFraction: 0.13, maxDamageFraction: 0.21 },
         enemiesDelay: 3143,
         velocity: 4,
         helicopter: {
@@ -604,7 +636,7 @@ export const DLC_LEVELS = [
         index: 7,
         difficultyLevel: 11,
         enemies: 0,
-        airDefenseRun: { duration: 39000, gaps: [2250, 1900, 2350, 1450, 2700], maxSpeed: 500, minDamageFraction: 0.16, maxDamageFraction: 0.25 },
+        airDefenseRun: { duration: 39000, gaps: [2250, 1900, 2350, 1450, 2700], maxSpeed: 580, minDamageFraction: 0.16, maxDamageFraction: 0.25 },
         velocity: 4,
         helicopter: {
             speed: 174,
@@ -670,7 +702,7 @@ export const DLC_LEVELS = [
         index: 12,
         difficultyLevel: 14,
         enemies: 0,
-        airDefenseRun: { duration: 49000, gaps: [1650, 900, 2400, 1450, 1000, 2550], maxSpeed: 560, minDamageFraction: 0.17, maxDamageFraction: 0.28 },
+        airDefenseRun: { duration: 49000, intense: true, gaps: [1650, 900, 2400, 1450, 1000, 2550], maxSpeed: 640, minDamageFraction: 0.17, maxDamageFraction: 0.28 },
         velocity: 4,
         helicopter: {
             speed: 183,
@@ -719,7 +751,7 @@ export const DLC_LEVELS = [
             recoveryDelay: 408,
         },
     },
-].map(level => withHelicopterDefaults({ ...level, isDlc: true }));
+].map(level => withHelicopterDefaults({ ...level, isDlc: true, enemiesDelay: Math.max(3200, level.enemiesDelay ?? 0) }));
 
 export const UNLIMITED_LEVEL = {
     isUnlim: true,

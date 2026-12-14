@@ -102,7 +102,7 @@
       "scene": "voices-7",
       "index": 3,
       "language": "en",
-      "text": "The automatic batteries over Tula are firing at decoys. We need a live reply from the relay. If the dragon breathes fire, Kontur will know who’s there and cut the channel. Keep the receiver running, dodge the missiles and get clear."
+      "text": "Tula has S-500 missiles. They’re faster than the ones over Ufa. We need a live reply from the relay. One breath of fire and Kontur cuts the channel. Keep the receiver on and get us clear."
     },
     {
       "scene": "voices-8",
@@ -144,7 +144,7 @@
       "scene": "voices-12",
       "index": 3,
       "language": "en",
-      "text": "Kaliningrad’s batteries are firing in salvos. We have one chance to record the route to Ryazan before the network switches again. Keep the dragon’s fire and lightning quiet. Dodge the missiles until we’re out of the sector."
+      "text": "The S-500s are back. Over Kaliningrad the salvos are heavier and the gaps are shorter. We get one chance to record the route to Ryazan. No fire, no lightning. Get us through."
     },
     {
       "scene": "voices-13",
@@ -226,7 +226,7 @@
       "scene": "voices-3",
       "index": 3,
       "language": "en",
-      "text": "Agreed: direction, numbers, then room for your reply. Your reports have their own recording track now. This sortie targets the reserve node’s air cover. I’ll handle the search for the next signal."
+      "text": "Agreed. Short warnings only. Ufa has S-400 missiles. Keep the dragon’s fire out of sight while I record the signal. Just dodge the missiles and get us through."
     },
     {
       "scene": "voices-4",

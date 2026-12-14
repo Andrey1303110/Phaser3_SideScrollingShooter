@@ -1,9 +1,10 @@
+import { DetailSprites } from '../../battleArt';
+import { RENDER_SCALE } from '../../viewport';
 import { TEXTURE_KEYS } from '../../identifiers';
 import { BattleCityParts } from './BattleCityParts';
 import { CITY_LIFE } from './cityLifeDetails';
 
 const TAU = Math.PI * 2;
-const BEACON = 0xff4b39;
 const LAMP = 0xffcb83;
 const SMOKE_TINTS = {
     [TEXTURE_KEYS.SKY_DAY]: [163, 185, 195],
@@ -18,8 +19,10 @@ function smokeTexture(scene, sky) {
     if (scene.textures.exists(key)) return key;
 
     const size = 64;
-    const texture = scene.textures.createCanvas(key, size * 3, size);
+    const pixels = size * RENDER_SCALE;
+    const texture = scene.textures.createCanvas(key, pixels * 3, pixels);
     const context = texture.getContext();
+    context.scale(RENDER_SCALE, RENDER_SCALE);
     const [r, g, b] = SMOKE_TINTS[sky];
     const random = new Phaser.Math.RandomDataGenerator(['city-smoke']);
     for (let frame = 0; frame < 3; frame++) {
@@ -36,7 +39,7 @@ function smokeTexture(scene, sky) {
             context.fillStyle = gradient;
             context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
         }
-        texture.add(frame, 0, frame * size, 0, size, size);
+        texture.add(frame, 0, frame * pixels, 0, pixels, pixels);
     }
     texture.refresh();
     return key;
@@ -216,6 +219,7 @@ export class BattleCity {
         const road = this.details.bridge ?? this.details.walkway;
         this.road = road ? new Phaser.Curves.Spline(road) : null;
         this.daylight = sky === TEXTURE_KEYS.SKY_DAY;
+        this.lights = new DetailSprites(scene, -2.89);
         this.graphics = scene.add.graphics().setDepth(-2.9);
         this.parts = new BattleCityParts(scene, texture, this.details);
         this.texture = this.parts.texture;
@@ -262,18 +266,29 @@ export class BattleCity {
         }
     }
 
+    scroll(distance) {
+        this.graphics.x -= distance;
+        this.lights.scroll(distance);
+        for (const puff of this.smoke) {
+            for (const sprite of puff.sprites) if (sprite?.visible) sprite.x -= distance;
+        }
+        for (const crane of this.parts.cranes) {
+            for (const image of crane.images) image.x -= distance;
+        }
+    }
+
     update(city, delta, scrollDistance = 0) {
         this.time += delta / 1000;
-        this.boatTravel += scrollDistance;
+        this.boatTravel += scrollDistance / RENDER_SCALE;
         const { details, graphics, time, daylight } = this;
-        const scale = city.tileScaleX;
-        const width = city.displayFrame.width;
-        const boatSize = city.displayFrame.height / 576;
+        const scale = city.tileScaleX * RENDER_SCALE;
+        const width = city.displayFrame.width / RENDER_SCALE;
+        const boatSize = city.displayFrame.height / RENDER_SCALE / 576;
         const visibleWidth = city.width / scale;
         // Treat each effect as part of the city tile, including effects that spill over its edges.
-        const start = -city.tilePositionX - width;
+        const start = -city.tilePositionX / RENDER_SCALE - width;
         const copies = Math.ceil((visibleWidth + 140 - start) / width);
-        graphics.clear().setScale(scale).setY(city.y);
+        graphics.clear().setScale(scale).setPosition(0, city.y);
         this._moveSmoke(start, width, copies, scale, city.y, visibleWidth);
         this.parts.drawCranes(graphics, start, width, copies, scale, city.y, time, daylight);
         for (let copy = 0; copy < copies; copy++) {
@@ -283,7 +298,8 @@ export class BattleCity {
                 if (offset + x < -4 || offset + x > visibleWidth + 4) continue;
                 const energy = Math.sin(time * (0.57 + index % 4 * 0.22) + x * 0.26);
                 if (energy > -0.35) {
-                    glow(graphics, offset + x, y, daylight ? 2.4 : 3.9, LAMP,
+                    const size = (daylight ? 4.8 : 7.8) * scale;
+                    this.lights.put('lamp', (offset + x) * scale, city.y + y * scale, size, size,
                         (energy + 0.35) * (daylight ? 0.27 : 0.51));
                 }
             }
@@ -291,7 +307,8 @@ export class BattleCity {
                 if (offset + x < -9 || offset + x > visibleWidth + 9) continue;
                 const cycle = (time / 2.7 + x * 0.008 + y * 0.031) % 1;
                 const intensity = Math.max(0, 1 - Math.abs(cycle - 0.20) / 0.145);
-                if (intensity) glow(graphics, offset + x, y, radius * 1.35, BEACON, intensity);
+                const size = radius * 2.7 * scale;
+                if (intensity) this.lights.put('beacon', (offset + x) * scale, city.y + y * scale, size, size, intensity);
             }
             for (const lighthouse of details.lighthouses ?? []) {
                 drawLighthouse(graphics, offset, lighthouse, time, daylight);
@@ -302,8 +319,9 @@ export class BattleCity {
             if (this.road) drawTraffic(graphics, offset, this.road, time, daylight, visibleWidth, Boolean(details.walkway));
             details.boats?.forEach((route, index) =>
                 drawBoat(graphics, offset, route, this.boatTravel, time, daylight, index, visibleWidth, boatSize));
-            if (details.birds) drawBirds(graphics, offset, width, city.displayFrame.height, time, daylight);
+            if (details.birds) drawBirds(graphics, offset, width, city.displayFrame.height / RENDER_SCALE, time, daylight);
             if (details.fountain) drawFountain(graphics, offset, details.fountain, time);
         }
+        this.lights.finish();
     }
 }

@@ -1,9 +1,9 @@
+import { RENDER_SCALE, resizeOverlay, onViewportResize, STARTUP_VIEWPORT_READY } from '../viewport';
 import { TIMING } from '../timing';
 import { CACHE_KEYS, INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS } from '../identifiers';
 import { screenData, tweenPromise } from '../Utils';
 import { SCENE_NAMES } from '../constants';
 import { uiText } from '../ui';
-import { resizeOverlay, onViewportResize, STARTUP_VIEWPORT_READY } from '../viewport';
 import { CommonScene } from './CommonScene';
 
 const PRESS_LABEL_MAX_SCALE = 1.05;
@@ -19,7 +19,6 @@ export class DisclaimerScene extends CommonScene {
             return;
         }
         this._createBg();
-        this._createSounds();
         const resize = () => {
             resizeOverlay(this._blackBG);
             this._layoutText();
@@ -64,17 +63,17 @@ export class DisclaimerScene extends CommonScene {
         this._layoutText();
         this._scrollOffset = 0;
         const inside = pointer => {
-            return pointer.y >= this._viewTop && pointer.y < this._viewBottom;
+            return (pointer.y / RENDER_SCALE) >= this._viewTop && (pointer.y / RENDER_SCALE) < this._viewBottom;
         };
         this.input.on('wheel', (pointer, objects, dx, dy) => {
             if (inside(pointer)) {
-                this._scrollText(dy * this.scale.displayScale.y);
+                this._scrollText(dy * this.scale.displayScale.y / RENDER_SCALE);
             }
         });
         this.input.on(INPUT_EVENTS.POINTERMOVE, pointer => {
             if (pointer.isDown && pointer.getDistance() > TAP_SLOP_PX) {
                 if (inside(pointer)) {
-                    this._scrollText(pointer.prevPosition.y - pointer.y);
+                    this._scrollText((pointer.prevPosition.y / RENDER_SCALE) - (pointer.y / RENDER_SCALE));
                 }
             }
         });
@@ -110,7 +109,7 @@ export class DisclaimerScene extends CommonScene {
         this.input.enabled = false;
         const fullscreen = this._requestFullscreen();
         this.tweens.killTweensOf([this._textLabel, this._pressLabel]);
-        this.sounds.click.play({ volume: 0.3 });
+        this._playClick();
 
         await Promise.all([fullscreen, this._tweenHideScene()]);
         this.game.events.emit(STARTUP_VIEWPORT_READY);
@@ -143,15 +142,6 @@ export class DisclaimerScene extends CommonScene {
             ease: 'Sine.easeInOut',
             duration: TIMING.DISCLAIMER_SCENE.TWEEN_HIDE_SCENE_DURATION_MS,
         });
-    }
-
-    _createSounds() {
-        if (this.sounds) {
-            return;
-        }
-        this.sounds = {
-            click: this.sound.add(SOUND_KEYS.CLICK),
-        };
     }
 
     _createInteractivity() {

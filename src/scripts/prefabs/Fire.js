@@ -1,4 +1,4 @@
-import { screenData } from '../viewport';
+import { RENDER_SCALE, screenData } from '../viewport';
 import { TIMING } from '../timing';
 import { LIFECYCLE_EVENTS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
 import { delayInMSec } from '../Utils';
@@ -12,7 +12,7 @@ import { prepareGroundMissileTexture } from './groundMissileArt';
 import { GroundMissileFlight } from './GroundMissileFlight';
 
 export class Fire extends MovableObject {
-    static generate(scene, source, options) {
+    static generate(scene, source, options, spare) {
         const data = {
             scene: scene,
             x: source.x + source.displayWidth * 0.5 * source.weapon.origin.x,
@@ -22,10 +22,16 @@ export class Fire extends MovableObject {
             ...source.weapon,
         };
 
+        if (source.engines) {
+            const offset = source.displayWidth * source.originX;
+            data.x = source.x - offset * Math.cos(source.rotation);
+            data.y = source.y - offset * Math.sin(source.rotation);
+        }
         if (source.texture.key === TEXTURE_KEYS.DRAGON) {
             Object.assign(data, dragonMouth(source), { emissionDepth: source.depth - 0.1 });
         }
 
+        if (spare) return spare._reuse(data, options);
         return new Fire(data, options);
     }
 
@@ -40,8 +46,7 @@ export class Fire extends MovableObject {
         super(data);
 
         this._weaponTexture = data.texture;
-        this._coreAlpha = data.texture === TEXTURE_KEYS.FIRE
-            ? (this.scene.model.highGraphics ? 0.42 : 0.8) : 1;
+        this._coreAlpha = data.texture === TEXTURE_KEYS.FIRE ? 0.78 : 1;
         this.setAlpha(this._coreAlpha);
         this.homing = data.homing;
         this.attackTarget = data.attackTarget;
@@ -57,13 +62,58 @@ export class Fire extends MovableObject {
         this._spreadDirection = direction;
         this.targetsRemaining = targets;
         this._setup(data);
-        if (data.texture === TEXTURE_KEYS.FIRE && this.scene.model.highGraphics) {
-            this._addParticles(this._particleSettings, TEXTURE_KEYS.EXPLOSION_PARTICLE);
+        if (data.texture === TEXTURE_KEYS.FIRE) {
+            const growth = this.scene.model.dragonEvolutionMultiplier;
+            const { scale, ...settings } = this._particleSettings;
+            const detail = this.scene.model.highGraphics ? {}
+                : { quantity: 1, frequency: TIMING.FIRE.STANDARD_FIRE_PARTICLE_INTERVAL_MS, maxAliveParticles: 4 };
+            this._addParticles({ ...settings, ...detail, scale: { start: scale.start * growth, end: scale.end * growth } },
+                TEXTURE_KEYS.EXPLOSION_PARTICLE);
         }
         if (data.emissionDepth !== undefined) {
             this._animateEmergence(data.emissionDepth);
         }
         this.once(LIFECYCLE_EVENTS.DESTROY, () => this._onKilled());
+    }
+
+    // Only player fireballs are pooled. Missiles own independent timers and sounds.
+    _reuse(data, { direction = 0, targets = 1 } = {}) {
+        this.setActive(true).setVisible(true).setRotation(0);
+        this._spreadDirection = direction;
+        this.targetsRemaining = targets;
+        this.velocity = data.velocity;
+        this.maxSpeed = data.maxSpeed;
+        this.acceleration = data.acceleration;
+        this.damage = data.damage;
+        this.scene.physics.world.add(this.body);
+        this.body.reset(data.x, data.y);
+        this._setup(data);
+        if (this._emitter) {
+            this._emitter.setActive(true).setVisible(true).start();
+            if (this.scene.model.highGraphics) this.scene.effects.track(this._emitter, 4);
+        }
+        this._animateEmergence(data.emissionDepth);
+        return this;
+    }
+
+    setAlive(status) {
+        if (status || !this.pool || this.pool.spareShots.length >= 24) {
+            return super.setAlive(status);
+        }
+        if (!this.active) return;
+        this._emergeTween?.stop();
+        this.setVisible(false).setActive(false);
+        if (this._emitter) {
+            this.scene.effects.release(this._emitter);
+            // Phaser's killAll skips the position reset on natural expiry.
+            // The next emission adds the new coordinates to the old ones.
+            this._emitter.forEachAlive(resetParticlePosition);
+            this._emitter.stop().killAll().setVisible(false).setActive(false);
+        }
+        this.pool.remove(this);
+        // Remove the actual body from the broad phase until the next launch.
+        this.scene.physics.world.disableBody(this.body);
+        this.pool.spareShots.push(this);
     }
 
     _animateEmergence(depth) {
@@ -170,7 +220,8 @@ export class Fire extends MovableObject {
     }
 
     _playLaunchSound() {
-        (this._projectileSound ?? this.scene.sounds.fire_launch).play();
+        if (this._projectileSound) this._projectileSound.play();
+        else this.scene.playFireSound();
     }
 
     _fireMove() {
@@ -289,14 +340,23 @@ export class Fire extends MovableObject {
             return;
         }
 
+        const config = { ...settings };
+        for (const key of ['scale', 'scaleX', 'scaleY']) {
+            if (!config[key]) continue;
+            const { start, end } = config[key];
+            config[key] = { start: start / RENDER_SCALE, end: end / RENDER_SCALE };
+        }
         this._emitter = this.scene.add.particles(0, 0, texture, {
             blendMode: TEXT_KEYS.ADD,
             follow: this,
             followOffset: {
                 x: this.width * 0.225
             },
-            ...settings
+            ...config
         });
+        if (this.scene.model.highGraphics) {
+            this.scene.effects.track(this._emitter, this._weaponTexture === WEAPONS.FIRE.texture ? 4 : 2);
+        }
         this._emitter.tintFill = texture === TEXTURE_KEYS.EXPLOSION_PARTICLE;
     }
 
@@ -329,10 +389,15 @@ export class Fire extends MovableObject {
     _onKilled() {
         this._releaseLaunchSound();
         this._emergeTween?.stop();
+        if (this._emitter) this.scene.effects.release(this._emitter);
         this._emitter?.destroy();
         if (this._missileFlame) {
             this.scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this._updateMissileNozzle, this);
             this._missileFlame.destroy();
         }
     }
+}
+
+function resetParticlePosition(particle) {
+    particle.setPosition(0, 0);
 }

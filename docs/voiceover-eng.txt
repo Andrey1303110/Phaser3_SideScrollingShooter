@@ -1,4 +1,4 @@
-PRESIDENT - darian
+NAZAR HAIVORON - darian
 ========================================
 
 Russia has invaded. In the Kyiv metro, people made room on the benches so the children could lie down. Someone even brought pillows from home. We’re here in Kyiv and we’re keeping the lines open.
@@ -17,7 +17,7 @@ Balaklava is ahead. After your first sortie I rang that baker in Pechersk and he
 
 I can hear him. I’m thinking of that woman from Donetsk with the key in her pocket. I want her to open her own front door again, and I want the two of you back in your hangar. We’ll be waiting.
 
-COMMANDER-IN-CHIEF - finley
+OSTAP VERNYHORA - finley
 ========================================
 
 Let them stay. You’ve got a dragon waiting for you at the hangar in Pechersk. You’ll fly together and bring down enemy aircraft over the city. Stay airborne until the wave is over.
@@ -98,7 +98,7 @@ Ryazan is the last confirmed route to the centre’s air reserves. Intelligence 
 
 The central military complex in the Moscow sector is confirmed. Kontur has lost its backup routes and is assembling its last covering force. Intercept it. Today we finish disrupting this air operation.
 
-BONDARENKO - edward
+ANDRII BONDARENKO - edward
 ========================================
 
 Bondarenko here. My people are at the shelter entrance, helping everyone down the stairs. Go ahead.
@@ -193,7 +193,7 @@ We’ll check the sector, but keep our withdrawal route open. Daryna, yours is a
 
 They were waiting in Omsk. We found an ambush instead of light cover and barely broke away. Daryna, we review the mistake now. Not to assign blame. We can’t afford that surprise on the next sortie.
 
-The automatic batteries over Tula are firing at decoys. We need a live reply from the relay. If the dragon breathes fire, Kontur will know who’s there and cut the channel. Keep the receiver running, dodge the missiles and get clear.
+Tula has S-500 missiles. They’re faster than the ones over Ufa. We need a live reply from the relay. One breath of fire and Kontur cuts the channel. Keep the receiver on and get us clear.
 
 Good. Guide us along the verified channel and keep recording the decoys. We’ll study them after the fight. The dragon is already pulling me towards the exit. Apparently the technical seminar has run long enough.
 
@@ -207,7 +207,7 @@ I like maps that give us less work. But don’t call success early. Wait for a f
 
 Their reserves arrived later than usual on the last sortie. I need to know: have we really disrupted their coordination, or are they staging another performance for us?
 
-Kaliningrad’s batteries are firing in salvos. We have one chance to record the route to Ryazan before the network switches again. Keep the dragon’s fire and lightning quiet. Dodge the missiles until we’re out of the sector.
+The S-500s are back. Over Kaliningrad the salvos are heavier and the gaps are shorter. We get one chance to record the route to Ryazan. No fire, no lightning. Get us through.
 
 Our intelligence officer is aboard the transport with the last confirmed coordinates. Get her through the Ryazan sector. The pilot will change altitude twice. Follow the helicopter and keep the drones and guided missiles off it.
 
@@ -219,7 +219,7 @@ We’re on the ground. Everyone accounted for. The dragon is beside the hangar, 
 
 There’s a seat for you. Breakfast is on the table, exactly what we wrote on the board, only hot. Sit down before our winged inspector checks every portion. Today we can take our time.
 
-SKOBEEVA - alicia
+OLHA SKOBTSOVA - alicia
 ========================================
 
 Our camera crew has found a hangar in Pechersk. We have yet to establish what’s inside. We can confirm that the word ‘biolab’ fits on the news ticker. Stay with us.
@@ -240,7 +240,7 @@ And now, Pskov. We’re hearing claims that the same report played twice. We ran
 
 Let’s be clear, dear colleagues. If Yaroslavl stopped answering, it was because there was nothing left to discuss. Silence, in this case, is the most definitive answer. We’ll be right back.
 
-DARYNA - Lucy
+DARYNA SOLOVII - Lucy
 ========================================
 
 I wish I could. A station we thought destroyed is sending short pulses. Other nodes are answering. It’s a readiness check, Commander, and today there are more replies.
@@ -251,7 +251,7 @@ But the repeat gave us a route. The Samara node is calling up a reserve air wing
 
 Ufa received Samara’s request before our fight ended. They’re sharing reserve lists as well as orders. I decoded part of it. The rest still sounds like two kettles having an argument.
 
-Agreed: direction, numbers, then room for your reply. Your reports have their own recording track now. This sortie targets the reserve node’s air cover. I’ll handle the search for the next signal.
+Agreed. Short warnings only. Ufa has S-400 missiles. Keep the dragon’s fire out of sight while I record the signal. Just dodge the missiles and get us through.
 
 The node is silent between sessions. I nearly crossed it off, but the Ufa sample matched a brief packet at dawn. It wakes on a schedule and forwards data farther east.
 
@@ -285,7 +285,7 @@ A full cycle has passed. No new orders, no backup replies. Reconnaissance confir
 
 Headphones off. Now I can hear your spoons without any interference. The receiver belongs to the next shift. Save me a place by the window. For once, I’d like to see dawn instead of logging its time.
 
-MARTA - Khadija
+MARTA VILKHOVA - Khadija
 ========================================
 
 Marta, engineering team. I matched the signal to recordings of the enemy’s Kontur system. It’s gathering surviving aircraft for another strike. While its nodes stay connected, a lost order can be sent again.

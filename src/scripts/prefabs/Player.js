@@ -20,11 +20,12 @@ export class Player extends MovableObject {
             x: screenData.left,
             y: screenData.height * 0.5,
             texture: PLAYER_TEXTURE_NAME,
-            velocity: data.scene.model.player.velocity,
+            velocity: data.scene.model.player.velocity * data.scene.model.dragonEvolutionMultiplier,
             scale: data.scene.model.player.scale,
             weapon: {
                 origin: {x: 1, y: 0.5},
                 ...data.scene.model.fireWeapon,
+                scale: data.scene.model.fireWeapon.scale * data.scene.model.dragonEvolutionMultiplier,
             }
         });
 
@@ -70,8 +71,8 @@ export class Player extends MovableObject {
             const tier = this.scene.skills.fireTier;
             const targets = tier >= 2 ? CAMPAIGN_SKILL_BALANCE.piercingTargets : 1;
             if (tier && this._nextShotIsPair) {
-                this.fires.createFire(this, { direction: -1, targets });
-                this.fires.createFire(this, { direction: 1, targets });
+                this.fires.createFire(this, { direction: -1, targets: 1 });
+                this.fires.createFire(this, { direction: 1, targets: 1 });
             } else {
                 this.fires.createFire(this, { targets });
             }

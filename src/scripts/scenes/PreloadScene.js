@@ -1,6 +1,7 @@
+import { SPRITES, RENDER_SCALE } from '../viewport';
 import { TIMING } from '../timing';
 import { CACHE_KEYS, LIFECYCLE_EVENTS, PLUGIN_KEYS, SOUND_KEYS, TEXTURE_KEYS, resourceKey } from '../identifiers';
-import { ATLAS_FILES, AUDIO_FILES, CAMPAIGN_LEVELS, IMAGE_FILES, PARALLAX_IMAGE_FILES, SCENE_NAMES } from '../constants';
+import { ATLAS_FILES, AUDIO_FILES, IMAGE_FILES, PARALLAX_IMAGE_FILES, SCENE_NAMES } from '../constants';
 import { CommonScene } from './CommonScene';
 import { LoadingBar } from '../classes/LoadingBar';
 import { tweenPromise } from '../Utils';
@@ -66,18 +67,19 @@ export class PreloadScene extends CommonScene {
     }
 
     _preloadResources() {
-        this.load.spritesheet(TEXTURE_KEYS.ACHIEVEMENT_PATCHES, './assets/sprites/achievement_patches.png',
-            { frameWidth: 160, frameHeight: 160 });
-        this.load.image(TEXTURE_KEYS.VICTORY_BG, "./assets/sprites/victory_bg.jpg");
-        this.load.image(TEXTURE_KEYS.SKILL_PREVIEW_BG, './assets/sprites/skill_preview_bg.png');
-        this.load.image(TEXTURE_KEYS.SKILL_ICONS, './assets/sprites/skill_icons.png');
-        this.load.image(TEXTURE_KEYS.VIP_HELICOPTER, './assets/sprites/vip_helicopter.png');
-        this._assetLoadReport.expect('./assets/sprites/vip_helicopter.png', () => this.textures.exists(TEXTURE_KEYS.VIP_HELICOPTER));
-        CAMPAIGN_LEVELS.forEach(level => this.load.image(resourceKey.background(level.index), `./assets/sprites/bg${level.index}.png`));
+        this.load.spritesheet(TEXTURE_KEYS.ACHIEVEMENT_PATCHES, SPRITES + 'achievement_patches.png',
+            { frameWidth: 160 * RENDER_SCALE, frameHeight: 160 * RENDER_SCALE });
+        this.load.image(TEXTURE_KEYS.VICTORY_BG, SPRITES + "victory_bg.jpg");
+        this.load.image(TEXTURE_KEYS.SKILL_PREVIEW_BG, SPRITES + 'skill_preview_bg.png');
+        this.load.image(TEXTURE_KEYS.SKILL_ICONS, SPRITES + 'skill_icons.png');
+        this.load.image(TEXTURE_KEYS.VIP_HELICOPTER, SPRITES + 'vip_helicopter.png');
+        this._assetLoadReport.expect(SPRITES + 'vip_helicopter.png', () => this.textures.exists(TEXTURE_KEYS.VIP_HELICOPTER));
+        // Only city badges need permanent access to a campaign background.
+        for (const index of [4, 8, 12, 14]) this.load.image(resourceKey.background(index), SPRITES + 'bg' + index + '.png');
 
-        ATLAS_FILES.forEach(name => this.load.atlas(name, `./assets/sprites/${name}.png`, `./assets/sprites/${name}.json`));
-        IMAGE_FILES.filter(name => !this.textures.exists(name)).forEach(name => this.load.image(name, `./assets/sprites/${name}.png`));
-        PARALLAX_IMAGE_FILES.filter(name => !this.textures.exists(name)).forEach(name => this.load.image(name, `./assets/sprites/${name}.png`));
+        ATLAS_FILES.forEach(name => this.load.atlas(name, SPRITES + `${name}.png`, SPRITES + `${name}.json`));
+        IMAGE_FILES.filter(name => !this.textures.exists(name)).forEach(name => this.load.image(name, SPRITES + `${name}.png`));
+        PARALLAX_IMAGE_FILES.filter(name => !this.textures.exists(name)).forEach(name => this.load.image(name, SPRITES + `${name}.png`));
         this.cache.audio.remove(SOUND_KEYS.BATTLE_CALL);
         this.load.audio(SOUND_KEYS.BATTLE_CALL, `./assets/sounds/battle_call_${this.model.lang}.mp3`);
         this.load.audio(SOUND_KEYS.DEFEAT, './assets/sounds/defeat.wav');

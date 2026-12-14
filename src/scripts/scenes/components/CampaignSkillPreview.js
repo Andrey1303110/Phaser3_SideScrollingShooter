@@ -117,13 +117,13 @@ function setupVolley(scene, preview, { skill, height }) {
     const pathY = (fraction, direction) => {
         return mouthY + direction * slope * (fraction - start);
     };
-    const directions = [-1, 1];
+    const directions = piercing ? [0] : [-1, 1];
     const distances = piercing ? [0.55, 0.82] : [0.78];
     const targets = directions.flatMap(direction => distances.map(distance => {
         const fraction = start + (end - start) * distance;
         return createTarget(scene, preview, fraction, pathY(fraction, direction));
     }));
-    const bolts = directions.map(direction => ({ image: createFlameShot(scene, preview), direction }));
+    const bolts = [-1, 1].map(direction => ({ image: createFlameShot(scene, preview), direction }));
     const shot = createFlameShot(scene, preview);
     const trail = createFlameTrail(scene, preview);
     const graphics = scene.add.graphics();
@@ -140,7 +140,8 @@ function setupVolley(scene, preview, { skill, height }) {
             if (image.visible) trail?.emitParticleAt(image.x, image.y, 2);
         }
         for (const { fraction, jet, impact } of targets) {
-            const hit = 0.49 + (fraction - start) / (end - start) * 0.40;
+            const hit = piercing ? 0.04 + (fraction - start) / (0.93 - start) * 0.36
+                : 0.49 + (fraction - start) / (end - start) * 0.40;
             jet.setVisible(time < hit);
             poseSkillPulse(impact, jet.x, jet.y, scale * 0.32, (time - hit) / 0.22);
         }
@@ -156,6 +157,11 @@ function setupBeam(scene, preview) {
     const graphics = scene.add.graphics();
 
     function animate(time) {
+        const count = Math.min(20, 17 + Math.floor(time / 0.18));
+        graphics.clear();
+        for (let i = 0; i < 20; i++) {
+            graphics.fillStyle(i < count ? 0xffbc58 : 0x534a44).fillRect(px(0.39 + i * 0.024), preview.py(0.88), scale * 0.028, scale * 0.05);
+        }
         const emission = dragonMouth(dragon);
         const active = time >= 0.54 && time < 0.82;
         const strength = active ? 1 - (time - 0.54) / 0.28 : 0;

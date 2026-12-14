@@ -1,10 +1,10 @@
+import { SPRITES, onViewportResize, resizeOverlay } from '../viewport';
 import { TIMING } from '../timing';
 import { CACHE_KEYS, INPUT_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
 import { screenData, tweenPromise } from '../Utils';
 import { SCENE_NAMES } from '../constants';
 import { uiText } from '../ui';
 import { CommonScene } from './CommonScene';
-import { onViewportResize, resizeOverlay } from '../viewport';
 
 export class BootScene extends CommonScene {
     constructor() {
@@ -24,7 +24,6 @@ export class BootScene extends CommonScene {
             return;
         }
         this.cameras.main.setBackgroundColor('#111111');
-        this._createSounds();
         await this._createLogoAnimation();
         await this._createPressLabel();
     }
@@ -32,11 +31,11 @@ export class BootScene extends CommonScene {
     preload() {
         super.preload();
     
-        this.load.image(TEXTURE_KEYS.BOOT_SCENE_BG, './assets/sprites/boot_scene_bg.png');
-        this.load.atlas(TEXTURE_KEYS.DRAGON_FORMS, './assets/sprites/dragon.png', './assets/sprites/dragon.json');
+        this.load.image(TEXTURE_KEYS.BOOT_SCENE_BG, SPRITES + 'boot_scene_bg.png');
+        this.load.atlas(TEXTURE_KEYS.DRAGON_FORMS, SPRITES + 'dragon.png', SPRITES + 'dragon.json');
         this.load.audio(SOUND_KEYS.WINGS, './assets/sounds/wings.mp3');
-        this.load.image(TEXTURE_KEYS.ENG, './assets/sprites/eng.png');
-        this.load.image(TEXTURE_KEYS.UKR, './assets/sprites/ukr.png');
+        this.load.image(TEXTURE_KEYS.ENG, SPRITES + 'eng.png');
+        this.load.image(TEXTURE_KEYS.UKR, SPRITES + 'ukr.png');
 
         this.load.audio(SOUND_KEYS.CLICK, `./assets/sounds/click.mp3`);
 
@@ -111,16 +110,7 @@ export class BootScene extends CommonScene {
     }
 
     _click() {
-        this.sounds.click.play({ volume: 0.3 });
+        this._playClick();
         this.scene.start(SCENE_NAMES.DISCLAIMER);
-    }
-
-    _createSounds() {
-        if (this.sounds) {
-            return;
-        }
-        this.sounds = {
-            click: this.sound.add(SOUND_KEYS.CLICK),
-        };
     }
 }

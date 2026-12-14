@@ -1,5 +1,5 @@
 import { TIMING } from '../timing';
-import { LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS, UI_ACTIONS } from '../identifiers';
+import { LIFECYCLE_EVENTS, TEXTURE_KEYS, TEXT_KEYS, UI_ACTIONS } from '../identifiers';
 import { SCENE_NAMES } from '../constants';
 import { CommonScene } from './CommonScene';
 import { getSceneTexts, screenData, tweenPromise } from '../Utils';
@@ -39,7 +39,6 @@ export class PauseScene extends CommonScene {
                 } });
         }
         this._info = { ...this.scene.get(SCENE_NAMES.GAME).info };
-        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK) };
         this._transitioning = true;
         this._exiting = false;
         this._resumeBattle = false;
@@ -131,7 +130,7 @@ export class PauseScene extends CommonScene {
         }
         this._transitioning = true;
         this._exiting = true;
-        this.sounds.click.play({ volume: 0.3 });
+        this._playClick();
         await tweenPromise(this, {
             targets: this._panel, alpha: 0, scale: 0.96, duration: TIMING.PAUSE_SCENE.CLOSE_DURATION_MS, ease: 'Cubic.In',
         });

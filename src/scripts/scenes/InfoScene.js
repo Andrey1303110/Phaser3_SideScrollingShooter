@@ -1,9 +1,10 @@
-import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXT_KEYS } from '../identifiers';
+import { prepareGroundMissileTexture } from '../prefabs/groundMissileArt';
+import { RENDER_SCALE, onViewportResize } from '../viewport';
+import { INPUT_EVENTS, LIFECYCLE_EVENTS, TEXT_KEYS } from '../identifiers';
 import { CommonScene } from './CommonScene';
 import { CAMPAIGN_LEVELS, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
 import { screenData } from '../Utils';
 import { UI, uiText, createButton, createBackArrow } from '../ui';
-import { onViewportResize } from '../viewport';
 import { INFO_CATALOGS } from './components/infoCatalog';
 import { prepareHomingMissileTexture } from '../prefabs/homingMissileArt';
 
@@ -17,14 +18,13 @@ export class InfoScene extends CommonScene {
 
     _createBg() {
         super._createBg();
-        this.add.rectangle(this.cameras.main.centerX, this.cameras.main.centerY,
-            this.cameras.main.width, this.cameras.main.height, 0x102323, 0.88);
+        this.add.rectangle(screenData.width / 2, screenData.height / 2,
+            screenData.width, screenData.height, 0x102323, 0.88);
     }
 
     create() {
         prepareHomingMissileTexture(this.textures);
         this._createBg();
-        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK) };
         this._selectedSection = 0;
         this._createLayout();
         this._showSection(0);
@@ -126,7 +126,7 @@ export class InfoScene extends CommonScene {
     }
 
     _selectSection(index) {
-        this.sounds.click.play({ volume: 0.3 });
+        this._playClick();
         this._showSection(index);
     }
 
@@ -159,6 +159,7 @@ export class InfoScene extends CommonScene {
         const wordWrap = { width: width - textX - 14 };
         let y = this._contentHeight + 14;
         for (const { id, texture, frame, damage } of entries) {
+            if (frame === 'straight') prepareGroundMissileTexture(this.textures, texture);
             const { name, description } = this._getText(id);
             const title = this.add.text(textX, y + 12, name, { ...uiText(25), wordWrap });
             const details = damage === undefined ? description
@@ -189,11 +190,11 @@ export class InfoScene extends CommonScene {
     }
 
     _setupTouch() {
-        const inside = pointer => pointer.x >= this._view.x && pointer.x <= this._view.x + this._view.width
-            && pointer.y >= this._view.y && pointer.y <= this._view.y + this._view.height;
+        const inside = pointer => (pointer.x / RENDER_SCALE) >= this._view.x && (pointer.x / RENDER_SCALE) <= this._view.x + this._view.width
+            && (pointer.y / RENDER_SCALE) >= this._view.y && (pointer.y / RENDER_SCALE) <= this._view.y + this._view.height;
         const down = pointer => {
             if (inside(pointer)) {
-                this._gesture = { id: pointer.id, x: pointer.x, y: pointer.y, lastY: pointer.y };
+                this._gesture = { id: pointer.id, x: (pointer.x / RENDER_SCALE), y: (pointer.y / RENDER_SCALE), lastY: (pointer.y / RENDER_SCALE) };
             }
         };
         const move = pointer => {
@@ -201,15 +202,15 @@ export class InfoScene extends CommonScene {
             if (!gesture || gesture.id !== pointer.id || !pointer.isDown) {
                 return;
             }
-            const dx = Math.abs(pointer.x - gesture.x);
-            const dy = Math.abs(pointer.y - gesture.y);
+            const dx = Math.abs((pointer.x / RENDER_SCALE) - gesture.x);
+            const dy = Math.abs((pointer.y / RENDER_SCALE) - gesture.y);
             if (!gesture.axis && Math.max(dx, dy) > 8) {
                 gesture.axis = dx > dy ? 'x' : 'y';
             }
             if (gesture.axis === 'y') {
-                this._scrollTo(this._scrollOffset + gesture.lastY - pointer.y);
+                this._scrollTo(this._scrollOffset + gesture.lastY - (pointer.y / RENDER_SCALE));
             }
-            gesture.lastY = pointer.y;
+            gesture.lastY = (pointer.y / RENDER_SCALE);
         };
         const up = pointer => {
             const gesture = this._gesture;
@@ -217,7 +218,7 @@ export class InfoScene extends CommonScene {
                 return;
             }
             this._gesture = null;
-            const dx = pointer.x - gesture.x;
+            const dx = (pointer.x / RENDER_SCALE) - gesture.x;
             if (gesture.axis === 'x' && Math.abs(dx) > 50) {
                 this._selectSection((this._selectedSection + (dx < 0 ? 1 : SECTIONS.length - 1)) % SECTIONS.length);
             }
@@ -227,7 +228,7 @@ export class InfoScene extends CommonScene {
         };
         const wheel = (pointer, objects, dx, dy) => {
             if (inside(pointer)) {
-                this._scrollTo(this._scrollOffset + dy * this.scale.displayScale.y);
+                this._scrollTo(this._scrollOffset + dy * this.scale.displayScale.y / RENDER_SCALE);
             }
         };
         this.input.on(INPUT_EVENTS.POINTERDOWN, down);

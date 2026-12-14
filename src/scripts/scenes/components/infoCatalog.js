@@ -1,4 +1,4 @@
-import { ENEMIES, WEAPONS } from '../../constants';
+import { AIR_DEFENSE, ENEMIES, WEAPONS } from '../../constants';
 
 export const INFO_CATALOGS = {
     ENEMIES: [
@@ -21,5 +21,7 @@ export const INFO_CATALOGS = {
         texture: WEAPONS[id].texture,
         frame: id === 'HOMING_MISSILE' ? 'lit' : undefined,
         damage: WEAPONS[id].damage,
-    })),
+    })).concat([AIR_DEFENSE.campaign, AIR_DEFENSE.dlc, AIR_DEFENSE.s500].map(({ weapon }) => ({
+        id: weapon.texture.toUpperCase(), texture: weapon.texture, frame: 'straight',
+    }))),
 };

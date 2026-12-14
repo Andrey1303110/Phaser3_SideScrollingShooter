@@ -1,6 +1,7 @@
 import { StorageService } from '../StorageService';
 import { createCrystal } from './components/crystal';
 import { ACHIEVEMENTS } from '../achievements';
+import { CAMPAIGN_SKILL_BRANCHES } from '../campaignSkills';
 import { DLC_LEVELS, SCENE_NAMES } from '../constants';
 import { LIFECYCLE_EVENTS, SOUND_KEYS } from '../identifiers';
 import { getSceneTexts, screenData } from '../Utils';
@@ -18,7 +19,6 @@ export class AchievementsScene extends CommonScene {
     }
 
     create() {
-        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK) };
         this.group = allGroups[0];
         this.page = 0;
         this.showTutorial = !StorageService.get(TUTORIAL_KEY, false);
@@ -37,9 +37,9 @@ export class AchievementsScene extends CommonScene {
         const boardLeft = left + (width - boardWidth) / 2;
         this._drawBookHeader(boardLeft, boardWidth);
         this._drawBookTabs(boardLeft, boardWidth);
-        const pages = this._drawBookPage(boardLeft, boardWidth);
+        const { pages, entries, perPage } = this._drawBookPage(boardLeft, boardWidth);
         if (pages > 1) {
-            this._drawPageNavigation(pages);
+            this._drawPageNavigation(pages, entries, perPage);
         }
         if (this.showTutorial) {
             this._drawTutorial();
@@ -131,26 +131,35 @@ export class AchievementsScene extends CommonScene {
             this.drawCard(entry, boardLeft + (i % columns) * (cardWidth + gap),
                 gridTop + Math.floor(i / columns) * (cardHeight + gap), cardWidth, cardHeight);
         });
-        return pages;
+        return { pages, entries, perPage };
     }
 
-    _drawPageNavigation(pages) {
+    _drawPageNavigation(pages, entries, perPage) {
         const { bottom, left, width } = screenData;
         const center = left + width / 2;
         this.add.text(center, bottom - 46, `${this.page + 1} / ${pages}`,
             uiText(16, UI.colors.muted)).setOrigin(0.5);
         for (const direction of [-1, 1]) {
             const next = this.page + direction;
-            createButton(this, { x: center + direction * 90, y: bottom - 46,
+            const candidates = direction < 0 ? entries.slice(0, this.page * perPage) : entries.slice(next * perPage);
+            const unclaimed = candidates.some(({ id }) =>
+                this.model.achievements.unlocked.has(id) && !this.model.claimedAchievements.has(id));
+            const button = createButton(this, { x: center + direction * 90, y: bottom - 46,
                 width: 76, height: 72, text: direction < 0 ? '‹' : '›', fontSize: 24,
-                enabled: next >= 0 && next < pages, onPress: () => this.navigate(this.group, next) });
+                enabled: next >= 0 && next < pages, variant: unclaimed ? 'primary' : 'secondary',
+                onPress: () => this.navigate(this.group, next) });
+            if (unclaimed) {
+                const dot = this.add.circle(25, -21, 4, 0xffe2a3);
+                button.root.add(dot);
+                this.tweens.add({ targets: dot, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 });
+            }
         }
     }
 
     navigate(group, page) {
         this.group = group;
         this.page = page;
-        this.sounds.click.play({ volume: 0.3 });
+        this._playClick();
         this.renderBook();
     }
 
@@ -190,6 +199,10 @@ export class AchievementsScene extends CommonScene {
         }
         if (entry.metric === 'voicesMission' && entry.goal === DLC_LEVELS.length) {
             description = words.voicesFinale;
+        }
+        if (entry.metric === 'chooseBranch') {
+            const skillWords = getSceneTexts(this, 'Skills');
+            description = description.replace('{branch}', skillWords[CAMPAIGN_SKILL_BRANCHES[entry.branch].title]);
         }
         root.add([title, this.add.text(start, title.y + title.height + 3, description, {
             ...uiText(21, UI.colors.muted), wordWrap: { width: available },

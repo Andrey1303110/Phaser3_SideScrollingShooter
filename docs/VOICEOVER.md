@@ -14,7 +14,7 @@ Copy the paragraphs under a character's heading into ElevenLabs; do not copy
 the heading or separator. Voice names in headings preserve the original TXT
 assignments. Daryna uses Lucy (English) and Oksana Pomohailo (Ukrainian); Marta
 uses Khadija (English) and Ольга Південь (Ukrainian). The Russian-language
-Skobeeva lines in the Ukrainian campaign and DLC use Russian. Her Daybreak
+Skobtsova lines in the Ukrainian campaign and DLC use Russian. Her Daybreak
 television inserts appear in episodes 2, 8 and 14.
 
 ## Connecting DLC recordings
@@ -34,6 +34,8 @@ Lines with `audio: false` play as text with reading time and the existing skip c
 The export command reads the dialogue metadata and generates the text scripts.
 
 ## Generation progress
+
+Version 2.6.0 replaces the final briefing line in episodes 3, 7 and 12 in both languages. Each new recording has its own flowId in the ledger.
 
 All 146 DLC recordings (73 English and 73 Ukrainian-version) are enabled in the game.
 The ledger tracks the updated briefings for the air-defense crossings and the new television inserts.

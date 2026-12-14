@@ -2,7 +2,7 @@ import { countRewards } from './missionRewards';
 import languageCatalog from '../assets/texts/languages.json';
 import { STORAGE_KEYS, STORAGE_PREFIXES } from './identifiers';
 import { StorageService } from "./StorageService";
-import { CAMPAIGN_LEVELS, DLC_LEVELS, LEVEL_HI_SCORES_SEPARATOR, LEVEL_REQUIRED_SCORE, LEVEL_REQUIRED_SCORE_MULTIPLIER, MOVEMENT_CONTROL_MODES, PLAYER, UPGRADE_MULTIPLIER, WEAPONS } from "./constants";
+import { CAMPAIGN_LEVELS, DLC_LEVELS, DRAGON_EVOLUTION, LEVEL_HI_SCORES_SEPARATOR, LEVEL_REQUIRED_SCORE, LEVEL_REQUIRED_SCORE_MULTIPLIER, MOVEMENT_CONTROL_MODES, PLAYER, UPGRADE_MULTIPLIER, WEAPONS } from "./constants";
 import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS, DLC_SKILL_TIER } from './campaignSkills';
 import { ACHIEVEMENTS, AchievementBook } from './achievements';
 import { VoicesProgress } from './VoicesProgress';
@@ -68,6 +68,7 @@ export class GameModel {
         if (added) StorageService.batch(() => {
             StorageService.set('rewards.' + index, previous | added);
             this.setMoney(this.money + countRewards(added));
+            this.achievements.refresh();
         });
         return added;
     }
@@ -199,7 +200,11 @@ export class GameModel {
     }
 
     get dragonAge() {
-        return Math.floor(Math.min(...Object.values(this.currentUpgradableStats)) / 5);
+        return Math.floor(Math.min(...Object.values(this.currentUpgradableStats)) / DRAGON_EVOLUTION.levelsPerStage);
+    }
+
+    get dragonEvolutionMultiplier() {
+        return 1 + this.dragonAge * DRAGON_EVOLUTION.bonusPercentPerStage / 100;
     }
 
     get campaignSkillBranch() {

@@ -1,3 +1,4 @@
+import { RENDER_SCALE } from '../viewport';
 import { TEXTURE_KEYS } from '../identifiers';
 
 export function prepareHomingMissileTexture(textures) {
@@ -15,6 +16,7 @@ export function prepareHomingMissileTexture(textures) {
         texture.add(frame, 0, x, 0, width, height);
         context.save();
         context.translate(x, 0);
+        context.scale(RENDER_SCALE, RENDER_SCALE);
         drawAirframe(context);
         drawSeeker(context, frame === 'lit');
         context.restore();

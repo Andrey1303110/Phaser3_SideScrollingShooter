@@ -1,25 +1,24 @@
-import { AIR_DEFENSE, DEPTH_LAYERS } from '../../constants';
+import { DEPTH_LAYERS } from '../../constants';
 import { campaignPattern, campaignSalvoSize, createAirDefenseSalvo } from '../../airDefenseSalvo';
 import { screenData } from '../../viewport';
 
 const WARNING_MS = 680;
 const CLEARANCE_MS = 3000;
 const SALVO_GAP_SCALE = 0.9;
-const MIN_MISSILE_GAP_MS = 150;
-const MAX_MISSILE_GAP_MS = 350;
 const LAUNCH_POSITIONS = [0.83, 0.46, 0.94, 0.61, 0.34, 0.73, 0.52];
 
 export class BattleAirDefense {
     constructor(scene, config, fires, onComplete) {
         this.scene = scene;
         this.fires = fires;
-        this.gaps = config.gaps.map(gap => Math.round(gap * SALVO_GAP_SCALE));
-        const setRunWeapon = ({ weapon }) => ({
-            ...weapon, maxSpeed: config.maxSpeed, groundLaunch: { ...weapon.groundLaunch, lockAtLaunch: true },
-        });
-        const { advanced, limit } = campaignPattern(scene.info);
+        this.gaps = config.gaps.map(gap => Math.round(gap * SALVO_GAP_SCALE * (config.intense ? 0.8 : 1)));
+        const { weapon, limit } = campaignPattern(scene.info);
+        this.weapon = {
+            ...weapon, maxSpeed: config.maxSpeed,
+            groundLaunch: { ...weapon.groundLaunch, lockAtLaunch: true },
+        };
         this.limit = limit;
-        this.weapon = setRunWeapon(advanced ? AIR_DEFENSE.dlc : AIR_DEFENSE.campaign);
+        this.intense = config.intense;
         this.salvoIndex = 0;
         this.launchWarnings = new Set();
         this.launchTimers = new Set();
@@ -38,30 +37,24 @@ export class BattleAirDefense {
         }
         const index = this.salvoIndex;
         const position = LAUNCH_POSITIONS[index % LAUNCH_POSITIONS.length];
-        const salvo = createAirDefenseSalvo(campaignSalvoSize(this.limit), position, this.weapon);
-        let launchDelay = delay;
-        const launchTimes = salvo.map((_, missileIndex) => {
-            if (missileIndex > 0) {
-                launchDelay += Phaser.Math.Between(MIN_MISSILE_GAP_MS, MAX_MISSILE_GAP_MS);
-            }
-            return launchDelay;
-        });
-        if (this.timer.getRemaining() <= launchDelay + CLEARANCE_MS) {
+        const salvo = createAirDefenseSalvo(campaignSalvoSize(this.limit, this.intense), position, this.weapon);
+        if (this.timer.getRemaining() <= delay + salvo.at(-1).delay + CLEARANCE_MS) {
             return;
         }
 
         const nextGap = this.gaps[index % this.gaps.length];
         this.salvoIndex++;
         salvo.forEach((missile, missileIndex) => {
-            this._queueMissile(launchTimes[missileIndex], missile, missileIndex === 0 ? nextGap : null);
+            this._queueMissile(delay + missile.delay, missile, missileIndex === 0 ? nextGap : null);
         });
     }
 
     _queueMissile(delay, missile, nextGap) {
-        this._schedule(delay - WARNING_MS, () => {
+        const warningMs = Math.min(delay, WARNING_MS);
+        this._schedule(delay - warningMs, () => {
             this.launchWarnings.add(missile);
             this.layout();
-            this._schedule(WARNING_MS, () => {
+            this._schedule(warningMs, () => {
                 this.launchWarnings.delete(missile);
                 this.layout();
                 const { position, weapon } = missile;

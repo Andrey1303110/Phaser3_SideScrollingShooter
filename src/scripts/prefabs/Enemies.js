@@ -40,6 +40,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         this.escortTarget = escortTarget;
         this.fires = new Fires(this.scene);
         this.countMax = this.scene.info.isUnlim ? Infinity : this.scene.info.enemies;
+        this.aircraftLimit = scene.info.aircraftLimit ?? Infinity;
         this.remaining = this.countMax;
         this.createdCount = 0;
         const { index, isDlc, isUnlim, airDefenseRun } = scene.info;
@@ -80,7 +81,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
             startAt: attackInterval - firstAttack,
             repeat: Math.floor((duration - 8500 - firstAttack) / attackInterval),
             callback: () => {
-                this.createEnemy(0, 1, attackers[attack % attackers.length], target, attack++ % 2 ? 1 : -1);
+                if (this.createEnemy(0, 1, attackers[attack % attackers.length], target, attack % 2 ? 1 : -1)) attack++;
             },
         });
     }
@@ -90,8 +91,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
             return;
         }
         const delay = interval - (mission - firstMission) * intervalStep;
-        const { advanced, limit } = campaignPattern(this.scene.info);
-        const weapon = advanced ? AIR_DEFENSE.dlc.weapon : AIR_DEFENSE.campaign.weapon;
+        const { weapon, limit } = campaignPattern(this.scene.info);
         this._airDefenseTimer = this.scene.time.addEvent({
             delay,
             startAt: delay - firstDelay,
@@ -104,8 +104,18 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
     }
 
     _launchSalvo(salvo) {
-        for (const { position, weapon } of salvo) {
-            this.fires.createGroundFire(screenData.left + screenData.width * position, weapon, this.escortTarget);
+        this._pendingLaunches ??= new Set();
+        for (const { position, weapon, delay } of salvo) {
+            const launch = () => this.fires.createGroundFire(screenData.left + screenData.width * position, weapon, this.escortTarget);
+            if (!delay) {
+                launch();
+                continue;
+            }
+            const timer = this.scene.time.delayedCall(delay, () => {
+                this._pendingLaunches.delete(timer);
+                launch();
+            });
+            this._pendingLaunches.add(timer);
         }
     }
 
@@ -134,7 +144,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
             return;
         }
         const { index, isUnlim, difficultyLevel = index } = this.scene.info;
-        const maxGroup = Math.ceil(difficultyLevel / 3);
+        const maxGroup = Math.min(3, Math.ceil(difficultyLevel / 4));
         const count = isUnlim ? this._survivalGroupSize()
             : Phaser.Math.Between(1, Math.min(maxGroup, this.countMax - this.createdCount));
         this._spawnGroupMember(0, count);
@@ -151,9 +161,16 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         if (this.stopped) {
             return;
         }
-        this.createEnemy(lane, count);
+        if (!this.createEnemy(lane, count)) {
+            if (!this.stopped) {
+                this.timer = this.scene.time.delayedCall(TIMING.ENEMIES.SLOT_RETRY_MS, () => this._spawnGroupMember(lane, count));
+            }
+            return;
+        }
         if (lane + 1 < count && this.createdCount < this.countMax) {
-            const gap = Phaser.Math.Between(TIMING.ENEMIES.GROUP_GAP_MIN_MS, TIMING.ENEMIES.GROUP_GAP_MAX_MS);
+            const gap = this.scene.info.isUnlim
+                ? Phaser.Math.Between(TIMING.ENEMIES.GROUP_GAP_MIN_MS, TIMING.ENEMIES.GROUP_GAP_MAX_MS)
+                : Phaser.Math.Between(TIMING.ENEMIES.CAMPAIGN_GROUP_GAP_MIN_MS, TIMING.ENEMIES.CAMPAIGN_GROUP_GAP_MAX_MS);
             this.timer = this.scene.time.delayedCall(gap, () => this._spawnGroupMember(lane + 1, count));
             return;
         }
@@ -183,6 +200,8 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
     stopSpawning() {
         this._stopAircraftTimer();
         this._airDefenseTimer?.remove();
+        this._pendingLaunches?.forEach(timer => timer.remove());
+        this._pendingLaunches?.clear();
         this._escortTimer?.remove();
     }
 
@@ -196,6 +215,8 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
             this._stopAircraftTimer();
             return;
         }
+        const reservedEscortSlot = Number(Boolean(this.escortTarget && !attackTarget));
+        if (this.countActive(true) >= this.aircraftLimit - reservedEscortSlot) return;
 
         const type = attackType ?? (this.scene.info.isUnlim ? this._nextEndlessType() : this.roster?.[this.rosterIndex++]);
         const enemy = Enemy.generate(this.scene, this.fires, type);
@@ -219,6 +240,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         this.add(enemy);
         enemy.move(this);
         this.createdCount++;
+        return enemy;
     }
 
     _nextEndlessType() {

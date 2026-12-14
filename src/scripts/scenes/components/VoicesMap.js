@@ -59,7 +59,7 @@ export class VoicesMap extends Phaser.GameObjects.Container {
             parent: this,
             canPress: this.canPress,
             onPress: () => {
-                this.scene.sounds.click.play({ volume: 0.3 });
+                this.scene._playClick();
                 onPress();
             },
         });

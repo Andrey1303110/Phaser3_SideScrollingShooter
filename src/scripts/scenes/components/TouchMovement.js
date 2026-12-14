@@ -1,5 +1,5 @@
 import { DEPTH_LAYERS, JOYSTICK_RADIUS } from '../../constants';
-import { screenData } from '../../viewport';
+import { RENDER_SCALE, screenData } from '../../viewport';
 
 const ARROW_RADIUS = 26;
 const ARROW_SPACING = 55;
@@ -44,12 +44,12 @@ export class TouchMovement {
             if (this.pointer || hitObjects.length || !canMove()) {
                 return;
             }
-            if (this.arrows ? !this._arrowAt(pointer) : pointer.x >= screenData.width / 2) {
+            if (this.arrows ? !this._arrowAt(pointer) : (pointer.x / RENDER_SCALE) >= screenData.width / 2) {
                 return;
             }
             this.pointer = pointer;
-            this.base?.setPosition(pointer.x, pointer.y).setVisible(true);
-            this.thumb?.setPosition(pointer.x, pointer.y).setVisible(true);
+            this.base?.setPosition((pointer.x / RENDER_SCALE), (pointer.y / RENDER_SCALE)).setVisible(true);
+            this.thumb?.setPosition((pointer.x / RENDER_SCALE), (pointer.y / RENDER_SCALE)).setVisible(true);
         };
         const release = pointer => {
             if (this.pointer === pointer) {
@@ -79,7 +79,7 @@ export class TouchMovement {
 
     _arrowAt(pointer) {
         return this.arrows.find(({ root }) =>
-            Math.hypot(pointer.x - root.x, pointer.y - root.y) <= ARROW_RADIUS);
+            Math.hypot((pointer.x / RENDER_SCALE) - root.x, (pointer.y / RENDER_SCALE) - root.y) <= ARROW_RADIUS);
     }
 
     movement() {
@@ -94,8 +94,8 @@ export class TouchMovement {
             this._highlight(arrow);
             return arrow ? { x: arrow.x, y: arrow.y, force: 1 } : null;
         }
-        const dx = this.pointer.x - this.base.x;
-        const dy = this.pointer.y - this.base.y;
+        const dx = (this.pointer.x / RENDER_SCALE) - this.base.x;
+        const dy = (this.pointer.y / RENDER_SCALE) - this.base.y;
         const distance = Math.hypot(dx, dy);
         const force = Math.min(1, distance / JOYSTICK_RADIUS);
         if (distance < 8) {

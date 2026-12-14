@@ -41,6 +41,9 @@ export class EscortDamageSmoke {
         this.startedAt = elapsed;
         this.stage = SMOKE_STAGES[0];
         this.emitter = scene.add.particles(0, 0, TEXTURE, this._config()).setDepth(aircraft.depth + 0.02);
+        const emitter = this.emitter;
+        scene.effects.track(emitter);
+        emitter.once('destroy', () => scene.effects.release(emitter));
     }
 
     _config() {

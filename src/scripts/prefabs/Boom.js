@@ -1,4 +1,5 @@
 import { TIMING } from '../timing';
+import { RENDER_SCALE } from '../viewport';
 import { ANIMATION_KEYS, TEXTURE_KEYS } from '../identifiers';
 import { DEPTH_LAYERS } from '../constants';
 const ANIMATION_NAME = ANIMATION_KEYS.EXPLOSION;
@@ -6,12 +7,13 @@ const FRAME_NAME = TEXTURE_KEYS.BOOM;
 
 export class Boom extends Phaser.GameObjects.Sprite {
     static generate(scene, x, y) {
-        return new Boom({scene, x, y});
+        const sprite = scene.effects.explosions.pop() ?? new Boom(scene);
+        return sprite.setPosition(x, y).setVisible(true).setActive(true).play(ANIMATION_NAME);
     }
 
     static fragmentBurst(scene, x, y) {
         Boom.generate(scene, x, y);
-        const fragments = scene.add.particles(x, y, TEXTURE_KEYS.EXPLOSION_PARTICLE, {
+        const fragments = scene.effects.fragments ??= scene.add.particles(0, 0, TEXTURE_KEYS.EXPLOSION_PARTICLE, {
             emitting: false,
             speed: { min: 140, max: 285 },
             angle: { min: 0, max: 360 },
@@ -22,23 +24,19 @@ export class Boom extends Phaser.GameObjects.Sprite {
             alpha: { start: 1, end: 0 },
             tint: [0xffefb1, 0xffa44d, 0xd96531],
         }).setDepth(DEPTH_LAYERS.DEFAULT + 0.02);
-        fragments.once(Phaser.GameObjects.Particles.Events.COMPLETE, () => fragments.destroy());
-        fragments.explode(scene.model.highGraphics ? 20 : 12);
+        if (!scene.effects.emitters.has(fragments)) scene.effects.track(fragments, 2);
+        fragments.explode(scene.model.highGraphics ? 20 - scene.effects.level * 4 : 12, x, y);
     }
 
-    constructor(data){
-        super(data.scene, data.x, data.y);
-
-        this.scene.add.existing(this);
-        this.scene.physics.add.existing(this);
-        this.body.enable = true;
-
+    constructor(scene) {
+        super(scene, 0, 0, FRAME_NAME, 'boom1');
+        scene.add.existing(this);
         this._createAnimation();
-
-        this.play(ANIMATION_NAME);
-
-        this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-            this.destroy();
+        this.setScale(1 / RENDER_SCALE);
+        this.on(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+            this.setActive(false).setVisible(false);
+            if (scene.effects.explosions.length < 16) scene.effects.explosions.push(this);
+            else this.destroy();
         });
     }
 

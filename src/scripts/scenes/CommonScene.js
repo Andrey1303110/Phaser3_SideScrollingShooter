@@ -1,11 +1,11 @@
+import { SPRITES, configureCamera, onViewportResize, screenData } from '../viewport';
 import { StorageService } from '../StorageService';
-import { LIFECYCLE_EVENTS, TEXTURE_KEYS } from '../identifiers';
+import { LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
 import { SCENE_NAMES } from '../constants';
 import { GameModel } from '../GameModel';
 import { getSceneTexts } from '../Utils';
 import { createBackArrow } from '../ui';
 import { AssetLoadReport } from '../classes/AssetLoadReport';
-import { onViewportResize, screenData } from '../viewport';
 
 export class CommonScene extends Phaser.Scene {
     constructor(name) {
@@ -16,6 +16,7 @@ export class CommonScene extends Phaser.Scene {
     }
 
     init() {
+        configureCamera(this);
         this.sound.mute = !this.model.soundEnabled;
         this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, () => {
             Object.values(this.sounds ?? {}).forEach(sound => sound.destroy());
@@ -44,19 +45,23 @@ export class CommonScene extends Phaser.Scene {
 
     preload() {
         this._watchAssetLoading();
-        this.load.image(TEXTURE_KEYS.BG, './assets/sprites/bg.png');
+        this.load.image(TEXTURE_KEYS.BG, SPRITES + 'bg.png');
     }
 
     _watchAssetLoading() {
         this._assetLoadReport = new AssetLoadReport(this);
     }
 
-    _playTransitionSound(key) {
+    _playClick() {
+        this._playTransitionSound(SOUND_KEYS.CLICK, { volume: 0.3 });
+    }
+
+    _playTransitionSound(key, config) {
         // These one-shot cues belong to the global sound manager, not the
         // scene's sounds collection, so scene shutdown cannot cut them short.
         const sound = this.sound.add(key);
         sound.once(Phaser.Sound.Events.COMPLETE, sound.destroy, sound);
-        if (!sound.play()) {
+        if (!sound.play(config)) {
             sound.destroy();
         }
         return sound;
@@ -69,7 +74,7 @@ export class CommonScene extends Phaser.Scene {
     }
 
     _coverViewport(texture) {
-        const image = this.add.image(0, 0, texture).setScrollFactor(0);
+        const image = this.add.image(0, 0, texture);
         const layout = () => {
             const { width, height } = screenData;
             image.setPosition(width / 2, height / 2)
@@ -86,7 +91,7 @@ export class CommonScene extends Phaser.Scene {
 
     _onReturnButtonClick() {
         this.scene.start(SCENE_NAMES.MAIN_MENU);
-        this.sounds.click.play({ volume: 0.3 });
+        this._playClick();
     }
 
     _createTranslations() {

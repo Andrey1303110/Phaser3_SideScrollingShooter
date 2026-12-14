@@ -1,7 +1,7 @@
+import { configureCamera, onViewportResize, screenData } from '../viewport';
 import { SCENE_NAMES } from '../constants';
 import { LANGUAGES } from '../identifiers';
 import { uiText } from '../ui';
-import { onViewportResize, screenData } from '../viewport';
 
 const CREATOR = 'Andrii Pastushenko';
 const GOLD = '#ecc786';
@@ -27,6 +27,7 @@ export class CreditsScene extends Phaser.Scene {
     }
 
     create() {
+        configureCamera(this);
         const camera = this.cameras.main;
         camera.setBackgroundColor('#06090e');
 

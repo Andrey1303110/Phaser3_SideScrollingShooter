@@ -125,11 +125,11 @@ export class CampaignSkillTree {
         const title = (compactLabel && texts[skill + '_SHORT']) || texts[skill];
         const button = this.style.button({
             x, y, width: step - 6 * u, height: cardHeight, text: title, fontSize: step < 115 * u ? 14 : 16,
-            color, selected: focused,
+            color, selected: focused, labelY: cardHeight * 0.23,
             onPress: () => {
                 this.selection = { branch, index };
                 this.confirming = false;
-                this.scene.sounds.click.play({ volume: 0.3 });
+                this.scene._playClick();
                 this.onChange();
             },
         });
@@ -138,7 +138,6 @@ export class CampaignSkillTree {
             button.label.setWordWrapWidth(0).setText(title.replace(' ', '\n'));
             button.label.setScale(Math.min(1, (step - 14 * u) / button.label.width, cardHeight * 0.39 / button.label.height));
         }
-        button.label.setY(cardHeight * 0.23);
         this._addSkillIcon(button.root, skill, -cardHeight * 0.2, Math.min(step * 0.68, cardHeight * 0.62), dimmed && !focused);
         if (active) {
             const badgeX = step / 2 - 17 * u;

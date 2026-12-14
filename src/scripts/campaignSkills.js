@@ -15,7 +15,7 @@ export const CAMPAIGN_SKILL_BALANCE = {
     doubleFireScale: 0.75,
     doubleFireAngle: Math.PI / 9,
     piercingTargets: 2,
-    beamIntervalMs: 10000,
+    beamKills: 20,
     beamWidth: 20,
     beamFadeMs: 240,
     healFadeMs: 300,

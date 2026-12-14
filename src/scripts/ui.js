@@ -1,3 +1,4 @@
+import { RENDER_SCALE } from './viewport';
 import { INPUT_EVENTS, TEXTURE_KEYS } from './identifiers';
 import { getFontName, screenData } from './Utils';
 import { UI, getUiLayout } from './uiConfig';
@@ -6,13 +7,13 @@ export { UI } from './uiConfig';
 
 export function uiText(size = UI.type.body, color = UI.colors.text, language) {
     return { fontFamily: getFontName(language) + ', sans-serif', fontSize: size, color,
-        resolution: Math.max(1, window.devicePixelRatio || 1) };
+        resolution: Math.max(RENDER_SCALE, Math.min(2, window.devicePixelRatio || 1)) };
 }
 
 export function createButton(scene, options) {
     const language = scene.model?.lang;
     const { button } = getUiLayout('shared', language);
-    const { x, y, width, height = button.height, text, onPress, parent,
+    const { x, y, width, height = button.height, text, onPress, parent, labelY = 0,
         variant = 'secondary', enabled: initialEnabled = true, canPress = () => true,
         fontSize = button.fontSize, wrap = button.wrap, round = false } = options;
     let enabled = initialEnabled;
@@ -32,7 +33,7 @@ export function createButton(scene, options) {
     let selected = false;
     let hovered = false;
     const draw = () => {
-        label.setY(pointerId === null ? 0 : 2);
+        label.setY(labelY + (pointerId === null ? 0 : 2));
         const style = selected ? 'primary' : variant;
         const highlight = hovered || pointerId !== null;
         const color = enabled ? UI.colors[style + (highlight ? 'Pressed' : '')] : UI.colors.disabled;

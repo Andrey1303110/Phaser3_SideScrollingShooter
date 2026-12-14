@@ -27,7 +27,7 @@ export class GameTypeSelect extends CommonScene {
     }
 
     create() {
-        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK), wings: this.sound.add(SOUND_KEYS.WINGS) };
+        this.sounds = { wings: this.sound.add(SOUND_KEYS.WINGS) };
         this._build();
         const resize = () => {
             if (this._transitioning) {
@@ -276,7 +276,7 @@ export class GameTypeSelect extends CommonScene {
             return;
         }
         this._transitioning = true;
-        this.sounds.click.play({ volume: 0.3 });
+        this._playClick();
         this.tweens.killAll();
         await tweenPromise(this, {
             targets: button ?? this._dragon, alpha: 0.55, duration: TIMING.GAME_TYPE_SELECT.GAME_SELECT_DURATION_MS,

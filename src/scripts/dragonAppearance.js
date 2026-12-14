@@ -14,6 +14,7 @@ export function refreshDragonAppearance(scene) {
     const age = scene.model.dragonAge;
     const forms = scene.textures.get(TEXTURE_KEYS.DRAGON_FORMS);
     const image = forms.getSourceImage();
+    const columns = 6;
     const first = forms.get('age0-1');
     let flight;
     if (scene.textures.exists(TEXTURE_KEYS.DRAGON)) {
@@ -22,17 +23,22 @@ export function refreshDragonAppearance(scene) {
             return;
         }
     } else {
-        flight = scene.textures.createCanvas(TEXTURE_KEYS.DRAGON, image.width, first.cutHeight + 2);
+        flight = scene.textures.createCanvas(TEXTURE_KEYS.DRAGON, columns * (first.cutWidth + 2), 2 * (first.cutHeight + 2));
         for (let beat = 1; beat <= BEATS; beat++) {
             const frame = forms.get(`age0-${beat}`);
-            flight.add(`dragon${beat}`, 0, frame.cutX, 1, frame.cutWidth, frame.cutHeight);
+            flight.add(`dragon${beat}`, 0, (beat - 1) % columns * (frame.cutWidth + 2) + 1,
+                Math.floor((beat - 1) / columns) * (frame.cutHeight + 2) + 1, frame.cutWidth, frame.cutHeight);
         }
     }
 
     const ctx = flight.context;
     function drawRow(row) {
-        const y = forms.get(`age${row}-1`).cutY;
-        ctx.drawImage(image, 0, y, image.width, first.cutHeight, 0, 1, image.width, first.cutHeight);
+        for (let beat = 1; beat <= BEATS; beat++) {
+            const src = forms.get(`age${row}-${beat}`);
+            const dest = flight.get(`dragon${beat}`);
+            ctx.drawImage(image, src.cutX, src.cutY, src.cutWidth, src.cutHeight,
+                dest.cutX, dest.cutY, dest.cutWidth, dest.cutHeight);
+        }
     }
     ctx.clearRect(0, 0, flight.width, flight.height);
     drawRow(age >= FINAL_FORM ? FINAL_FORM : Math.min(age, ADULT));

@@ -19,7 +19,7 @@ export class BattleSkills {
         this.survivalTier = branch === BRANCH.SURVIVAL ? tier : 0;
         this._vampirismKills = 0;
         this._shield = null;
-        this._beamTimer = null;
+        this._beamKills = 0;
         this._stormTimer = null;
         this._createHud(offenseEnabled);
     }
@@ -55,13 +55,7 @@ export class BattleSkills {
         if (this.survivalTier > 0) {
             this._createShield();
         }
-        if (offenseEnabled && this.fireTier >= 3) {
-            this._beamTimer = this.scene.time.addEvent({
-                delay: SKILLS.beamIntervalMs,
-                loop: true,
-                callback: () => this.fireBeam(),
-            });
-        }
+        this._beamEnabled = offenseEnabled && this.fireTier >= 3;
         if (offenseEnabled && this.survivalTier >= DLC_SKILL_TIER) {
             this._stormTimer = this.scene.time.addEvent({
                 delay: SKILLS.stormIntervalMs,
@@ -73,7 +67,7 @@ export class BattleSkills {
                 },
             });
         }
-        if (this._beamTimer || this._shield) {
+        if (this._beamEnabled || this._shield) {
             this._skillHud = this.scene.add.text(0, 0, '',
                 uiText(UI.type.caption, UI.colors.accent)
             ).setOrigin(0.5, 1).setDepth(DEPTH_LAYERS.UI);
@@ -91,12 +85,13 @@ export class BattleSkills {
     }
 
     layout(bottom = screenData.bottom - 16) {
+        this._hudWidth = null;
         this._skillHud?.setPosition(screenData.width / 2, bottom);
     }
 
     stop() {
         this._shieldTimer?.remove();
-        this._beamTimer?.remove();
+        this._beamEnabled = false;
         this._stormTimer?.remove();
     }
 
@@ -105,15 +100,29 @@ export class BattleSkills {
         if (!this._skillHud) {
             return;
         }
+        const shield = this._shieldTimer ? Math.ceil(this._shieldTimer.getRemaining() / 1000) : -1;
+        const storm = this._stormTimer ? Math.ceil(this._stormTimer.getRemaining() / 1000) : -1;
+        if (this._beamEnabled && this._beamKills >= SKILLS.beamKills && this.fireBeam()) {
+            // Beam kills already count toward the next charge. Consume only one per frame.
+            this._beamKills -= SKILLS.beamKills;
+            if (!this._skillHud.active) return;
+        }
+        const count = this._beamEnabled ? this._beamKills : this._vampirismKills;
+        if (this._hudWidth === screenData.width && this._lastCount === count
+            && this._lastShield === shield && this._lastStorm === storm) return;
+        this._hudWidth = screenData.width;
+        this._lastCount = count;
+        this._lastShield = shield;
+        this._lastStorm = storm;
         const labels = [];
         if (this._shieldTimer) {
-            labels.push(this._skillTexts.SHIELD_TIMER.replace('{seconds}', Math.ceil(this._shieldTimer.getRemaining() / 1000)));
+            labels.push(this._skillTexts.SHIELD_TIMER.replace('{seconds}', shield));
         }
-        if (this._beamTimer) {
-            labels.push(this._skillTexts.BEAM_TIMER.replace('{seconds}', Math.ceil(this._beamTimer.getRemaining() / 1000)));
+        if (this._beamEnabled) {
+            labels.push(this._skillTexts.BEAM_COUNTER.replace('{count}', this._beamKills).replace('{total}', SKILLS.beamKills));
         }
         if (this._stormTimer) {
-            labels.push(this._skillTexts.STORM_TIMER.replace('{seconds}', Math.ceil(this._stormTimer.getRemaining() / 1000)));
+            labels.push(this._skillTexts.STORM_TIMER.replace('{seconds}', storm));
         }
         if (this.survivalTier >= 2) {
             labels.push(this._skillTexts.VAMPIRISM_COUNTER.replace('{count}', this._vampirismKills).replace('{total}', SKILLS.vampirismKills));
@@ -125,8 +134,9 @@ export class BattleSkills {
         this._skillHud.setScale(Math.min(1, (screenData.width - 32) / Math.max(1, this._skillHud.width)));
     }
 
-    recordKill({ x, y }) {
-        if (this.survivalTier < 2) {
+    recordKill({ x, y }, aircraft) {
+        if (this._beamEnabled) this._beamKills++;
+        if (!aircraft || this.survivalTier < 2) {
             return;
         }
         if (++this._vampirismKills < SKILLS.vampirismKills) {
@@ -145,16 +155,17 @@ export class BattleSkills {
 
     fireBeam() {
         if (!this.canFire() || !this.player.active) {
-            return;
+            return false;
         }
         const { x, y } = dragonMouth(this.player);
         const width = this.scene.cameras.main.worldView.right - x;
         if (width <= 0) {
-            return;
+            return false;
         }
         const band = new Phaser.Geom.Rectangle(x, y - SKILLS.beamWidth / 2, width, SKILLS.beamWidth);
         this._animateBeam();
         this.hitWithBeam(band, { x, y });
+        return true;
     }
 
     _animateBeam() {

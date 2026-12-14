@@ -28,7 +28,7 @@ export class DialogBox extends Phaser.GameObjects.Container {
             parent: this, x: 0, y: 0, width: skip.width, height: skip.height,
             text: '', enabled: false, onPress: () => {
                 this._resolveSkip();
-                scene.sounds.click.play({ volume: 0.3 });
+                scene._playClick();
             },
         });
         this._skipButton = this._skipControl.root.setAlpha(0);

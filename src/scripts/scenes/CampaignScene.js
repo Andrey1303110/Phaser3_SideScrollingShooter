@@ -13,7 +13,7 @@ import { getUiLayout } from '../uiConfig';
 import { CampaignMap, addCurrentMissionHalo } from './components/CampaignMap';
 import { VoicesMap } from './components/VoicesMap';
 import dialogueCatalog from '../dialogueCatalog.json';
-import { onViewportResize, resizeOverlay } from '../viewport';
+import { onViewportResize } from '../viewport';
 
 const CASUALTIES = {
     drone: 'TOTAL_CASUALTIES_DRONES',
@@ -138,7 +138,7 @@ export class CampaignScene extends CommonScene {
                 if (this._busy) {
                     return;
                 }
-                this.sounds.click.play({ volume: 0.3 });
+                this._playClick();
                 this._selectMission(level);
             }, this._celebrate);
         this._ui.add(this._map);
@@ -182,7 +182,7 @@ export class CampaignScene extends CommonScene {
             variant: primary ? 'primary' : 'secondary',
             canPress: () => !this._busy,
             onPress: () => {
-                this.sounds.click.play({ volume: 0.3 });
+                this._playClick();
                 action();
             },
         });
@@ -681,7 +681,6 @@ export class CampaignScene extends CommonScene {
 
     _createSounds() {
         this.sounds = {
-            click: this.sound.add(SOUND_KEYS.CLICK),
             map_theme: this.sound.add(SOUND_KEYS.MAP_THEME),
             campaign_complete_song: this.sound.add(SOUND_KEYS.CAMPAIGN_COMPLETE_SONG),
         };
@@ -696,14 +695,14 @@ export class CampaignScene extends CommonScene {
         }
     }
 
-    async _gameStart(info) {
+    _gameStart(info) {
+        if (this._busy) return;
         this._busy = true;
-        this.sounds.map_theme.stop();
-        this.sounds.campaign_complete_song.stop();
-        const cover = this.add.rectangle(screenData.width / 2, screenData.height / 2, screenData.width, screenData.height,
-            0x071616, 0).setInteractive().setDepth(DEPTH_LAYERS.COVER_SCREEN);
-        cover.once(Phaser.GameObjects.Events.DESTROY, onViewportResize(this, () => resizeOverlay(cover)));
-        await tweenPromise(this, { targets: cover, fillAlpha: 1, duration: 350 });
-        this.scene.start(SCENE_NAMES.GAME, info);
+        const duration = TIMING.CAMPAIGN_SCENE.MISSION_FADE_OUT_MS;
+        const camera = this.cameras.main;
+        this.tweens.killTweensOf(this._music);
+        this.tweens.add({ targets: this._music, volume: 0, duration, ease: 'Sine.InOut' });
+        camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(SCENE_NAMES.GAME, info));
+        camera.fadeOut(duration);
     }
 }

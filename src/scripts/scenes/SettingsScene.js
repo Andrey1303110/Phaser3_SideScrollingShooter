@@ -1,12 +1,12 @@
 import { StorageService } from '../StorageService';
 import languageCatalog from '../../assets/texts/languages.json';
 import { refreshDragonAppearance } from '../dragonAppearance';
-import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXT_KEYS } from '../identifiers';
+import { INPUT_EVENTS, LIFECYCLE_EVENTS, TEXT_KEYS } from '../identifiers';
 import { CommonScene } from './CommonScene';
 import { MOVEMENT_CONTROL_MODES, SCENE_NAMES } from '../constants';
 import { screenData } from '../Utils';
 import { UI, uiText, createButton, createBackArrow } from '../ui';
-import { onViewportResize } from '../viewport';
+import { onViewportResize, RENDER_SCALE } from '../viewport';
 
 export class SettingsScene extends CommonScene {
     constructor() {
@@ -14,7 +14,6 @@ export class SettingsScene extends CommonScene {
     }
 
     create() {
-        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK) };
         this._confirmingReset = false;
         this._choosingMovement = false;
         this._changingLanguage = false;
@@ -23,11 +22,22 @@ export class SettingsScene extends CommonScene {
         this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, () => this._render()));
     }
 
+    _onReturnButtonClick() {
+        if (this.model.highGraphics !== (RENDER_SCALE > 1)) {
+            StorageService.flush();
+            if (!StorageService.dirty) {
+                window.location.reload();
+                return;
+            }
+        }
+        super._onReturnButtonClick();
+    }
+
     _render() {
         this.children.removeAll(true);
         this._createBg();
-        this.add.rectangle(this.cameras.main.centerX, this.cameras.main.centerY,
-            this.cameras.main.width, this.cameras.main.height, 0x102323, 0.88);
+        this.add.rectangle(screenData.width / 2, screenData.height / 2,
+            screenData.width, screenData.height, 0x102323, 0.88);
         const width = Math.min(1020, screenData.width - 32);
         const height = Math.min(680, screenData.height - 24);
         const x = (screenData.left + screenData.right) / 2;
@@ -214,7 +224,7 @@ export class SettingsScene extends CommonScene {
             text, parent, variant, fontSize: 24,
             canPress: () => !this._changingLanguage && (!this._hasDialog || Boolean(parent)),
             onPress: () => {
-                this.sounds.click.play({ volume: 0.3 });
+                this._playClick();
                 action();
             },
         });

@@ -1,10 +1,10 @@
+import { SPRITES, DESIGN_WIDTH, onViewportResize } from '../viewport';
 import languageCatalog from '../../assets/texts/languages.json';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
 import { uiText } from '../ui';
 import { screenData } from '../Utils';
 import { SCENE_NAMES } from '../constants';
 import { CommonScene } from './CommonScene';
-import { DESIGN_WIDTH, onViewportResize } from '../viewport';
 
 export class SetLanguageScene extends CommonScene {
     constructor() {
@@ -14,7 +14,7 @@ export class SetLanguageScene extends CommonScene {
     preload() {
         this._watchAssetLoading();
         for (const key of [...languageCatalog.languages.map(language => language.id), TEXTURE_KEYS.COMMANDER, TEXTURE_KEYS.BG]) {
-            this.load.image(key, './assets/sprites/' + key + '.png');
+            this.load.image(key, SPRITES + '' + key + '.png');
         }
         this.load.audio(SOUND_KEYS.CLICK, './assets/sounds/click.mp3');
     }
@@ -23,7 +23,6 @@ export class SetLanguageScene extends CommonScene {
         if (this._assetLoadReport.show({ retry: () => this.scene.restart() })) {
             return;
         }
-        this.sounds = { click: this.sound.add(SOUND_KEYS.CLICK) };
         this._choosing = false;
         this._render();
         this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, () => this._render()));
@@ -67,7 +66,7 @@ export class SetLanguageScene extends CommonScene {
                 }
                 this._choosing = true;
                 this.model.setLang(key);
-                this.sounds.click.play({ volume: 0.3 });
+                this._playClick();
                 this.scene.start(SCENE_NAMES.PRELOAD);
             });
         });

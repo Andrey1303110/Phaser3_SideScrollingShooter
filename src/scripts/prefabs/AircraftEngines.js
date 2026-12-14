@@ -1,3 +1,5 @@
+import { BATTLE_ART } from '../battleArt';
+import { RENDER_SCALE } from '../viewport';
 import { TEXTURE_KEYS } from '../identifiers';
 import { ACTOR_ART_DENSITY } from '../actorArt';
 
@@ -37,11 +39,12 @@ export class AircraftEngines extends Phaser.GameObjects.Container {
         const frame = String(plane.frame.name);
         const isTu95 = plane.texture.key === TEXTURE_KEYS.STRATEGIC_JET && frame === '2';
         const nozzle = EXHAUSTS[plane.texture.key]?.[frame];
+        const depth = plane.depth + (isTu95 ? 0.01 : -0.01);
+        if (depth !== this.depth) this.setDepth(depth);
         this.setPosition(plane.x, plane.y).setRotation(plane.rotation)
             .setScale(plane.scaleX * ACTOR_ART_DENSITY * (plane.flipX ? -1 : 1),
                 plane.scaleY * ACTOR_ART_DENSITY * (plane.flipY ? -1 : 1))
-            .setAlpha(plane.alpha).setVisible(plane.visible)
-            .setDepth(plane.depth + (isTu95 ? 0.01 : -0.01));
+            .setAlpha(plane.alpha).setVisible(plane.visible);
         const ox = plane.displayOriginX / ACTOR_ART_DENSITY;
         const oy = plane.displayOriginY / ACTOR_ART_DENSITY;
 
@@ -75,11 +78,16 @@ export class AircraftEngines extends Phaser.GameObjects.Container {
         this.emitter = this.scene.add.particles(0, 0, TEXTURE_KEYS.EXPLOSION_PARTICLE, {
             frequency: 28, quantity: 1, lifespan: { min: 120, max: 260 },
             speedX: { min: 65, max: 115 }, speedY: { min: -4, max: 4 },
-            scaleX: { start: 0.22, end: 0.04 }, scaleY: { start: 0.07, end: 0.01 },
+            scaleX: { start: 0.22 / RENDER_SCALE, end: 0.04 / RENDER_SCALE },
+            scaleY: { start: 0.07 / RENDER_SCALE, end: 0.01 / RENDER_SCALE },
             alpha: { start: 0.65, end: 0 }, tint: [0xb5eaff, 0x6aafff, 0xffbd77],
             blendMode: Phaser.BlendModes.ADD,
         });
-        this.add(this.emitter);
+        const effects = this.scene.effects;
+        const emitter = this.emitter;
+        effects.track(emitter);
+        emitter.once('destroy', () => effects.release(emitter));
+        this.add(emitter);
     }
 
     _drawPropeller(x, y) {
@@ -96,11 +104,12 @@ export class AircraftEngines extends Phaser.GameObjects.Container {
     }
 
     _drawExhaust(x, y) {
-        const g = this.effect;
+        if (!this.flame) {
+            this.flame = this.scene.add.image(0, 0, BATTLE_ART, 'engine').setOrigin(0.15, 0.5);
+            this.add(this.flame);
+        }
         const pulse = this.particleTrails ? 1 + Math.sin(this.elapsed * 39) * 0.12 : 1;
-        g.fillStyle(0x528dff, 0.2).fillEllipse(x + 13, y, 37 * pulse, 9);
-        g.fillStyle(0x8bd5ff, 0.55).fillTriangle(x, y - 3, x + 30 * pulse, y, x, y + 3);
-        g.fillStyle(0xfff0cc, 0.9).fillTriangle(x, y - 1.5, x + 14 * pulse, y, x, y + 1.5);
+        this.flame.setPosition(x, y).setScale(pulse / 3, 1 / 3);
         if (this.emitter) {
             this.emitter.setPosition(x + 4, y);
             this.emitter.emitting = this.aircraft.active && this.aircraft.visible;

@@ -61,7 +61,7 @@ export class BattleControls {
         const scene = this.scene;
         const { base, thumb } = createJoystickArt(scene);
         this.joystick = scene.plugins.get(PLUGIN_KEYS.REXVIRTUALJOYSTICKPLUGIN).add(scene, {
-            x, y, radius: JOYSTICK_RADIUS, base, thumb, dir: '8dir',
+            x, y, radius: JOYSTICK_RADIUS, base, thumb, dir: '8dir', fixed: false,
         });
         this.touchKeys = this.joystick.createCursorKeys();
     }
