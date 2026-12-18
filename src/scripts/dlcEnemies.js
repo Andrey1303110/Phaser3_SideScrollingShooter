@@ -59,6 +59,18 @@ export function createDlcRoster({ counts }, random = Math.random) {
     return result;
 }
 
+// Move matching aircraft into this group without changing the mission totals.
+export function formAssaultGroup(roster, start, size, wave) {
+    const types = [['FPV'], null, ['MI28', 'KA52'], null, ['SU47', 'SU57']][wave % 5];
+    if (!types) return;
+    let next = start;
+    for (let i = start; i < roster.length && next < start + size; i++) {
+        if (!types.includes(roster[i])) continue;
+        [roster[next], roster[i]] = [roster[i], roster[next]];
+        next++;
+    }
+}
+
 export function steerAngle(current, target, maximum) {
     const difference = Math.atan2(Math.sin(target - current), Math.cos(target - current));
     return current + Math.max(-maximum, Math.min(maximum, difference));

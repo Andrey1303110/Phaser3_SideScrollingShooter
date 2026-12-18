@@ -4,7 +4,7 @@ Daybreak uses its own aircraft roster, with the MiG-31 as its sole strategic air
 The main campaign's strategic aircraft are the Tu-95, Tu-160 and Tu-22M. Endless
 mode combines both rosters once Daybreak is unlocked. Mission 1 has 15 targets,
 and the Moscow finale has 300. Missions 4, 10 and 13 use timed VIP escorts
-with additional attackers assigned to the transport. Missions 7 and 12 are silent
+with additional attackers assigned to the transport. Missions 3, 7 and 12 are silent
 air-defense crossings. The attack timings below are base values. FPV windup,
 DLC helicopter aim and launch intervals, and DLC jet salvo intervals are reduced by
 5% in missions 1–5, 7.5% in 6–10, and 10% in 11–15.
@@ -19,6 +19,20 @@ DLC helicopter aim and launch intervals, and DLC jet salvo intervals are reduced
 | 13 (escort) | 24 | 0 | 20 | 18 | 14 | 10 | 14 |
 
 The table covers regular aircraft waves, including those in escort missions. Largest remainders convert percentages to exact counts.
+Air assaults use the regular roster weights with concentrated drone, helicopter and fighter groups.
+All three include two Black Hawks and free mission support independent of the campaign shop.
+The HUD remains at normal size. Losses are replaced after 6.5 seconds.
+The new briefing and records use the .assault suffix, preserving previous saves.
+
+| Mission | Targets | F-16s in formation | World zoom | Aircraft cap |
+| --- | ---: | ---: | ---: | ---: |
+| 6, Omsk | 200 | 0 | 75% | 12 |
+| 8, Pskov | 350 | 2 | 70% | 15 |
+| 14, Yaroslavl | 500 | 4 | 65% | 18 |
+
+The music loops at 8.5% volume. The radio in missions 8 and 14 reuses the recorded
+Falcon and Breeze exchanges at indices 4 and 5 in campaign scenes 12 and 14 respectively.
+
 Mission cards list these aircraft and any extra attackers assigned to the transport.
 The MiG-31 enters fourth in the regular roster for mission 10. The rest of the order is shuffled per attempt.
 

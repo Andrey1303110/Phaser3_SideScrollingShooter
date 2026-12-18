@@ -1,6 +1,12 @@
 // Animation, transition and timer tuning. MS values are milliseconds; FPS values are frames per second.
 // FACTOR values scale another duration or define a time conversion.
 export const TIMING = Object.freeze({
+    ASSAULT: Object.freeze({
+        zoomMs: 2500, introMs: 3200, waveMs: 1150, gapMs: 135, breakMs: 3600,
+        replaceMs: 6500, burstMs: 90, reloadMs: 2050, jetSpacingMs: 420, scanMs: 140,
+        flybyMs: 19500, exitMs: 1450, musicFadeMs: 950, hitMs: 280,
+        passLaunchMs: 280, shakeMs: 100, shakeCooldownMs: 1550, wreckMs: 940, radioDelayMs: 1600,
+    }),
     DIALOG_BOX: Object.freeze({
         SHOW_ENTER_DURATION_MS: 340,
         SHOW_EXIT_DURATION_MS: 425,

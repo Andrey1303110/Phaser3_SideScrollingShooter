@@ -431,6 +431,7 @@
         "VAMPIRISM_COUNTER": "Вампіризм · {count}/{total}"
     },
     "Voices": {
+        "ASSAULT_OBJECTIVE": "Повітряний наступ · «Блек Гоки»",
         "ESCORT_OBJECTIVE": "Супроводьте гелікоптер VIP",
         "AIR_DEFENSE_OBJECTIVE": "Пролетіть зону ППО без вогню",
         "AIR_DEFENSE_RECORD": "Рекорд проходу: залишилося {health}% здоров’я",

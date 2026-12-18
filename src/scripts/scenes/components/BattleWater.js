@@ -199,7 +199,7 @@ export class BattleWater {
             }
             images.forEach((image, index) => {
                 image.setVisible(index < copies).setScale(scale)
-                    .setPosition((startX + index * tileWidth) * scale, y * scale)
+                    .setPosition((startX + index * tileWidth) * scale, city.y + y * scale)
                     .setAlpha(blend * (0.55 + 0.1 * Math.sin(time * 1.8 + y * 0.11)));
             });
         }
@@ -226,7 +226,7 @@ export class BattleWater {
             }
         }
         this.level = level;
-        graphics.clear().setX(0).setScale(city.tileScaleX, city.tileScaleY);
+        graphics.clear().setPosition(0, city.y).setScale(city.tileScaleX, city.tileScaleY);
 
         // Include the previous tile so crests that cross the seam stay continuous.
         for (let offset = -city.tilePositionX - tileWidth; offset < visibleWidth + 60; offset += tileWidth) {
@@ -240,7 +240,7 @@ export class BattleWater {
                 const crestY = y + Math.sin(wave) * this.motion.crestHeight;
                 const crestWidth = length * (0.65 + gleam * 0.5);
                 const scale = city.tileScaleX;
-                this.crests.put('ripple', crestX * scale, (crestY + thickness / 2) * scale,
+                this.crests.put('ripple', crestX * scale, city.y + (crestY + thickness / 2) * scale,
                     crestWidth * scale, thickness * 2 * scale, this.rippleContrast * gleam * gleam);
             }
             if (this.fountain) {

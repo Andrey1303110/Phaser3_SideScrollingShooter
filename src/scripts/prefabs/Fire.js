@@ -1,4 +1,4 @@
-import { RENDER_SCALE, screenData } from '../viewport';
+import { RENDER_SCALE, battleBounds as screenData } from '../viewport';
 import { TIMING } from '../timing';
 import { LIFECYCLE_EVENTS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
 import { delayInMSec } from '../Utils';
@@ -224,7 +224,7 @@ export class Fire extends MovableObject {
         this.body.setMaxSpeed(Math.abs(maxSpeed));
 
         if (this._weaponTexture !== WEAPONS.FIRE.texture) {
-            this._projectileSound = this.scene.sound.add(sound, { volume: 0.44 });
+            this._projectileSound = this.scene.sound.add(sound, { volume: this.scene.info.assault ? 0.19 : 0.44 });
         }
     }
 

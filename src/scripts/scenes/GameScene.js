@@ -1,3 +1,5 @@
+import { AssaultWing } from './components/AssaultWing';
+import { AssaultCamera } from './components/AssaultCamera';
 import { BattleEffects } from './components/BattleEffects';
 import { StorageService } from '../StorageService';
 import { earnedMask, flightStats, recordTarget } from '../missionRewards';
@@ -10,7 +12,7 @@ import { INPUT_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifier
 import { Player } from '../prefabs/Player';
 import { Enemies } from '../prefabs/Enemies';
 import { Boom } from '../prefabs/Boom';
-import { AIRCRAFT_COLLISION, SCENE_NAMES, DEPTH_LAYERS, EVENTS, F16_SUPPORT, LEVEL_SCORE_MULTIPLIER, WEAPONS, ENEMIES, LEVEL_HI_SCORES_SEPARATOR, GAME_ACTOR_SCALE_MULTIPLIER, JOYSTICK_GAP, JOYSTICK_RADIUS } from '../constants';
+import { ASSAULT, AIRCRAFT_COLLISION, SCENE_NAMES, DEPTH_LAYERS, EVENTS, F16_SUPPORT, LEVEL_SCORE_MULTIPLIER, WEAPONS, ENEMIES, LEVEL_HI_SCORES_SEPARATOR, GAME_ACTOR_SCALE_MULTIPLIER, JOYSTICK_GAP, JOYSTICK_RADIUS } from '../constants';
 import { BattleBackground, preloadBattleBackground, selectBattleBackground } from './components/BattleBackground';
 import { BattleSkills } from './components/BattleSkills';
 import { BattleEscort } from './components/BattleEscort';
@@ -25,7 +27,7 @@ import { HealthBar } from '../classes/HealthBar';
 import { screenData } from '../Utils';
 import { bodyInStorm, CAMPAIGN_SKILL_BALANCE as SKILLS, CAMPAIGN_SKILL_MISSIONS, DLC_SKILL_TIER, selectLightningChain } from '../campaignSkills';
 import { playLightning, playSkillPulse } from '../skillEffects';
-import { onViewportResize, resizeOverlay } from '../viewport';
+import { battleBounds, SPRITES, onViewportResize, resizeOverlay } from '../viewport';
 
 const REMAINING_PANEL_HEIGHT = 44;
 const GROUND_MISSILE_FRAGMENT_DAMAGE = 0.5;
@@ -44,6 +46,7 @@ export class GameScene extends CommonScene {
 
         const { backgroundRetry, ...info } = data;
         this.info = info;
+        this._assaultCamera = null;
         this._backgroundSelection = backgroundRetry;
         this._player = null;
         this._currentLevelScene = this.info.index;
@@ -75,6 +78,19 @@ export class GameScene extends CommonScene {
 
     preload() {
         super.preload();
+        if (this.info.assault) {
+            const path = SPRITES + 'black_hawk.png';
+            for (const key of [SOUND_KEYS.ASSAULT_BURST, SOUND_KEYS.ASSAULT_FLYBY]) {
+                const soundPath = './assets/sounds/' + key + '.mp3';
+                if (!this.cache.audio.exists(key)) this.load.audio(key, soundPath);
+                this._assetLoadReport.expect(soundPath, () => this.cache.audio.exists(key));
+            }
+            const track = './assets/sounds/assault.mp3';
+            if (!this.textures.exists(TEXTURE_KEYS.BLACK_HAWK)) this.load.image(TEXTURE_KEYS.BLACK_HAWK, path);
+            if (!this.cache.audio.exists(SOUND_KEYS.ASSAULT_MUSIC)) this.load.audio(SOUND_KEYS.ASSAULT_MUSIC, track);
+            this._assetLoadReport.expect(path, () => this.textures.exists(TEXTURE_KEYS.BLACK_HAWK));
+            this._assetLoadReport.expect(track, () => this.cache.audio.exists(SOUND_KEYS.ASSAULT_MUSIC));
+        }
         this._backgroundSelection ??= selectBattleBackground(this);
         this._cityTexture = this.info.isDlc && !this.model.canFlyVoices(this.info.index)
             ? null : preloadBattleBackground(this, this._backgroundSelection);
@@ -114,6 +130,7 @@ export class GameScene extends CommonScene {
         this._markedMissiles = [];
         this._lastFps = null;
 
+        if (this.info.assault) this._assaultCamera = new AssaultCamera(this, this.info.assault.zoom);
         this._background = new BattleBackground(this, this._backgroundSelection, this._cityTexture);
         this._createPlayer();
         this._createHealthBar();
@@ -124,7 +141,8 @@ export class GameScene extends CommonScene {
         this._enemies = new Enemies(this, this._escort?.aircraft);
         const supportedMission = this.isCampaign && this.info.index >= F16_SUPPORT.firstMission
             && this.info.index <= F16_SUPPORT.lastMission;
-        this._f16Support = this.model.hasF16Support && (supportedMission || this.info.isUnlim)
+        this._f16Support = this.info.assault ? new AssaultWing(this, this._enemies)
+            : this.model.hasF16Support && (supportedMission || this.info.isUnlim)
             ? new BattleF16Support(this, this._enemies) : null;
         this._groundMissileTargetMarks = this.add.graphics().setDepth(this._player.depth + 0.02).setVisible(false);
         this._groundMissileMarkAges = new WeakMap();
@@ -217,9 +235,10 @@ export class GameScene extends CommonScene {
 
     _layoutBattle() {
         const { width, height, right } = screenData;
+        this._assaultCamera?.layout();
         this._background.layout();
         this._moscowVictory?.layout();
-        this.physics.world.setBounds(0, 0, width, height);
+        this.physics.world.setBounds(0, 0, battleBounds.width, battleBounds.height);
         this._player?.constrainMovement();
         this._escort?.layout();
         this._airDefenseRun?.layout();
@@ -313,7 +332,7 @@ export class GameScene extends CommonScene {
         // Arcade Physics applies sprite scale to the body. Keep the hitbox centered at its original size.
         const body = this._player.body;
         body.setSize(body.sourceWidth / growth, body.sourceHeight / growth);
-        this._player.setDepth(DEPTH_LAYERS.UI);
+        this._player.setDepth(DEPTH_LAYERS.UI - (this.info.assault ? 0.2 : 0));
         this._player.constrainMovement();
 
         this._player.once(EVENTS.KILLED, () => this._onLevelComplete());
@@ -358,6 +377,11 @@ export class GameScene extends CommonScene {
             battleCall: this.sound.add(SOUND_KEYS.BATTLE_CALL),
             battleBeat: this.sound.add(SOUND_KEYS.BATTLE_BEAT),
         };
+        if (this.info.assault) {
+            this.sounds.burst = this.sound.add(SOUND_KEYS.ASSAULT_BURST, { volume: 0.16 });
+            this.sounds.flyby = this.sound.add(SOUND_KEYS.ASSAULT_FLYBY, { volume: 0.22 });
+            this.sounds.assault = this.sound.add(SOUND_KEYS.ASSAULT_MUSIC, { loop: true, volume: 0 });
+        }
         if (this._isMoscowMission && this.cache.audio.exists(SOUND_KEYS.MOSCOW_ANTHEM)) {
             this.sounds.moscowAnthem = this.sound.add(SOUND_KEYS.MOSCOW_ANTHEM);
         }
@@ -365,7 +389,11 @@ export class GameScene extends CommonScene {
 
     _playBattleCall() {
         const { battleCall, battleBeat, moscowAnthem } = this.sounds;
-        if (moscowAnthem) {
+        if (this.sounds.assault) {
+            const track = this.sounds.assault;
+            track.play();
+            this.tweens.add({ targets: track, volume: ASSAULT.musicVolume, duration: TIMING.ASSAULT.zoomMs });
+        } else if (moscowAnthem) {
             moscowAnthem.play({ volume: MOSCOW_ANTHEM_VOLUME, loop: true });
         } else {
             battleCall.once(Phaser.Sound.Events.COMPLETE, () => battleBeat.play({ volume: 0.21 }));
@@ -419,7 +447,7 @@ export class GameScene extends CommonScene {
         const destroyed = this._f16Support.hit(jet);
         this._destroyTarget(target);
         if (destroyed) {
-            Boom.generate(this, jet.x, jet.y);
+            if (!this.info.assault) Boom.generate(this, jet.x, jet.y);
             jet.destroy();
         }
     }
@@ -471,7 +499,7 @@ export class GameScene extends CommonScene {
         missiles.length = 0;
         for (const fire of this._enemies.fires.groundMissiles) {
             if (fire.active && fire.groundFlight.phase === 'eject'
-                && fire.y - fire.displayWidth / 2 < screenData.bottom) missiles.push(fire);
+                && fire.y - fire.displayWidth / 2 < battleBounds.bottom) missiles.push(fire);
         }
         if (!missiles.length) {
             marks.setVisible(false);
@@ -524,7 +552,7 @@ export class GameScene extends CommonScene {
             this._onProjectileHit(source, target);
         }
         if (aircraft) {
-            this.sounds.explosion_small.play();
+            this.sounds.explosion_small.play(this.info.assault ? { volume: 0.42 } : undefined);
         }
         else if (source !== this._player) {
             this.sound.play(SOUND_KEYS.MISSILE_INTERCEPT, { volume: 0.36 });
@@ -632,7 +660,9 @@ export class GameScene extends CommonScene {
 
     _destroyTarget(target, explode = true) {
         if (explode) {
-            Boom.generate(this, target.x, target.y);
+            if (this.info.assault && this._enemies.contains(target) && target.category !== 'drone') {
+                this._f16Support.wreck(target);
+            } else Boom.generate(this, target.x, target.y);
         }
         target.setAlive(false);
     }
@@ -647,7 +677,7 @@ export class GameScene extends CommonScene {
         const { maxHealth } = this._player;
         const baseDamage = (aircraft ? target.contactDamage : target.damage) * this.model.player.defense;
         const run = this.info.airDefenseRun;
-        const damage = damageMultiplier * (run
+        const damage = damageMultiplier * (this.info.assault ? ASSAULT.damageScale : 1) * (run
             ? Phaser.Math.Clamp(baseDamage, maxHealth * run.minDamageFraction, maxHealth * run.maxDamageFraction) : baseDamage);
         this.stats.damage += damage;
         if (aircraft) this.stats.collisions++;
@@ -680,8 +710,8 @@ export class GameScene extends CommonScene {
         const electricHits = new Set();
         if (this.skills.fireTier >= DLC_SKILL_TIER) {
             const aircraft = targets.filter(target => this._enemies.contains(target) && target.visible
-                && target.body.right > screenData.left && target.body.left < screenData.right
-                && target.body.bottom > screenData.top && target.body.top < screenData.bottom);
+                && target.body.right > screenData.left && target.body.left < battleBounds.right
+                && target.body.bottom > screenData.top && target.body.top < battleBounds.bottom);
             const struck = aircraft.filter(target => directHits.has(target));
             const nearby = aircraft.filter(target => !directHits.has(target) && withinBeamLength(target)
                 && target.body.bottom >= origin.y - SKILLS.beamLightningHalfWidth
@@ -771,7 +801,14 @@ export class GameScene extends CommonScene {
         this._fadeMoscowAnthem(isWin);
         this._removeOverlaps();
         this._escort?.stop();
-        this._f16Support?.stop();
+        this._f16Support?.stop(isWin);
+        if (this.sounds.assault) {
+            const track = this.sounds.assault;
+            this.tweens.killTweensOf(track);
+            this.tweens.add({ targets: track, volume: 0, duration: TIMING.ASSAULT.musicFadeMs,
+                onComplete: () => track.stop() });
+            if (isWin) this._assaultCamera.transition(1, TIMING.ASSAULT.exitMs);
+        }
         if (this._airDefenseRun) {
             this._updateAirDefenseHud();
             this._airDefenseRun.stop();
@@ -1003,7 +1040,9 @@ export class GameScene extends CommonScene {
     }
 
     _updateHealthBarPosition() {
-        this._healthBar.setPosition(this._player.x, this._player.y - this._player.displayHeight * 0.5);
+        const { left = 0, top = 0, scale = 1 } = this._assaultCamera ?? {};
+        this._healthBar.setPosition((this._player.x - left) * scale,
+            (this._player.y - top - this._player.displayHeight * 0.5) * scale);
         const bounds = this._healthBar.getBounds();
         const margin = 4;
         this._healthBar.x += Math.max(0, screenData.left + margin - bounds.left)

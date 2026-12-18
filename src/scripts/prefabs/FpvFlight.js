@@ -1,6 +1,6 @@
 import { FPV_BALANCE as B, steerAngle } from '../dlcEnemies';
 import { LIFECYCLE_EVENTS } from '../identifiers';
-import { screenData } from '../Utils';
+import { battleBounds as screenData } from '../viewport';
 
 const LED_ON_MS = 180;
 const LED_PERIOD_MS = 640;

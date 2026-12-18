@@ -1,6 +1,6 @@
 import { SOUND_KEYS, LIFECYCLE_EVENTS } from '../identifiers';
 import { EVENTS } from '../constants';
-import { screenData } from '../Utils';
+import { battleBounds as screenData } from '../viewport';
 
 // One shared loop avoids multiplying the loudness when several drones enter.
 export class FpvMotorAudio {

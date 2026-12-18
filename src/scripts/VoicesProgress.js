@@ -10,6 +10,7 @@ const FINALE = 'voices.finale';
 
 const missionSuffix = mission => {
     const level = DLC_LEVELS[mission - 1];
+    if (level?.assault) return '.assault';
     if (level?.escort) return '.escort';
     if (level?.airDefenseRun) return '.airDefense';
     return '';

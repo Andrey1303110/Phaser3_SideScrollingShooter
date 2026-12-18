@@ -1,4 +1,4 @@
-import { RENDER_SCALE, SPRITES, DESIGN_WIDTH, screenData } from '../../viewport';
+import { RENDER_SCALE, SPRITES, DESIGN_WIDTH, screenData as viewport, battleBounds as screenData } from '../../viewport';
 import { CAMPAIGN_LEVELS, LEVEL_BACKGROUNDS } from '../../constants';
 import { TEXTURE_KEYS, resourceKey } from '../../identifiers';
 import { BattleCity } from './BattleCity';
@@ -91,7 +91,7 @@ class Panorama {
 
     layout() {
         this.width = screenData.width;
-        this.tileScaleX = this.tileScaleY = screenData.height / (576 * RENDER_SCALE);
+        this.tileScaleX = this.tileScaleY = viewport.height / (576 * RENDER_SCALE);
         const { width, height } = this.displayFrame;
         const top = this.depth >= -2 ? screenData.height - height * this.tileScaleY : this.y;
         const count = Math.ceil(this.width / (width * this.tileScaleX)) + 1;
@@ -125,7 +125,7 @@ export class BattleBackground {
         const cityLayer = BattleWater.prepareTexture(scene, city, this.cityLife.texture);
         this.sky = scene.add.image(0, 0, atmosphere.sky).setOrigin(0).setDepth(-7);
         this.effects = scene.effects;
-        this.city = new Panorama(scene, cityLayer, 1, -4, screenData.height * this.cityDrop);
+        this.city = new Panorama(scene, cityLayer, 1, -4, screenData.height - viewport.height + viewport.height * this.cityDrop);
         this.layers = [
             new Panorama(scene, atmosphere.clouds, 0.45, -5),
             this.city,
@@ -136,7 +136,7 @@ export class BattleBackground {
 
         if (atmosphere.celestial) {
             const { x, heightRatio } = atmosphere.lowSun
-                ? findLowSunPosition(scene.textures.get(city).getSourceImage(), screenData)
+                ? findLowSunPosition(scene.textures.get(city).getSourceImage(), viewport)
                 : { x: screenData.width * 0.7, heightRatio: 0.19 };
             this.celestialHeight = heightRatio + (atmosphere.lowSun ? this.cityDrop : 0);
             this.celestialBody = scene.add.image(x, 0, atmosphere.celestial).setDepth(-6);
@@ -147,8 +147,8 @@ export class BattleBackground {
     layout() {
         this.sky.setDisplaySize(screenData.width, screenData.height);
         if (this.celestialBody) {
-            const size = screenData.height * 0.17;
-            this.celestialBody.setDisplaySize(size, size).setY(screenData.height * this.celestialHeight);
+            const size = viewport.height * 0.17;
+            this.celestialBody.setDisplaySize(size, size).setY(screenData.height - viewport.height + viewport.height * this.celestialHeight);
         }
         for (const layer of this.layers) layer.layout();
         this.detailAge = 0;

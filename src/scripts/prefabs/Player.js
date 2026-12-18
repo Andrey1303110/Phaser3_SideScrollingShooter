@@ -1,6 +1,6 @@
 import { TIMING } from '../timing';
 import { ANIMATION_KEYS, FRAME_KEYS, LIFECYCLE_EVENTS, TEXTURE_KEYS } from '../identifiers';
-import { screenData } from "../Utils";
+import { battleBounds as screenData } from '../viewport';
 import { EVENTS } from "../constants";
 import { Fires } from "./Fires";
 import { MovableObject } from "./MovableObject";

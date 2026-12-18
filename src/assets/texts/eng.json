@@ -431,6 +431,7 @@
         "VAMPIRISM_COUNTER": "Life steal · {count}/{total}"
     },
     "Voices": {
+        "ASSAULT_OBJECTIVE": "Air assault · Black Hawks",
         "ESCORT_OBJECTIVE": "Escort the VIP helicopter",
         "AIR_DEFENSE_OBJECTIVE": "Cross the air-defense zone without firing",
         "AIR_DEFENSE_RECORD": "Best crossing: {health}% health remaining",

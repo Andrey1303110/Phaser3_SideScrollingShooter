@@ -1,6 +1,6 @@
 import { TIMING } from '../timing';
 import { LIFECYCLE_EVENTS } from '../identifiers';
-import { screenData } from "../Utils";
+import { battleBounds as screenData } from '../viewport';
 import { AIRCRAFT_COLLISION, CAMPAIGN_LEVELS, CAMPAIGN_WEAPON_LEVELS, DLC_LEVELS, ENEMIES, FIGHTER_MANEUVER, WEAPONS } from "../constants";
 import { MovableObject } from "./MovableObject";
 import { HelicopterRotors } from "./HelicopterRotors";

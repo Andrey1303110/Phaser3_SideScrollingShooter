@@ -184,6 +184,14 @@ export const WEAPONS = {
     }
 };
 
+export const ASSAULT = {
+    minGroup: 4, maxGroup: 8, wavesPerBreak: 5, missileLimit: 10,
+    damageScale: 0.48, musicVolume: 0.085, helicopterWidth: 225, tracerSpeed: 1180,
+    burstSize: 4, missileSpeed: 780, turnRate: 2.3, attackAdvance: 135,
+    jetEntrySpeed: 650, helicopterEntrySpeed: 290, entryGap: 150, rowOffset: 38,
+    launchClearance: 24, formationSpacing: 0.125, followFraction: 0.2,
+};
+
 export const F16_SUPPORT = {
     purchaseMission: 5,
     firstMission: 9,
@@ -355,9 +363,9 @@ export const HELICOPTER_FLIGHT_DEFAULTS = {
 
 const withHelicopterDefaults = level => ({
     ...level,
-    aircraftLimit: level.airDefenseRun ? 0 : level.isDlc
+    aircraftLimit: level.assault?.limit ?? (level.airDefenseRun ? 0 : level.isDlc
         ? 2 + Math.floor((level.index - 1) / 2)
-        : Math.min(5, 2 + Math.floor((level.index - 1) / 3)),
+        : Math.min(5, 2 + Math.floor((level.index - 1) / 3))),
     helicopter: { ...HELICOPTER_FLIGHT_DEFAULTS, ...level.helicopter },
 });
 
@@ -646,8 +654,9 @@ export const DLC_LEVELS = [
     {
         index: 6,
         difficultyLevel: 11,
-        enemies: 110,
-        enemiesDelay: 3000,
+        enemies: 200,
+        assault: { jets: 0, zoom: 0.75, limit: 12 },
+        enemiesDelay: TIMING.ASSAULT.waveMs,
         velocity: 4,
         helicopter: {
             speed: 174,
@@ -672,8 +681,9 @@ export const DLC_LEVELS = [
     {
         index: 8,
         difficultyLevel: 12,
-        enemies: 150,
-        enemiesDelay: 2900,
+        enemies: 350,
+        assault: { jets: 2, zoom: 0.7, limit: 15, radioScene: 12 },
+        enemiesDelay: TIMING.ASSAULT.waveMs,
         velocity: 4,
         helicopter: {
             speed: 177,
@@ -752,8 +762,9 @@ export const DLC_LEVELS = [
     {
         index: 14,
         difficultyLevel: 15,
-        enemies: 285,
-        enemiesDelay: 2550,
+        enemies: 500,
+        assault: { jets: 4, zoom: 0.65, limit: 18, radioScene: 14 },
+        enemiesDelay: TIMING.ASSAULT.waveMs,
         velocity: 4,
         helicopter: {
             speed: 186,

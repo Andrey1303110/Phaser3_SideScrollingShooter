@@ -1,3 +1,4 @@
+import { battleBounds } from '../../viewport';
 import { BRANCH, CAMPAIGN_SKILL_BALANCE as SKILLS, DLC_SKILL_TIER } from '../../campaignSkills';
 import { DEPTH_LAYERS } from '../../constants';
 import { SOUND_KEYS } from '../../identifiers';
@@ -158,7 +159,7 @@ export class BattleSkills {
             return false;
         }
         const { x, y } = dragonMouth(this.player);
-        const width = this.scene.cameras.main.worldView.right - x;
+        const width = battleBounds.right - x;
         if (width <= 0) {
             return false;
         }
@@ -177,7 +178,7 @@ export class BattleSkills {
                 return;
             }
             const mouth = dragonMouth(this.player);
-            const width = this.scene.cameras.main.worldView.right - mouth.x;
+            const width = battleBounds.right - mouth.x;
             poseSkillBeam(beam, mouth.x, mouth.y, width, SKILLS.beamWidth, 1 - state.progress);
         };
         draw();

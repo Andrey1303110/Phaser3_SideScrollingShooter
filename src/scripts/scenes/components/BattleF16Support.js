@@ -1,8 +1,8 @@
-import { DEPTH_LAYERS, F16_SUPPORT } from '../../constants';
+import { ASSAULT, DEPTH_LAYERS, F16_SUPPORT } from '../../constants';
 import { TIMING } from '../../timing';
 import { TEXTURE_KEYS } from '../../identifiers';
 import { Fires } from '../../prefabs/Fires';
-import { screenData } from '../../viewport';
+import { battleBounds as screenData } from '../../viewport';
 import { EscortDamageSmoke } from './EscortDamageSmoke';
 
 const FLIGHT = TIMING.F16_SUPPORT;
@@ -14,39 +14,41 @@ const FLAG_CENTER = { x: 59.5, y: 49.5 };
 const BELLY = { x: 245, y: 132 };
 
 export class BattleF16Support {
-    constructor(scene, enemies) {
+    constructor(scene, enemies, sides = [-1, 1]) {
         this.player = scene.player;
         this.enemies = enemies;
         this.fires = new Fires(scene);
         this.aircraft = scene.physics.add.group();
         this.track = [];
-        this.wing = [-1, 1].map(side => {
-            const jet = this.aircraft.create(this.player.x, this.player.y, TEXTURE_KEYS.ALLIED_F16);
-            jet.setScale(F16_SUPPORT.width / jet.width).setDepth(DEPTH_LAYERS.DEFAULT + 0.08);
-            jet.body.setSize(jet.width * 0.76, jet.height * 0.6);
-            const exhaust = scene.add.graphics().setDepth(jet.depth - 0.01)
-                .fillStyle(0x3498ff, 0.44).fillTriangle(0, -8, 0, 8, -54, 0)
-                .fillStyle(0x80e5ff, 0.82).fillTriangle(0, -4, 0, 4, -36, 0)
-                .fillStyle(0xfff5dd).fillTriangle(0, -2, 0, 2, -19, 0);
-            const healthBar = scene.add.graphics().setDepth(jet.depth + 0.1);
-            const pilot = { jet, exhaust, healthBar, side, thrust: 0, readyAt: 0, target: null, attack: false, hits: 0 };
-            jet.once('destroy', () => {
-                exhaust.destroy();
-                healthBar.destroy();
-                pilot.smoke?.stop();
-            });
-            const { x, y } = this._station(pilot);
-            jet.body.reset(x, y);
-            jet.velocity = F16_SUPPORT.weapon.velocity;
-            jet.weapon = F16_SUPPORT.weapon;
-            this._drawHealth(pilot);
-            // Arcade commits the jet's position during POST_UPDATE, before this listener.
-            const sync = time => this._updateExhaust(pilot, time);
-            scene.events.on(Phaser.Scenes.Events.POST_UPDATE, sync);
-            jet.once('destroy', () => scene.events.off(Phaser.Scenes.Events.POST_UPDATE, sync));
-            sync(0);
-            return pilot;
+        this.wing = sides.map(side => this._spawn(scene, side));
+    }
+
+    _spawn(scene, side, helicopter = false, position) {
+        const jet = this.aircraft.create(this.player.x, this.player.y, helicopter ? TEXTURE_KEYS.BLACK_HAWK : TEXTURE_KEYS.ALLIED_F16);
+        jet.setScale((helicopter ? ASSAULT.helicopterWidth : F16_SUPPORT.width) / jet.width).setDepth(DEPTH_LAYERS.DEFAULT + 0.08);
+        jet.body.setSize(jet.width * 0.76, jet.height * 0.6);
+        const exhaust = scene.add.graphics().setDepth(jet.depth - 0.01);
+        if (!helicopter) exhaust.fillStyle(0x3498ff, 0.44).fillTriangle(0, -8, 0, 8, -54, 0)
+            .fillStyle(0x80e5ff, 0.82).fillTriangle(0, -4, 0, 4, -36, 0)
+            .fillStyle(0xfff5dd).fillTriangle(0, -2, 0, 2, -19, 0);
+        const healthBar = scene.add.graphics().setDepth(jet.depth + 0.1);
+        const pilot = { jet, helicopter, exhaust, healthBar, side, thrust: 0, readyAt: 0, target: null, attack: false, hits: 0 };
+        jet.once('destroy', () => {
+            exhaust.destroy();
+            healthBar.destroy();
+            pilot.smoke?.stop();
         });
+        const { x, y } = position ?? this._station(pilot);
+        jet.body.reset(x, y);
+        jet.velocity = F16_SUPPORT.weapon.velocity;
+        jet.weapon = F16_SUPPORT.weapon;
+        this._drawHealth(pilot);
+        // Arcade commits the jet's position during POST_UPDATE, before this listener.
+        const sync = time => this._updateExhaust(pilot, time);
+        scene.events.on(Phaser.Scenes.Events.POST_UPDATE, sync);
+        jet.once('destroy', () => scene.events.off(Phaser.Scenes.Events.POST_UPDATE, sync));
+        sync(0);
+        return pilot;
     }
 
     _drawHealth({ healthBar, hits }) {
@@ -163,7 +165,7 @@ export class BattleF16Support {
         const inCone = (x, y) => x > nose && Math.abs(Math.atan2(y - jet.y, x - nose)) <= F16_SUPPORT.maxLaunchAngle;
         if (!inCone(center.x, center.y)) return null;
         const distance = Math.hypot(center.x - nose, center.y - jet.y);
-        const flightTime = distance / (F16_SUPPORT.weapon.velocity + Math.max(0, -velocity.x));
+        const flightTime = distance / (jet.weapon.velocity + Math.max(0, -velocity.x));
         const x = center.x + velocity.x * flightTime;
         const y = center.y + velocity.y * flightTime;
         return inCone(x, y) ? { x, y } : null;
@@ -262,6 +264,11 @@ export class BattleF16Support {
         if (!jet.active || !exhaust.visible) return;
         const above = jet.y - jet.displayHeight / 2 - 6;
         healthBar.setPosition(jet.x, above > screenData.top + 6 ? above : jet.y + jet.displayHeight / 2 + 6);
+        if (jet.texture.key === TEXTURE_KEYS.BLACK_HAWK) {
+            exhaust.setPosition(jet.x - jet.displayWidth * 0.13, jet.y - jet.displayHeight * 0.23);
+            smoke?.update(time);
+            return;
+        }
         const density = jet.width / REFERENCE_WIDTH;
         const tail = (jet.displayOriginX - NOZZLE.x * density) * jet.scaleX;
         const nozzleY = (NOZZLE.y * density - jet.displayOriginY) * jet.scaleY;

@@ -34,6 +34,15 @@ export const screenData = {
     height: VIEW_HEIGHT,
 };
 
+// Only the active battle uses these expanded coordinates. HUD and menus stay in screen space.
+export let battleBounds = screenData;
+
+export function setBattleZoom(zoom) {
+    const width = screenData.width / zoom;
+    const height = screenData.height / zoom;
+    battleBounds = zoom === 1 ? screenData : { left: 0, top: 0, width, height, right: width, bottom: height };
+}
+
 export function onViewportResize(scene, layout) {
     let { width, height } = screenData;
     let active = true;

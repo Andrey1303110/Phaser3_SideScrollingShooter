@@ -461,6 +461,10 @@ export class CampaignScene extends CommonScene {
             }
             return { details, contentHeight: row };
         }
+        if (level.assault) {
+            const jets = level.assault.jets;
+            addLine(this._voices.ASSAULT_OBJECTIVE + (jets ? ' + ' + jets + ' F-16' : ''), '#bcefff');
+        }
         if (level.escort) {
             addLine(this._voices.ESCORT_OBJECTIVE, '#bcefff');
         }

@@ -475,15 +475,15 @@
       "scene": "voices-6",
       "index": 2,
       "speaker": "commander",
-      "text": "We’ll check the sector, but keep our withdrawal route open. Daryna, yours is a working theory, not a conclusion. Marta, interrupt me the moment you find a mismatch, even in the middle of an order.",
-      "sessionId": "v6VmmmkhBi2QYDEWw6qv",
-      "generationId": "l2a3Gcj2T0phAN8KX9ri",
+      "text": "Two Black Hawks are on our wing. We’ll clear a path over Omsk, but keep the way back open. Marta, if that signal changes, cut in. Don’t wait for me to finish.",
+      "sessionId": "KKk7VKH6wEZ4B0ORuLme",
+      "generationId": "7Grq4awoynzdDTb3OffA",
       "status": "completed",
-      "requestedCredits": 196,
-      "credits": 196,
-      "duration": 14.489251700680272,
+      "requestedCredits": 79,
+      "credits": 79,
+      "duration": 11.517097505668934,
       "file": "src/assets/voices/eng/voices-6/2.mp3",
-      "validatedDurationSeconds": 14.55
+      "validatedDurationSeconds": 11.57
     },
     {
       "lang": "eng",
@@ -596,15 +596,15 @@
       "scene": "voices-8",
       "index": 2,
       "speaker": "commander",
-      "text": "Good. Guide us along the verified channel and keep recording the decoys. We’ll study them after the fight. The dragon is already pulling me towards the exit. Apparently the technical seminar has run long enough.",
-      "sessionId": "YClO3EWKpsJi9Vr6YuKp",
-      "generationId": "oWy4wK2KDmxWNY8NUte7",
+      "text": "Daryna, keep us on that channel. Two F-sixteens up high, two Black Hawks down low. We’ll take the middle. Look, the dragon’s already pulling me towards the exit!",
+      "sessionId": "5VziuL8WbNbeyWZBSxFH",
+      "generationId": "Obyx2Vuozdt7L2Ug8Kuk",
       "status": "completed",
-      "requestedCredits": 211,
-      "credits": 210.99999999999997,
-      "duration": 13.374693877551021,
+      "requestedCredits": 80.5,
+      "credits": 80.5,
+      "duration": 12.678095238095239,
       "file": "src/assets/voices/eng/voices-8/2.mp3",
-      "validatedDurationSeconds": 13.427
+      "validatedDurationSeconds": 12.75
     },
     {
       "lang": "eng",
@@ -1010,11 +1010,11 @@
       "scene": "voices-14",
       "index": 2,
       "speaker": "commander",
-      "text": "Then today we close the last detour. Daryna, stay on the recording after combat. Marta, prepare the final inspection. I want to hear from both of you that we’re ready, not merely in a hurry.",
-      "sessionId": "sqmTXwCSZkzifOt9800U",
-      "generationId": "mASavTc8D7LMZ3v2cndx",
+      "text": "I’ll draw them out with the dragon. Four F-sixteens, hold until they commit. Black Hawks, follow the jets. Daryna, keep recording. Marta, I want that final inspection before we fly again.",
+      "sessionId": "Rug4Sot9MkfwL0jJPY98",
+      "generationId": "KdGXpuvCw4X6YunBbpJ4",
       "status": "completed",
-      "requestedCredits": 190,
+      "requestedCredits": 93.5,
       "previousAttempts": [
         {
           "sessionId": "x6Cs5BfSDORx6gQRLpwT",
@@ -1023,9 +1023,10 @@
           "error": "This request exceeds your quota of 10000. You have 133 credits remaining, while 190 credits are required for this request."
         }
       ],
-      "credits": 190,
-      "duration": 13.096054421768708,
-      "file": "src/assets/voices/eng/voices-14/2.mp3"
+      "credits": 93.5,
+      "duration": 14.767891156462586,
+      "file": "src/assets/voices/eng/voices-14/2.mp3",
+      "validatedDurationSeconds": 14.84
     },
     {
       "lang": "eng",
@@ -1858,11 +1859,11 @@
       "scene": "voices-6",
       "index": 2,
       "speaker": "commander",
-      "text": "Перевіримо район, але маршрут відходу лишається відкритим. Дарино, твоя версія робоча, не остаточна. Марто, щойно побачиш розбіжність — перебивай мене, навіть посеред наказу.",
-      "sessionId": "9oYfZYvjUunLDKAnYLEA",
-      "generationId": "HT8omWe6kprIGf46pv31",
+      "text": "Два «Блек Гоки» вже з нами. Проб’ємо коридор над Омськом, але шлях назад лишаємо відкритим. Марто, щойно сигнал зміниться, перебивай мене. Не чекай, поки договорю.",
+      "sessionId": "O3uhlo2mKeVmS2k34zOK",
+      "generationId": "cb31uzCcVMctSuO6uQYH",
       "status": "completed",
-      "requestedCredits": 174,
+      "requestedCredits": 81.5,
       "previousAttempts": [
         {
           "sessionId": "4oIUu2yIkk6vVpfXCP52",
@@ -1871,9 +1872,10 @@
           "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 174 credits are required for this request."
         }
       ],
-      "credits": 173.99999999999997,
-      "duration": 12.956734693877552,
-      "file": "src/assets/voices/ukr/voices-6/2.mp3"
+      "credits": 81.5,
+      "duration": 11.00625850340136,
+      "file": "src/assets/voices/ukr/voices-6/2.mp3",
+      "validatedDurationSeconds": 11.08
     },
     {
       "lang": "ukr",
@@ -2028,11 +2030,11 @@
       "scene": "voices-8",
       "index": 2,
       "speaker": "commander",
-      "text": "Добре. Тоді веди нас на підтверджений канал і залиш приманки на записі. Розберемо їх після бою. Дракон уже тягне мене до виходу; здається, технічний семінар йому затягнувся.",
-      "sessionId": "5Q2KogYJpIZfCtKiqQ5s",
-      "generationId": "e55RqUyEKEUZGLduilM8",
+      "text": "Дарино, веди нас цим каналом. Пара еф-шістнадцятих іде згори, два «Блек Гоки» знизу. Ми беремо центр. Дивіться, дракон уже тягне мене до виходу!",
+      "sessionId": "e8SZNWVigD17tIa8Pcaq",
+      "generationId": "4Ie9htWx0xnBLuZB39cJ",
       "status": "completed",
-      "requestedCredits": 173,
+      "requestedCredits": 72,
       "previousAttempts": [
         {
           "sessionId": "wRWpWjA4XonelZjoUCTY",
@@ -2041,9 +2043,10 @@
           "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 173 credits are required for this request."
         }
       ],
-      "credits": 173,
-      "duration": 12.167256235827665,
-      "file": "src/assets/voices/ukr/voices-8/2.mp3"
+      "credits": 72,
+      "duration": 10.031020408163265,
+      "file": "src/assets/voices/ukr/voices-8/2.mp3",
+      "validatedDurationSeconds": 10.08
     },
     {
       "lang": "ukr",
@@ -2554,11 +2557,11 @@
       "scene": "voices-14",
       "index": 2,
       "speaker": "commander",
-      "text": "Значить, сьогодні закриваємо останній обхід. Дарино, не відходь від запису після бою. Марто, приготуй усе для фінального огляду. Я хочу почути від вас обох, що ми готові, а не просто дуже поспішаємо.",
-      "sessionId": "fielue4q8Fi7MSfFFLas",
-      "generationId": "PBud9typ8Fc4ee9BzylU",
+      "text": "Ми з драконом виманимо їх. Четвірко еф-шістнадцятих, чекайте, доки вони підуть в атаку. «Блек Гоки», ви за винищувачами. Дарино, не вимикай запис. Марто, перед наступним вильотом чекаю на остаточну перевірку.",
+      "sessionId": "3bkBUGFbr9Kni1wGCNWH",
+      "generationId": "kEUSHQzhIfoP98zwpgiR",
       "status": "completed",
-      "requestedCredits": 199,
+      "requestedCredits": 104,
       "previousAttempts": [
         {
           "sessionId": "tImNDbNemU95qtap3CXb",
@@ -2567,9 +2570,10 @@
           "error": "This request exceeds your quota of 10000. You have 0 credits remaining, while 199 credits are required for this request."
         }
       ],
-      "credits": 199.00000000000003,
-      "duration": 14.117732426303855,
-      "file": "src/assets/voices/ukr/voices-14/2.mp3"
+      "credits": 104,
+      "duration": 14.953650793650795,
+      "file": "src/assets/voices/ukr/voices-14/2.mp3",
+      "validatedDurationSeconds": 15.02
     },
     {
       "lang": "ukr",

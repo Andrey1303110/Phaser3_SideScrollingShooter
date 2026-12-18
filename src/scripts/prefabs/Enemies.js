@@ -2,11 +2,11 @@ import { campaignRoster } from '../missionRewards';
 import { TIMING } from '../timing';
 import { Fires } from "./Fires";
 import { Enemy } from "./Enemy";
-import { AIR_DEFENSE, EVENTS, GAME_ACTOR_SCALE_MULTIPLIER, ENEMIES } from "../constants";
-import { createDlcRoster, getDlcEncounter } from '../dlcEnemies';
+import { ASSAULT, AIR_DEFENSE, EVENTS, GAME_ACTOR_SCALE_MULTIPLIER, ENEMIES } from "../constants";
+import { createDlcRoster, formAssaultGroup, getDlcEncounter } from '../dlcEnemies';
 import { campaignPattern, campaignSalvoSize, createAirDefenseSalvo, survivalSalvoSize } from '../airDefenseSalvo';
 import { FpvMotorAudio } from './FpvMotorAudio';
-import { screenData } from "../Utils";
+import { battleBounds as screenData } from '../viewport';
 
 const FIRST_ENEMY_DELAY = TIMING.ENEMIES.DEFAULT_FIRST_ENEMY_DELAY_MS;
 const SURVIVAL = {
@@ -45,6 +45,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         const { index, isDlc, isUnlim, airDefenseRun } = scene.info;
         this.includeDlc = isUnlim && scene.model.canFlyVoices(1);
         this.survivalWave = 0;
+        this.assaultWave = 0;
         this.endlessRoster = [];
         const encounter = isDlc ? getDlcEncounter(scene.info) : null;
         this.roster = encounter && createDlcRoster(encounter);
@@ -61,7 +62,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
             this.motorAudio = new FpvMotorAudio(scene, this);
         }
         this.timer = this.scene.time.addEvent({
-            delay: FIRST_ENEMY_DELAY,
+            delay: scene.info.assault ? TIMING.ASSAULT.zoomMs : FIRST_ENEMY_DELAY,
             callback: isUnlim ? () => this._startSurvivalWave() : () => this.tick(),
         });
         if (!isUnlim) {
@@ -144,8 +145,13 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         }
         const { index, isUnlim, difficultyLevel = index } = this.scene.info;
         const maxGroup = Math.min(3, Math.ceil(difficultyLevel / 4));
-        const count = isUnlim ? this._survivalGroupSize()
+        const count = this.scene.info.assault
+            ? Math.min(this.countMax - this.createdCount, Phaser.Math.Between(ASSAULT.minGroup, ASSAULT.maxGroup))
+            : isUnlim ? this._survivalGroupSize()
             : Phaser.Math.Between(1, Math.min(maxGroup, this.countMax - this.createdCount));
+        if (this.scene.info.assault) {
+            formAssaultGroup(this.roster, this.rosterIndex, count, this.assaultWave);
+        }
         this._spawnGroupMember(0, count);
     }
 
@@ -167,7 +173,7 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
             return;
         }
         if (lane + 1 < count && this.createdCount < this.countMax) {
-            const gap = this.scene.info.isUnlim
+            const gap = this.scene.info.assault ? TIMING.ASSAULT.gapMs : this.scene.info.isUnlim
                 ? Phaser.Math.Between(TIMING.ENEMIES.GROUP_GAP_MIN_MS, TIMING.ENEMIES.GROUP_GAP_MAX_MS)
                 : Phaser.Math.Between(TIMING.ENEMIES.CAMPAIGN_GROUP_GAP_MIN_MS, TIMING.ENEMIES.CAMPAIGN_GROUP_GAP_MAX_MS);
             this.timer = this.scene.time.delayedCall(gap, () => this._spawnGroupMember(lane + 1, count));
@@ -179,6 +185,12 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         }
         if (this.scene.info.isUnlim) {
             this._queueSurvivalGroup();
+            return;
+        }
+        if (this.scene.info.assault) {
+            this.assaultWave++;
+            const delay = this.assaultWave % ASSAULT.wavesPerBreak ? this.scene.info.enemiesDelay : TIMING.ASSAULT.breakMs;
+            this.timer = this.scene.time.delayedCall(delay, () => this.tick());
             return;
         }
         this.timer = this.scene.time.addEvent({

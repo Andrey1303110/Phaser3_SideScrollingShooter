@@ -1,4 +1,4 @@
-import { screenData } from '../viewport';
+import { battleBounds as screenData } from '../viewport';
 import { steerAngle } from '../dlcEnemies';
 
 const APEX_HEIGHT = 105;

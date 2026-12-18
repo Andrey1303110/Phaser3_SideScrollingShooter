@@ -1,5 +1,5 @@
 import { FLIGHT_STATES } from '../identifiers';
-import { screenData } from '../Utils';
+import { battleBounds as screenData } from '../viewport';
 
 export class HelicopterFlight {
     constructor(helicopter, config) {
