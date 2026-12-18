@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.1
+
+- Give motorboats and cabin boats in city backgrounds smoother outlines, shaded hulls, reflections and animated wakes. Their colors now follow the time of day.
+
 ## 2.9.0
 
 - Turn Operation Daybreak missions 6, 8 and 14 into air assaults with 200, 350 and 500 targets. Two Black Hawks support the dragon in all three missions, joined by two F-16s in mission 8 and four in mission 14. Reinforcements replace lost aircraft without a workshop purchase.
