@@ -438,6 +438,16 @@
         "ESCORT_BEST_KILLS": "Рекорд супроводу: збито {count}",
         "TITLE": "Операція «Світанок»",
         "UKRAINE_MAP": "Карта України",
+        "PREVIEW_TITLE": "{count} нових місій",
+        "PREVIEW_ESCORT": "Супровід VIP",
+        "PREVIEW_ESCORT_BODY": "Захисти вертоліт до кінця маршруту.",
+        "PREVIEW_ASSAULT": "Повітряний наступ",
+        "PREVIEW_ASSAULT_BODY": "Разом із Black Hawk знищуй хвилі ворогів.",
+        "PREVIEW_AIR_DEFENSE": "Зона ППО",
+        "PREVIEW_AIR_DEFENSE_BODY": "Ухиляйся від ракетних залпів без права стріляти.",
+        "PREVIEW_SKILLS": "Нові навички після місії {level}",
+        "PREVIEW_SKILLS_BODY": "{fire} або {survival} залежно від обраної гілки.",
+        "PREVIEW_OPEN": "Відкрити карту операції",
         "MISSIONS": [
             {
                 "city": "Казань",

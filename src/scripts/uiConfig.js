@@ -30,6 +30,8 @@ const defaults = {
             rubyOffsetX: -12, textOffsetX: 18 },
         introduction: { maxWidth: 156, widthRatio: 0.18, height: 72, y: 51, gap: 12, wrap: false },
         report: { maxWidth: 156, widthRatio: 0.18, height: 72, y: 51, right: 0 },
+        preview: { maxWidth: 776, height: 640, inset: 22, rowsTop: 104, rowHeight: 108,
+            artWidth: 174, headingSize: 27, bodySize: 23, buttonHeight: 72 },
         modal: { maxWidth: 620, margin: 16, offsetX: 0, offsetY: 0, titleX: 18, titleY: 23,
             titleFontSize: 29, closeRight: 47, closeY: 46, closeSize: 80, closeFontSize: 32 },
     },

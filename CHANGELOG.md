@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.2
+
+- Show a one-time preview when players first select Operation Daybreak from the campaign map. The English and Ukrainian previews introduce VIP escorts, air assaults, air defense zones and the skills unlocked after DLC mission 3.
+
 ## 2.9.1
 
 - Give motorboats and cabin boats in city backgrounds smoother outlines, shaded hulls, reflections and animated wakes. Their colors now follow the time of day.

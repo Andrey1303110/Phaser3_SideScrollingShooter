@@ -4,6 +4,7 @@ import { DLC_LEVELS } from './constants';
 const STORY_VERSION = 'daybreak';
 const MISSION = 'voices.mission';
 const MAP_REVEALED = 'voices.mapRevealed';
+const PREVIEW_SEEN = 'voices.previewSeen';
 const LAST_MAP = 'campaign.lastMap';
 const EPILOGUE = 'voices.story';
 const FINALE = 'voices.finale';
@@ -33,6 +34,14 @@ export class VoicesProgress {
 
     get mapRevealed() {
         return Boolean(StorageService.get(MAP_REVEALED, ''));
+    }
+
+    get previewSeen() {
+        return StorageService.get(PREVIEW_SEEN, '') === '1';
+    }
+
+    markPreviewSeen() {
+        StorageService.set(PREVIEW_SEEN, '1');
     }
 
     get lastMapIsVoices() {
@@ -89,7 +98,7 @@ export class VoicesProgress {
 
     reset() {
         this.mission = 1;
-        for (const key of [MISSION, MAP_REVEALED, LAST_MAP, EPILOGUE, FINALE]) {
+        for (const key of [MISSION, MAP_REVEALED, PREVIEW_SEEN, LAST_MAP, EPILOGUE, FINALE]) {
             StorageService.remove(key);
         }
         for (let mission = 1; mission <= DLC_LEVELS.length; mission++) {

@@ -19,6 +19,18 @@ const MI2_FUSELAGE_LENGTH = 11.94;
 const MI2_MAIN_ROTOR_DIAMETER = 14.56;
 const MI2_TAIL_ROTOR_DIAMETER = 2.7;
 
+export function addEscortRotors(scene, aircraft) {
+    // Rotor offsets and radii are expressed in logical texture pixels.
+    const artPixelsPerMeter = aircraft.width / (ACTOR_ART_DENSITY * MI2_FUSELAGE_LENGTH);
+    const mainRadius = MI2_MAIN_ROTOR_DIAMETER * artPixelsPerMeter / 2;
+    const tailRadius = MI2_TAIL_ROTOR_DIAMETER * artPixelsPerMeter / 2;
+    aircraft.rotorConfig = [
+        { normalized: true, x: 0.733, y: 0.062, radius: mainRadius, depth: 3, blades: 3, speed: 42 },
+        { normalized: true, x: 0.021, y: 0.262, radius: tailRadius, depth: tailRadius, blades: 2, speed: -48, tail: true },
+    ];
+    return new HelicopterRotors(scene, aircraft);
+}
+
 export class BattleEscort {
     constructor(scene, config, label) {
         this.config = config;
@@ -37,15 +49,7 @@ export class BattleEscort {
         body.setSize(width * 0.54, height * 0.67).setOffset(width * 0.44, height * 0.22);
         body.moves = false;
         body.allowRotation = false;
-        // Rotor offsets and radii are expressed in logical texture pixels.
-        const artPixelsPerMeter = width / (ACTOR_ART_DENSITY * MI2_FUSELAGE_LENGTH);
-        const mainRadius = MI2_MAIN_ROTOR_DIAMETER * artPixelsPerMeter / 2;
-        const tailRadius = MI2_TAIL_ROTOR_DIAMETER * artPixelsPerMeter / 2;
-        this.aircraft.rotorConfig = [
-            { normalized: true, x: 0.733, y: 0.062, radius: mainRadius, depth: 3, blades: 3, speed: 42 },
-            { normalized: true, x: 0.021, y: 0.262, radius: tailRadius, depth: tailRadius, blades: 2, speed: -48, tail: true },
-        ];
-        new HelicopterRotors(scene, this.aircraft);
+        addEscortRotors(scene, this.aircraft);
         this.marker = scene.add.text(0, 0, label, uiText(17, '#bcefff'))
             .setOrigin(0.5, 1).setDepth(DEPTH_LAYERS.DEFAULT + 0.2);
         this._positionAircraft(this.player.x - this.horizontalGap, this._followAltitude());

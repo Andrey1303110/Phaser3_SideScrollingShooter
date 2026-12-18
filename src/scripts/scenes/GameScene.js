@@ -27,7 +27,7 @@ import { HealthBar } from '../classes/HealthBar';
 import { screenData } from '../Utils';
 import { bodyInStorm, CAMPAIGN_SKILL_BALANCE as SKILLS, CAMPAIGN_SKILL_MISSIONS, DLC_SKILL_TIER, selectLightningChain } from '../campaignSkills';
 import { playLightning, playSkillPulse } from '../skillEffects';
-import { battleBounds, SPRITES, onViewportResize, resizeOverlay } from '../viewport';
+import { battleBounds, onViewportResize, resizeOverlay } from '../viewport';
 
 const REMAINING_PANEL_HEIGHT = 44;
 const GROUND_MISSILE_FRAGMENT_DAMAGE = 0.5;
@@ -79,16 +79,13 @@ export class GameScene extends CommonScene {
     preload() {
         super.preload();
         if (this.info.assault) {
-            const path = SPRITES + 'black_hawk.png';
             for (const key of [SOUND_KEYS.ASSAULT_BURST, SOUND_KEYS.ASSAULT_FLYBY]) {
                 const soundPath = './assets/sounds/' + key + '.mp3';
                 if (!this.cache.audio.exists(key)) this.load.audio(key, soundPath);
                 this._assetLoadReport.expect(soundPath, () => this.cache.audio.exists(key));
             }
             const track = './assets/sounds/assault.mp3';
-            if (!this.textures.exists(TEXTURE_KEYS.BLACK_HAWK)) this.load.image(TEXTURE_KEYS.BLACK_HAWK, path);
             if (!this.cache.audio.exists(SOUND_KEYS.ASSAULT_MUSIC)) this.load.audio(SOUND_KEYS.ASSAULT_MUSIC, track);
-            this._assetLoadReport.expect(path, () => this.textures.exists(TEXTURE_KEYS.BLACK_HAWK));
             this._assetLoadReport.expect(track, () => this.cache.audio.exists(SOUND_KEYS.ASSAULT_MUSIC));
         }
         this._backgroundSelection ??= selectBattleBackground(this);

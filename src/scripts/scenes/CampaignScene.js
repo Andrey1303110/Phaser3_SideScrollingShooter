@@ -1,4 +1,7 @@
 import { rewardRows } from './components/missionPanel';
+import { addEscortRotors } from './components/BattleEscort';
+import { addBlackHawkRotors } from './components/AssaultWing';
+import { prepareGroundMissileTexture } from '../prefabs/groundMissileArt';
 import { createCrystal } from './components/crystal';
 import { TIMING } from '../timing';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS, resourceKey } from '../identifiers';
@@ -6,7 +9,7 @@ import { getSceneTexts, screenData, delayInMSec, tweenPromise } from '../Utils';
 import { DialogBoxController } from '../classes/DialogBoxController';
 import { CAMPAIGN_LEVELS, DLC_LEVELS, DEPTH_LAYERS, SCENE_NAMES, ENEMIES } from '../constants';
 import { CommonScene } from './CommonScene';
-import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS } from '../campaignSkills';
+import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS, DLC_SKILL_MISSION } from '../campaignSkills';
 import { getDlcEncounter } from '../dlcEnemies';
 import { UI, uiText, createButton, createBackArrow } from '../ui';
 import { getUiLayout } from '../uiConfig';
@@ -359,8 +362,71 @@ export class CampaignScene extends CommonScene {
             const width = Math.min(report.maxWidth, screenData.width * report.widthRatio,
                 this._panel.x - legendRight - 2 * UI.gap);
             this._button(this._ui, (legendRight + this._panel.x) / 2, y + 36, width, report.height,
-                this._voices.CONTINUE, () => this._switchMap(true), { wrap: report.wrap, fontSize: report.fontSize });
+                this._voices.CONTINUE, () => {
+                    if (this.model.voices.previewSeen) return this._switchMap(true);
+                    this._openDaybreakPreview();
+                    this.model.voices.markPreviewSeen();
+                }, { wrap: report.wrap, fontSize: report.fontSize });
         }
+    }
+
+    _openDaybreakPreview() {
+        const style = this._layout.preview;
+        const { height, inset, rowsTop, rowHeight, headingSize, bodySize, buttonHeight } = style;
+        const { root, left, top, width } = this._modalFrame(this._voices.TITLE, height, style.maxWidth);
+        this._reopenModal = () => this._openDaybreakPreview();
+        const center = left + width / 2;
+        const inner = width - 2 * inset;
+        const artWidth = Math.min(style.artWidth, inner * 0.26);
+        const textLeft = left + inset + artWidth + UI.padding;
+        const textWidth = inner - artWidth - UI.padding;
+        const heading = this._voices.PREVIEW_TITLE.replace('{count}', DLC_LEVELS.length);
+        this._text(left + inset, top + 60, heading, bodySize, UI.colors.muted, root);
+        const words = this._voices;
+        const rows = [
+            [TEXTURE_KEYS.VIP_HELICOPTER, words.PREVIEW_ESCORT, words.PREVIEW_ESCORT_BODY],
+            [TEXTURE_KEYS.BLACK_HAWK, words.PREVIEW_ASSAULT, words.PREVIEW_ASSAULT_BODY],
+            [TEXTURE_KEYS.S500_MISSILE, words.PREVIEW_AIR_DEFENSE, words.PREVIEW_AIR_DEFENSE_BODY],
+            [TEXTURE_KEYS.DLC_SKILL_ICONS, words.PREVIEW_SKILLS.replace('{level}', DLC_SKILL_MISSION),
+                words.PREVIEW_SKILLS_BODY.replace('{fire}', this._skillTexts.CHAIN_LIGHTNING)
+                    .replace('{survival}', this._skillTexts.STORM_PULSE)],
+        ];
+        rows.forEach(([key, title, description], i) => {
+            const y = top + rowsTop + i * rowHeight;
+            root.add(this.add.rectangle(center, y, inner, 1, UI.colors.border));
+            this._previewArt(root, key, left + inset + artWidth / 2, y + rowHeight / 2, artWidth);
+            const label = this._text(textLeft, 0, title, headingSize, UI.colors.accent, root);
+            const body = this._text(textLeft, 0, description, bodySize, UI.colors.text, root).setWordWrapWidth(textWidth);
+            const gap = UI.gap / 2;
+            const scale = Math.min(1, textWidth / label.width, (rowHeight - UI.padding - gap) / (label.height + body.height));
+            label.setScale(scale).setY(y + (rowHeight - gap - (label.height + body.height) * scale) / 2);
+            body.setScale(scale).setY(label.y + label.displayHeight + gap);
+        });
+        const buttonTop = top + height - inset - buttonHeight;
+        this._button(root, center, buttonTop + buttonHeight / 2, inner, buttonHeight, this._voices.PREVIEW_OPEN, () => {
+            this._closeModal();
+            this._switchMap(true);
+        }, { primary: true });
+    }
+
+    _previewArt(root, key, x, y, width) {
+        if (key === TEXTURE_KEYS.S500_MISSILE) {
+            prepareGroundMissileTexture(this.textures, key);
+            for (const side of [-1, 1]) {
+                const missile = this.add.image(x + side * width * 0.19, y - side * 6, key, 'straight');
+                root.add(missile.setScale(width * 0.56 / missile.width).setAngle(44));
+            }
+            return;
+        }
+        const image = this.add.image(x, y, key);
+        root.add(image);
+        if (key === TEXTURE_KEYS.DLC_SKILL_ICONS) {
+            image.setScale(width * 0.86 / image.width);
+            return;
+        }
+        const escort = key === TEXTURE_KEYS.VIP_HELICOPTER;
+        image.setScale(width * (escort ? 0.66 : 0.8) / image.width).setX(x - width * (escort ? 0.09 : 0.04));
+        root.add(escort ? addEscortRotors(this, image) : addBlackHawkRotors(this, image));
     }
 
     _renderPanel(mission, parent = this._ui) {
@@ -639,10 +705,10 @@ export class CampaignScene extends CommonScene {
         }
     }
 
-    _modalFrame(title, height) {
+    _modalFrame(title, height, maxWidth = this._layout.modal.maxWidth) {
         this._closeModal();
         const modal = this._layout.modal;
-        const width = Math.min(modal.maxWidth, screenData.width - 2 * modal.margin);
+        const width = Math.min(maxWidth, screenData.width - 2 * modal.margin);
         const centerX = (screenData.left + screenData.right) / 2;
         const centerY = (screenData.top + screenData.bottom) / 2;
         const x = centerX + modal.offsetX;

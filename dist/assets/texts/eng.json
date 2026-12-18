@@ -438,6 +438,16 @@
         "ESCORT_BEST_KILLS": "Best escort run: {count} aircraft downed",
         "TITLE": "Operation Daybreak",
         "UKRAINE_MAP": "Ukraine map",
+        "PREVIEW_TITLE": "{count} new missions",
+        "PREVIEW_ESCORT": "VIP escort",
+        "PREVIEW_ESCORT_BODY": "Protect the helicopter until it reaches safety.",
+        "PREVIEW_ASSAULT": "Air assault",
+        "PREVIEW_ASSAULT_BODY": "Join Black Hawks to take down waves of enemies.",
+        "PREVIEW_AIR_DEFENSE": "Air defense zone",
+        "PREVIEW_AIR_DEFENSE_BODY": "Dodge missile salvos without firing.",
+        "PREVIEW_SKILLS": "New skills after mission {level}",
+        "PREVIEW_SKILLS_BODY": "{fire} or {survival}, depending on your skill branch.",
+        "PREVIEW_OPEN": "Open operation map",
         "MISSIONS": [
             {
                 "city": "Kazan",

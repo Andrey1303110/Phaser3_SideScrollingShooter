@@ -10,6 +10,15 @@ import { BattleF16Support } from './BattleF16Support';
 
 const T = TIMING.ASSAULT;
 
+export function addBlackHawkRotors(scene, jet) {
+    const width = jet.width / ACTOR_ART_DENSITY;
+    jet.rotorConfig = [
+        { normalized: true, x: 0.635, y: 0.116, radius: width * 0.48, depth: 3, blades: 4, speed: 34 },
+        { normalized: true, x: 0.048, y: 0.17, radius: width * 0.085, depth: width * 0.085, blades: 4, speed: -43, tail: true },
+    ];
+    return new HelicopterRotors(scene, jet);
+}
+
 export class AssaultWing extends BattleF16Support {
     constructor(scene, enemies) {
         super(scene, enemies, []);
@@ -56,12 +65,7 @@ export class AssaultWing extends BattleF16Support {
         jet.velocity = A.missileSpeed;
         jet.weapon = { ...F16_SUPPORT.weapon, velocity: jet.velocity, maxSpeed: jet.velocity };
         if (!row) {
-            const width = jet.width / ACTOR_ART_DENSITY;
-            jet.rotorConfig = [
-                { normalized: true, x: 0.635, y: 0.116, radius: width * 0.48, depth: 3, blades: 4, speed: 34 },
-                { normalized: true, x: 0.048, y: 0.17, radius: width * 0.085, depth: width * 0.085, blades: 4, speed: -43, tail: true },
-            ];
-            new HelicopterRotors(this.scene, jet);
+            addBlackHawkRotors(this.scene, jet);
         } else if (side < 0 && row === 1) this._roar();
         pilot.entering = true;
         jet.body.setVelocityX(row ? A.jetEntrySpeed : A.helicopterEntrySpeed);
