@@ -55,7 +55,7 @@ export class CampaignMap extends Phaser.GameObjects.Container {
                 this.add(marker);
             }
         }
-        // Draw completed flags over neighboring dots without changing hit priority.
+        // Draw completed flags above the markers so their visible area can be selected.
         this.add(flags);
     }
 
@@ -92,17 +92,17 @@ export class CampaignMap extends Phaser.GameObjects.Container {
                 });
             }
         }
-        // The two offset districts have no printed city dot beneath their flags.
-        const offsetFlag = completed && KYIV_MISSIONS.includes(mission.index) && mission.index !== KYIV_MISSIONS[0];
-        if (offsetFlag) {
+        if (completed) {
             marker.add(scene.add.circle(0, 0, 8, 0xffdc60).setStrokeStyle(2, 0x18383c));
-        } else if (!completed) {
+        } else {
             const available = mission.index <= progress;
             marker.add(scene.add.circle(0, 0, (available ? 10 : 7), available ? 0x367e58 : 0x29464c)
                 .setStrokeStyle(1.5, current ? 0xe5ba70 : available ? 0x9ac29e : 0x63848b));
         }
         this._addCrystals(marker, mission, progress, 25);
-        this._addHitArea(marker, mission, offsetFlag);
+        const hitArea = scene.add.zone(0, 0, 44, 44).setInteractive({ useHandCursor: true });
+        marker.add(hitArea);
+        this._addHitArea(hitArea, mission);
         return marker;
     }
 
@@ -123,7 +123,10 @@ export class CampaignMap extends Phaser.GameObjects.Container {
             return null;
         }
         const scene = this.scene;
+        // Anchor the bottom centre of the flagpole at the centre of the mission dot.
         const flag = scene.add.image(x, y, TEXTURE_KEYS.FLAG).setDisplaySize(28, 44).setOrigin(1.5 / 50, 73.5 / 74);
+        flag.setInteractive({ useHandCursor: true, pixelPerfect: true });
+        this._addHitArea(flag, mission);
         if (celebrate && mission.index === progress - 1) {
             scene.tweens.add({ targets: flag, alpha: { from: 0, to: 1 },
                 y: { from: y + 10, to: y }, duration: TIMING.CAMPAIGN_MAP.MARKER_ENTER_DURATION_MS, ease: 'Cubic.Out' });
@@ -131,9 +134,7 @@ export class CampaignMap extends Phaser.GameObjects.Container {
         return flag;
     }
 
-    _addHitArea(marker, mission, offsetFlag) {
-        const hitArea = (offsetFlag ? this.scene.add.zone(4, -11, 56, 70) : this.scene.add.zone(0, 0, 44, 44))
-            .setInteractive({ useHandCursor: true });
+    _addHitArea(hitArea, mission) {
         let pointerId = null;
         hitArea.on(INPUT_EVENTS.POINTERDOWN, pointer => {
             pointerId = pointer.id;
@@ -148,7 +149,6 @@ export class CampaignMap extends Phaser.GameObjects.Container {
             pointerId = null;
             this._onSelect(mission);
         });
-        marker.add(hitArea);
         this.markers.push({ levels: [mission], hitArea });
     }
 }

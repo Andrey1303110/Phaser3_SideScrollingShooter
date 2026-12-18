@@ -36,10 +36,13 @@ export const TIMING = Object.freeze({
         formationDelayMs: 420,
         wingmanDelayMs: 100,
         pitchResponseMs: 145,
-        scanIntervalMs: 180,
-        attackSetupMs: 270,
-        interceptReloadMs: 3000,
-        attackReloadMs: 4200,
+        scanIntervalMs: 140,
+        attackSetupMs: 220,
+        interceptReloadMs: 2550,
+        attackReloadMs: 3500,
+    }),
+    FLIGHT_CYCLE_MS: Object.freeze({
+        fighter: 2150, interceptor: 3100, bomber: 4450, helicopter: 2650, escort: 2900,
     }),
     ENEMY: Object.freeze({
         RELOAD_INTERVAL_MIN_PERCENT: 70,

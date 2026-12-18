@@ -1,6 +1,24 @@
 {
   "falcon": [
     {
+      "scene": 9,
+      "index": 6,
+      "language": "en",
+      "text": "Bondarenko, Falcon here. Breeze and I have you covered. We built our first plane together at a model club in Donetsk."
+    },
+    {
+      "scene": 10,
+      "index": 6,
+      "language": "en",
+      "text": "Did you tell him my radio went out? All I could see was your wing. You led me right back to the runway."
+    },
+    {
+      "scene": 11,
+      "index": 5,
+      "language": "en",
+      "text": "Breeze, see that blue roof by the school? That’s our building. This morning I was afraid I wouldn’t recognize my own backyard."
+    },
+    {
       "scene": 12,
       "index": 4,
       "language": "en",
@@ -27,6 +45,24 @@
   ],
   "breeze": [
     {
+      "scene": 9,
+      "index": 7,
+      "language": "en",
+      "text": "We launched it from the roof of Falcon’s building. I ran down two flights of stairs and it was still in the air."
+    },
+    {
+      "scene": 10,
+      "index": 5,
+      "language": "en",
+      "text": "Falcon, my boy asked me yesterday why I always fly behind you. I told him about that fog during training."
+    },
+    {
+      "scene": 11,
+      "index": 6,
+      "language": "en",
+      "text": "You’d know it anywhere. I’ve drawn that yard for my boy so many times, he knows which tree our plane got stuck in."
+    },
+    {
       "scene": 12,
       "index": 5,
       "language": "en",
@@ -48,7 +84,7 @@
       "scene": 15,
       "index": 7,
       "language": "en",
-      "text": "Falcon, remember the first time we flew beside him over Zaporizhzhia?"
+      "text": "Falcon, remember the first time we flew alongside that dragon?"
     }
   ],
   "president": [
@@ -191,6 +227,12 @@
       "index": 5,
       "language": "en",
       "text": "Switch it off. Mariupol is waiting for help."
+    },
+    {
+      "scene": 5,
+      "index": 7,
+      "language": "en",
+      "text": "Our partners have sent two F-16s to our squadron. The pair costs fifty crystals in the Upgrades menu. They’ll cover you from mission nine in the campaign, and in Survival as soon as you buy them."
     },
     {
       "scene": 6,

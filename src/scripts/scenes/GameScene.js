@@ -122,8 +122,9 @@ export class GameScene extends CommonScene {
             this._player.constrainMovement();
         }
         this._enemies = new Enemies(this, this._escort?.aircraft);
-        this._f16Support = this.isCampaign && this.model.hasF16Support
-            && this.info.index >= F16_SUPPORT.firstMission && this.info.index <= F16_SUPPORT.lastMission
+        const supportedMission = this.isCampaign && this.info.index >= F16_SUPPORT.firstMission
+            && this.info.index <= F16_SUPPORT.lastMission;
+        this._f16Support = this.model.hasF16Support && (supportedMission || this.info.isUnlim)
             ? new BattleF16Support(this, this._enemies) : null;
         this._groundMissileTargetMarks = this.add.graphics().setDepth(this._player.depth + 0.02).setVisible(false);
         this._groundMissileMarkAges = new WeakMap();
@@ -396,9 +397,9 @@ export class GameScene extends CommonScene {
                 this._createOverlap(fires, this._enemies.fires),
                 this.physics.add.overlap(aircraft, this._enemies.fires, (jet, missile) => {
                     if (this._roundEnding || !jet.active || !missile.active || missile.groundFlight?.misses) return;
-                    jet.supportHealth -= missile.damage;
+                    const destroyed = this._f16Support.hit(jet);
                     this._destroyTarget(missile);
-                    if (jet.supportHealth <= 0) {
+                    if (destroyed) {
                         Boom.generate(this, jet.x, jet.y);
                         jet.destroy();
                     }

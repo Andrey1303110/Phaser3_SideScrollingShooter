@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.1
+
+- Give fighters, MiG-31s, heavy bombers, helicopters and the VIP escort distinct idle flight motion in the campaign and DLC. Each aircraft starts at its own point in the cycle.
+- Unlock the F-16 pair for 50 crystals from mission 5. Purchased aircraft join campaign missions 9–15 and become available immediately in Survival.
+- Give each F-16 five hit points, a health bar and damage smoke. Increase engagement frequency, limit launches to 45 degrees from forward and shrink allied missiles.
+- Extend the pilots' story through missions 9–11 with Ukrainian and English voiceovers and update the workshop briefing.
+- Sharpen menu icons, highlight affordable purchases and improve mission selection on completed map flags.
+
 ## 2.8.0
 
 - Add a permanent pair of allied F-16s for 50 crystals, available from campaign mission 12. They fly autonomously in missions 12–15, intercept missiles, attack aircraft and adapt their formation, thrust and pitch to the dragon's movement.

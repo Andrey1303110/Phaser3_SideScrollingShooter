@@ -40,5 +40,11 @@
         "voice": "Edward",
         "language": "en",
         "text": "When that medic calls back, thank him for me, and thank the people with him. Even if all he has time to say is ‘we’re here’, make sure he knows you heard him."
+    },
+    {
+        "image": "chief_commander",
+        "voice": "Finley",
+        "language": "en",
+        "text": "Our partners have sent two F-16s to our squadron. The pair costs fifty crystals in the Upgrades menu. They’ll cover you from mission nine in the campaign, and in Survival as soon as you buy them."
     }
 ]

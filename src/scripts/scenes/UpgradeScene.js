@@ -175,17 +175,17 @@ export class UpgradeScene extends CommonScene {
         const title = this.add.text(textX, y + height * 0.27, this._getText('F16_TITLE'),
             this._style.text(UI.type.body)).setOrigin(0, 0.5);
         title.setScale(Math.min(1, textWidth / title.width));
-        const description = unlocked ? this._getText('F16_DESCRIPTION') : this._getText('F16_LOCKED')
-            .replaceAll('{first}', F16_SUPPORT.firstMission).replace('{last}', F16_SUPPORT.lastMission);
+        const description = this._getText(owned ? 'F16_OWNED_DESCRIPTION' : unlocked ? 'F16_DESCRIPTION' : 'F16_LOCKED')
+            .replace('{purchase}', F16_SUPPORT.purchaseMission).replace('{first}', F16_SUPPORT.firstMission);
         const detail = this.add.text(textX, y + height * 0.67, description, {
             ...this._style.text(UI.type.caption, UI.colors.muted), wordWrap: { width: textWidth },
         }).setOrigin(0, 0.5);
         detail.setScale(Math.min(1, height * 0.49 / detail.height));
         const x = left + width - 8 * u - buttonWidth / 2;
-        const button = this._style.button({
+        const button = createButton(this, {
             x, y: y + height / 2, width: buttonWidth, height: buttonHeight,
-            color: 0x78cde7, text: owned ? this._getText('F16_OWNED') : String(F16_SUPPORT.price),
-            enabled: unlocked && !owned && this.model.money >= F16_SUPPORT.price,
+            variant: 'primary', fontSize: 21 * this._interfaceScale,
+            text: owned ? this._getText('F16_OWNED') : String(F16_SUPPORT.price),
             onPress: () => {
                 if (this.model.buyF16Support()) {
                     this.sounds.upgrade.play({ volume: 0.10 });
@@ -193,9 +193,12 @@ export class UpgradeScene extends CommonScene {
                 }
             },
         });
+        this._f16Button = button;
         if (!owned) {
-            button.label.x = 8 * u;
-            button.root.add(createCrystal(this, -12 * u, 0, 12 * u));
+            const size = Math.min(34 * u, buttonHeight * 0.8, buttonWidth * 0.4);
+            const gap = 3 * u;
+            button.label.x = (size + gap) / 2;
+            button.root.add(createCrystal(this, -(button.label.width + gap) / 2, 0, size));
         }
     }
 
@@ -369,6 +372,8 @@ export class UpgradeScene extends CommonScene {
     _refresh() {
         const u = this._unit;
         this._moneyValueText.setText(String(this.model.money));
+        this._f16Button.setEnabled(this.model.isF16SupportUnlocked && !this.model.hasF16Support
+            && this.model.money >= F16_SUPPORT.price && !this._cooldown);
         this._moneyIcon.x = this._moneyValueText.getBounds().left - 16 * u;
         for (const key of Object.keys(STATS)) {
             const level = this.model.currentUpgradableStats[key];

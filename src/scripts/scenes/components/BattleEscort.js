@@ -1,6 +1,7 @@
 import { ACTOR_ART_DENSITY } from '../../actorArt';
 import { DEPTH_LAYERS, ENEMIES, GAME_ACTOR_SCALE_MULTIPLIER } from '../../constants';
 import { SOUND_KEYS, TEXTURE_KEYS } from '../../identifiers';
+import { FlightSway } from '../../prefabs/FlightSway';
 import { HelicopterRotors } from '../../prefabs/HelicopterRotors';
 import { uiText } from '../../ui';
 import { screenData } from '../../viewport';
@@ -24,6 +25,7 @@ export class BattleEscort {
         this.player = scene.player;
         this.integrity = config.integrity;
         this.elapsed = 0;
+        this.sway = new FlightSway('escort');
         this.nextHit = 0;
         this.followsAbove = false;
         this.velocity = new Phaser.Math.Vector2();
@@ -76,6 +78,7 @@ export class BattleEscort {
     update(delta) {
         const { aircraft, player, velocity, desiredVelocity } = this;
         this.elapsed += delta;
+        this.sway.update(delta);
         const seconds = Math.min(delta, 50) / 1000;
         if (this.departing) {
             desiredVelocity.set(MAX_FLIGHT_SPEED, 0);
@@ -85,7 +88,7 @@ export class BattleEscort {
             desiredVelocity.set(dx * FOLLOW_GAIN, dy * FOLLOW_GAIN).limit(MAX_FLIGHT_SPEED);
         }
         velocity.lerp(desiredVelocity, 1 - Math.exp(-seconds / STEERING_RESPONSE_SECONDS));
-        aircraft.setRotation(MAX_PITCH * velocity.x / MAX_FLIGHT_SPEED);
+        aircraft.setRotation(MAX_PITCH * velocity.x / MAX_FLIGHT_SPEED - Phaser.Math.DegToRad(this.sway.pitchDegrees));
         this._positionAircraft(aircraft.x + velocity.x * seconds, aircraft.y + velocity.y * seconds);
         this.smoke?.update(this.elapsed);
     }
@@ -95,13 +98,13 @@ export class BattleEscort {
     }
 
     _followAltitude() {
-        const { aircraft, elapsed, player } = this;
+        const { aircraft, player } = this;
         const halfHeight = Math.min(screenData.height, aircraft.displayHeight) / 2;
         const gapY = (player.displayHeight + aircraft.displayHeight) / 2 + 10;
         // Leave room to switch back below the dragon without reacting to every wingbeat.
         const belowLimit = screenData.bottom - halfHeight - (this.followsAbove ? ALTITUDE_SWITCH_MARGIN : 0);
         this.followsAbove = player.y + gapY > belowLimit;
-        return player.y + (this.followsAbove ? -gapY : gapY) + Math.sin(elapsed / 460) * 3;
+        return player.y + (this.followsAbove ? -gapY : gapY) + this.sway.offset;
     }
 
     _positionAircraft(nextX, nextY) {

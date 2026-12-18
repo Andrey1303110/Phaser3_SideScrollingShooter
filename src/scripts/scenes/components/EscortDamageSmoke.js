@@ -35,9 +35,10 @@ function prepareSmokeTexture(textures) {
 }
 
 export class EscortDamageSmoke {
-    constructor(scene, aircraft, elapsed) {
+    constructor(scene, aircraft, elapsed, followOffset) {
         prepareSmokeTexture(scene.textures);
         this.aircraft = aircraft;
+        this.followOffset = followOffset;
         this.startedAt = elapsed;
         this.stage = SMOKE_STAGES[0];
         this.emitter = scene.add.particles(0, 0, TEXTURE, this._config()).setDepth(aircraft.depth + 0.02);
@@ -50,7 +51,7 @@ export class EscortDamageSmoke {
         const { aircraft, stage } = this;
         return {
             follow: aircraft,
-            followOffset: { x: aircraft.displayWidth * 0.3, y: -aircraft.displayHeight * 0.18 },
+            followOffset: this.followOffset ?? { x: aircraft.displayWidth * 0.3, y: -aircraft.displayHeight * 0.18 },
             frame: stage.frame,
             frequency: stage.frequency,
             lifespan: stage.lifespan,

@@ -170,11 +170,8 @@ export class GameTypeSelect extends CommonScene {
         const fit = Math.min(1, (height - 20 * u - title.displayHeight - gap) / caption.height);
         title.setY((height - title.displayHeight - gap - caption.height * fit) / 2);
         caption.setScale(fit).setY(title.y + title.displayHeight + gap);
-        const arrow = this.add.graphics().lineStyle(3 * u, 0xd4e1d1, 0.8);
-        arrow.beginPath().moveTo(width - arrowInset, height / 2 - 9 * u)
-            .lineTo(width - arrowInset + 9 * u, height / 2)
-            .lineTo(width - arrowInset, height / 2 + 9 * u).strokePath();
-        button.add([background, title, caption, arrow]);
+        button.add([background, title, caption]);
+        this._drawIcon(button, 'arrow', width - arrowInset + 4.5 * u, height / 2, u);
         this._drawIcon(button, action.icon, titleX * 0.53, height / 2, titleX / 67);
         const hitArea = this.add.zone(width / 2, height / 2, width, height)
             .setInteractive({ useHandCursor: true });
@@ -197,29 +194,43 @@ export class GameTypeSelect extends CommonScene {
     }
 
     _drawIcon(parent, icon, x, y, scale) {
-        if (icon === 'infinity') {
-            parent.add(this.add.text(x, y - scale, '∞', {
-                ...uiText(34 * scale), fontFamily: 'Arial', color: '#d9e7d0',
-            }).setOrigin(0.5));
-            return;
-        }
-        const g = this.add.graphics().setPosition(x, y).setScale(scale).lineStyle(2, 0xd9e7d0);
-        if (icon === TEXTURE_KEYS.FLAG) {
-            g.lineBetween(-7, 11, -7, -11);
-            g.fillStyle(0xd9e7d0).fillTriangle(-7, -11, 12, -5, -7, 1);
-        } else if (icon === TEXTURE_KEYS.ACHIEVEMENT_PATCHES) {
-            g.strokeCircle(0, -3, 8)
-                .lineBetween(-5, 4, -7, 13)
-                .lineBetween(5, 4, 7, 13);
-            g.fillStyle(0xd9e7d0).fillCircle(0, -3, 2.5);
-        } else if (icon === SOUND_KEYS.UPGRADE) {
-            for (const offset of [-5, 5]) {
-                g.beginPath().moveTo(-9, offset + 3)
-                    .lineTo(0, offset - 5)
-                    .lineTo(9, offset + 3).strokePath();
+        const key = 'mainMenuIcon-' + icon;
+        const size = 36;
+        if (!this.textures.exists(key)) {
+            // Rasterize above the largest Full HD display size, then filter once.
+            const density = 3;
+            const texture = this.textures.createCanvas(key, size * density, size * density);
+            const ctx = texture.getContext();
+            ctx.scale(density, density);
+            ctx.translate(size / 2, size / 2);
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = ctx.fillStyle = '#d9e7d0';
+            if (icon === 'infinity') {
+                ctx.lineWidth = 2.5;
+                ctx.stroke(new Path2D('M0 0 C-4 -8 -12 -8 -12 0 C-12 8 -4 8 0 0 C4 -8 12 -8 12 0 C12 8 4 8 0 0 Z'));
+            } else if (icon === TEXTURE_KEYS.FLAG) {
+                ctx.stroke(new Path2D('M-7 11 V-11'));
+                ctx.fill(new Path2D('M-7 -11 L12 -5 L-7 1 Z'));
+            } else if (icon === TEXTURE_KEYS.ACHIEVEMENT_PATCHES) {
+                ctx.beginPath();
+                ctx.arc(0, -3, 8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.stroke(new Path2D('M-5 4 L-7 13 M5 4 L7 13'));
+                ctx.beginPath();
+                ctx.arc(0, -3, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (icon === SOUND_KEYS.UPGRADE) {
+                ctx.stroke(new Path2D('M-9 -2 L0 -10 L9 -2 M-9 8 L0 0 L9 8'));
+            } else if (icon === 'arrow') {
+                ctx.strokeStyle = 'rgba(212,225,209,0.8)';
+                ctx.lineWidth = 3;
+                ctx.stroke(new Path2D('M-4.5 -9 L4.5 0 L-4.5 9'));
             }
+            texture.refresh();
         }
-        parent.add(g);
+        parent.add(this.add.image(x, y, key).setDisplaySize(size * scale, size * scale));
     }
 
     _bindPress(hitArea, action, draw = () => {}) {

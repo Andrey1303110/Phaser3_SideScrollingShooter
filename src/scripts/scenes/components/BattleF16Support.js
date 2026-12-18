@@ -3,6 +3,7 @@ import { TIMING } from '../../timing';
 import { TEXTURE_KEYS } from '../../identifiers';
 import { Fires } from '../../prefabs/Fires';
 import { screenData } from '../../viewport';
+import { EscortDamageSmoke } from './EscortDamageSmoke';
 
 const FLIGHT = TIMING.F16_SUPPORT;
 
@@ -21,16 +22,41 @@ export class BattleF16Support {
                 .fillStyle(0x3498ff, 0.44).fillTriangle(0, -8, 0, 8, -54, 0)
                 .fillStyle(0x80e5ff, 0.82).fillTriangle(0, -4, 0, 4, -36, 0)
                 .fillStyle(0xfff5dd).fillTriangle(0, -2, 0, 2, -19, 0);
-            jet.once('destroy', () => exhaust.destroy());
-            const pilot = { jet, exhaust, side, readyAt: 0, target: null, attack: false };
+            const healthBar = scene.add.graphics().setDepth(jet.depth + 0.1);
+            const pilot = { jet, exhaust, healthBar, side, readyAt: 0, target: null, attack: false, hits: 0 };
+            jet.once('destroy', () => {
+                exhaust.destroy();
+                healthBar.destroy();
+                pilot.smoke?.stop();
+            });
             const { x, y } = this._station(pilot);
             jet.body.reset(x, y);
             jet.velocity = F16_SUPPORT.weapon.velocity;
             jet.weapon = F16_SUPPORT.weapon;
-            jet.supportHealth = F16_SUPPORT.health;
+            this._drawHealth(pilot);
             this._updateExhaust(pilot, 0, 0);
             return pilot;
         });
+    }
+
+    _drawHealth({ healthBar, hits }) {
+        const remaining = F16_SUPPORT.hits - hits;
+        const color = remaining > 2 ? 0x72eaa6 : 0xff935c;
+        healthBar.clear().fillStyle(0x0b2026, 0.85).fillRoundedRect(-31, -4, 62, 9, 3);
+        for (let i = 0; i < F16_SUPPORT.hits; i++) {
+            healthBar.fillStyle(i < remaining ? color : 0x47535c).fillRect(-29 + i * 12, -2, 10, 5);
+        }
+    }
+
+    hit(jet) {
+        const pilot = this.wing.find(member => member.jet === jet);
+        pilot.hits++;
+        if (pilot.hits >= F16_SUPPORT.hits) return true;
+        this._drawHealth(pilot);
+        const time = jet.scene.time.now;
+        pilot.smoke ??= new EscortDamageSmoke(jet.scene, pilot.exhaust, time, { x: 0, y: 0 });
+        pilot.smoke.setDamage(pilot.hits, time);
+        return false;
     }
 
     update(time, delta) {
@@ -58,7 +84,7 @@ export class BattleF16Support {
         const partner = this.wing.find(other => other !== pilot && other.jet.active);
         const reserved = partner?.target;
         const player = this.player;
-        const threat = this._nearest(this.enemies.fires.getChildren(), reserved, missile => {
+        const threat = this._nearest(pilot.jet, this.enemies.fires.getChildren(), reserved, missile => {
             if (missile.groundFlight?.misses || missile.x < player.x - player.displayWidth * 0.3) return false;
             const { x, y } = missile.body.velocity;
             return (player.x - missile.x) * x + (player.y - missile.y) * y > 0
@@ -72,7 +98,7 @@ export class BattleF16Support {
 
         // During an attack run the other jet stays in formation and watches for missiles.
         if (!partner?.attack) {
-            const enemy = this._nearest(this.enemies.getChildren(), reserved,
+            const enemy = this._nearest(pilot.jet, this.enemies.getChildren(), reserved,
                 aircraft => aircraft.hasEnteredScreen && aircraft.x > player.x, F16_SUPPORT.width * 3);
             if (enemy) {
                 pilot.target = enemy;
@@ -84,13 +110,13 @@ export class BattleF16Support {
         pilot.readyAt = time + FLIGHT.scanIntervalMs;
     }
 
-    _nearest(targets, reserved, eligible, range) {
+    _nearest(jet, targets, reserved, eligible, range) {
         let nearest = null;
         let shortest = range ** 2;
         for (const target of targets) {
             if (target === reserved || !target.active || !target.visible || !target.body?.enable || !eligible(target)) continue;
             const distance = (target.x - this.player.x) ** 2 + (target.y - this.player.y) ** 2;
-            if (distance < shortest) {
+            if (distance < shortest && this._aimPoint(jet, target)) {
                 nearest = target;
                 shortest = distance;
             }
@@ -98,15 +124,27 @@ export class BattleF16Support {
         return nearest;
     }
 
-    _fire(pilot, time, reload) {
-        const { jet, target } = pilot;
+    _aimPoint(jet, target) {
         const { center, velocity } = target.body;
-        const distance = Math.hypot(center.x - jet.x - jet.displayWidth / 2, center.y - jet.y);
+        const nose = jet.x + jet.displayWidth / 2;
+        const inCone = (x, y) => x > nose && Math.abs(Math.atan2(y - jet.y, x - nose)) <= F16_SUPPORT.maxLaunchAngle;
+        if (!inCone(center.x, center.y)) return null;
+        const distance = Math.hypot(center.x - nose, center.y - jet.y);
         const flightTime = distance / (F16_SUPPORT.weapon.velocity + Math.max(0, -velocity.x));
-        this.fires.createFire(jet, {
-            aimPoint: { x: center.x + velocity.x * flightTime, y: center.y + velocity.y * flightTime },
-        });
+        const x = center.x + velocity.x * flightTime;
+        const y = center.y + velocity.y * flightTime;
+        return inCone(x, y) ? { x, y } : null;
+    }
+
+    _fire(pilot, time, reload) {
+        const aimPoint = this._aimPoint(pilot.jet, pilot.target);
         pilot.attack = false;
+        if (!aimPoint) {
+            pilot.target = null;
+            pilot.readyAt = time + FLIGHT.scanIntervalMs;
+            return;
+        }
+        this.fires.createFire(pilot.jet, { aimPoint });
         pilot.readyAt = time + reload;
     }
 
@@ -187,7 +225,10 @@ export class BattleF16Support {
         this._updateExhaust(pilot, thrust, time);
     }
 
-    _updateExhaust({ jet, exhaust, side }, thrust, time) {
+    _updateExhaust({ jet, exhaust, side, healthBar, smoke }, thrust, time) {
+        const above = jet.y - jet.displayHeight / 2 - 6;
+        healthBar.setPosition(jet.x, above > screenData.top + 6 ? above : jet.y + jet.displayHeight / 2 + 6);
+        smoke?.update(time);
         const tail = jet.displayWidth * 0.46;
         const nozzleY = jet.displayHeight * 0.26;
         const cos = Math.cos(jet.rotation);
@@ -200,10 +241,12 @@ export class BattleF16Support {
     }
 
     stop() {
-        for (const { jet, exhaust } of this.wing) {
+        for (const { jet, exhaust, smoke, healthBar } of this.wing) {
             if (jet.active) {
                 jet.body.setVelocity(0, 0);
                 exhaust.setVisible(false);
+                healthBar.setVisible(false);
+                smoke?.stop();
             }
         }
         for (const shot of [...this.fires.getChildren()]) shot.setAlive(false);

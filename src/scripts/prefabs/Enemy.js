@@ -5,6 +5,7 @@ import { AIRCRAFT_COLLISION, CAMPAIGN_LEVELS, CAMPAIGN_WEAPON_LEVELS, DLC_LEVELS
 import { MovableObject } from "./MovableObject";
 import { HelicopterRotors } from "./HelicopterRotors";
 import { HelicopterFlight } from "./HelicopterFlight";
+import { FlightSway } from './FlightSway';
 import { AircraftEngines } from './AircraftEngines';
 import { FpvFlight } from './FpvFlight';
 import { dlcAttackTimingScale } from '../dlcEnemies';
@@ -54,11 +55,14 @@ export class Enemy extends MovableObject {
         }
         this._setWeapon(data);
         if (this.category === 'helicopter') {
+            this.sway = new FlightSway('helicopter');
             this._createHelicopterFlight(data);
             return;
         }
         const pivots = this.texture.key === ENEMIES.JET.texture ? FIGHTER_PIVOTS : HEAVY_PIVOTS;
         const [x, y, tilt] = pivots[this.frame.name];
+        this.sway = new FlightSway(pivots === FIGHTER_PIVOTS ? 'fighter'
+            : this.frame.name === ENEMIES.MIG31.frame ? 'interceptor' : 'bomber');
         this._tiltLimit = tilt;
         this.setOrigin(x, y);
         // Keep Arcade's body centered at the original movement coordinates.
@@ -116,11 +120,12 @@ export class Enemy extends MovableObject {
             const width = Math.max(0, Math.min(right, screenData.right) - Math.max(left, screenData.left));
             this.hasEnteredScreen = width >= (right - left) * AIRCRAFT_COLLISION.visibleWidthFraction;
         }
+        this.sway?.update(delta);
         if (this._tiltLimit) {
             const change = this._altitudeChange;
-            const verticalSpeed = Math.abs(change?.peak) || 130;
-            const tilt = Phaser.Math.Clamp(this.body.velocity.y / verticalSpeed, -1, 1);
-            const target = -this._tiltLimit * tilt;
+            const target = change
+                ? -this._tiltLimit * Phaser.Math.Clamp(this.body.velocity.y / Math.abs(change.peak), -1, 1)
+                : this.sway.pitchDegrees;
             this.angle += (target - this.angle) * (1 - Math.exp(-delta / 130));
         }
         this._updateFlightBounds();
@@ -133,8 +138,9 @@ export class Enemy extends MovableObject {
         else if (this._altitudeChange) {
             this._updateAltitudeChange(time, delta);
         }
-        else if (this.weapon.texture === WEAPONS.MISSILE.texture) {
-            this._tryAttackClimb(time);
+        else {
+            this.body.setVelocityY(this.sway.verticalSpeed);
+            if (this.weapon.texture === WEAPONS.MISSILE.texture) this._tryAttackClimb(time);
         }
     }
 

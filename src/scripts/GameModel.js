@@ -142,7 +142,7 @@ export class GameModel {
     }
 
     get isF16SupportUnlocked() {
-        return this.currentLevelScene >= F16_SUPPORT.firstMission;
+        return this.currentLevelScene >= F16_SUPPORT.purchaseMission;
     }
 
     buyF16Support() {

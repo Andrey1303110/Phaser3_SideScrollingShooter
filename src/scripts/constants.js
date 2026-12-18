@@ -185,11 +185,13 @@ export const WEAPONS = {
 };
 
 export const F16_SUPPORT = {
-    firstMission: 12,
+    purchaseMission: 5,
+    firstMission: 9,
     lastMission: 15,
     price: 50,
     width: 230,
-    health: 120,
+    hits: 5,
+    maxLaunchAngle: Math.PI / 4,
     maxSpeed: 330,
     followGain: 3,
     acceleration: 620,
@@ -199,7 +201,9 @@ export const F16_SUPPORT = {
     maxPitch: 0.19,
     attackAdvance: 108,
     weapon: {
-        ...WEAPONS.MISSILE, velocity: 550, maxSpeed: 550, origin: { x: 1 },
+        ...WEAPONS.MISSILE, velocity: 550, maxSpeed: 550, origin: { x: 1 }, scale: 0.25,
+        allied: true,
+        particlesSetting: { ...MISSILE_EXHAUST, tint: [0x8fffc5, 0x2cccb7] },
     },
 };
 

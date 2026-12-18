@@ -28,5 +28,19 @@
         "voice": "Daniel",
         "language": "en",
         "text": "All three. An even hundred this time, so pace yourself all the way to the last one. And call in when you land. I’ve got used to hearing your partner breathing into the microphone."
+    },
+    {
+        "image": "falcon",
+        "voice": "Charlie",
+        "language": "en",
+        "f16After": 0,
+        "text": "Breeze, see that blue roof by the school? That’s our building. This morning I was afraid I wouldn’t recognize my own backyard."
+    },
+    {
+        "image": "breeze",
+        "voice": "Roger",
+        "language": "en",
+        "f16After": 0,
+        "text": "You’d know it anywhere. I’ve drawn that yard for my boy so many times, he knows which tree our plane got stuck in."
     }
 ]

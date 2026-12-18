@@ -41,6 +41,9 @@ export class HelicopterFlight {
         }
         this._cooldown = Math.max(0, this._cooldown - delta);
 
+        if (this.state === FLIGHT_STATES.AIM || this.state === FLIGHT_STATES.RECOVER) {
+            this.helicopter.body.setVelocityY(this.helicopter.sway.verticalSpeed);
+        }
         switch (this.state) {
             case FLIGHT_STATES.APPROACH:
             case FLIGHT_STATES.ADVANCE:
@@ -70,7 +73,8 @@ export class HelicopterFlight {
 
         // A slight forward pitch follows movement and levels out during hovering.
         const helicopter = this.helicopter;
-        const tilt = helicopter.body.velocity.x / this.config.speed * this.config.maxTilt;
+        const tilt = helicopter.body.velocity.x / this.config.speed * this.config.maxTilt
+            + Phaser.Math.DegToRad(helicopter.sway.pitchDegrees);
         helicopter.rotation += (tilt - helicopter.rotation) * (1 - Math.exp(-delta / this.config.steeringTime));
     }
 
@@ -102,7 +106,7 @@ export class HelicopterFlight {
     _flyToTarget(delta) {
         const helicopter = this.helicopter;
         const dx = this._targetX - helicopter.x;
-        const dy = this._targetY - helicopter.y;
+        const dy = this._clampHeight(this._targetY + helicopter.sway.offset) - helicopter.y;
         const distance = Math.hypot(dx, dy);
 
         if (distance < this.config.arrivalDistance && helicopter.body.velocity.length() < this.config.arrivalSpeed) {
