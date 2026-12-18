@@ -185,6 +185,7 @@ export class UpgradeScene extends CommonScene {
         const button = createButton(this, {
             x, y: y + height / 2, width: buttonWidth, height: buttonHeight,
             variant: 'primary', fontSize: 21 * this._interfaceScale,
+            wrap: owned && this.model.lang === 'eng' ? false : undefined,
             text: owned ? this._getText('F16_OWNED') : String(F16_SUPPORT.price),
             onPress: () => {
                 if (this.model.buyF16Support()) {

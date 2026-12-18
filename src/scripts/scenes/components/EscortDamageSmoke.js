@@ -35,10 +35,11 @@ function prepareSmokeTexture(textures) {
 }
 
 export class EscortDamageSmoke {
-    constructor(scene, aircraft, elapsed, followOffset) {
+    constructor(scene, aircraft, elapsed, { manual = false } = {}) {
         prepareSmokeTexture(scene.textures);
         this.aircraft = aircraft;
-        this.followOffset = followOffset;
+        this.manual = manual;
+        this.nextEmission = elapsed;
         this.startedAt = elapsed;
         this.stage = SMOKE_STAGES[0];
         this.emitter = scene.add.particles(0, 0, TEXTURE, this._config()).setDepth(aircraft.depth + 0.02);
@@ -51,7 +52,8 @@ export class EscortDamageSmoke {
         const { aircraft, stage } = this;
         return {
             follow: aircraft,
-            followOffset: this.followOffset ?? { x: aircraft.displayWidth * 0.3, y: -aircraft.displayHeight * 0.18 },
+            emitting: !this.manual,
+            followOffset: this.manual ? { x: 0, y: 0 } : { x: aircraft.displayWidth * 0.3, y: -aircraft.displayHeight * 0.18 },
             frame: stage.frame,
             frequency: stage.frequency,
             lifespan: stage.lifespan,
@@ -70,11 +72,18 @@ export class EscortDamageSmoke {
         }
         this.stage = stage;
         this.startedAt = elapsed;
-        this.emitter.setConfig(this._config()).start();
+        this.emitter.setConfig(this._config());
     }
 
     update(elapsed) {
-        if ((elapsed - this.startedAt) % SMOKE_CYCLE_MS < this.stage.activeMs) {
+        const active = (elapsed - this.startedAt) % SMOKE_CYCLE_MS < this.stage.activeMs;
+        if (this.manual) {
+            // Automatic emission runs before physics, while the nozzle is still one frame behind.
+            if (active && elapsed >= this.nextEmission) {
+                this.emitter.emitParticle(1);
+                this.nextEmission = elapsed + this.stage.frequency;
+            }
+        } else if (active) {
             this.emitter.start();
         } else {
             this.emitter.stop();

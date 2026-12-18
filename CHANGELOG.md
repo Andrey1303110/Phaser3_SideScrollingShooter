@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.2
+
+- Keep the F-16 exhaust flame and damage smoke aligned with the nozzle during acceleration, braking and pitch changes.
+- Detect head-on collisions at the F-16 nose, excluding the antenna. The contact area extends from the centre of the tail flag to the underside of the fuselage. Each collision costs one hit point and destroys the enemy.
+- Keep the English “Purchased” label on one line on the F-16 workshop button.
+
 ## 2.8.1
 
 - Give fighters, MiG-31s, heavy bombers, helicopters and the VIP escort distinct idle flight motion in the campaign and DLC. Each aircraft starts at its own point in the cycle.

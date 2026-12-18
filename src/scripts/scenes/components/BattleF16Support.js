@@ -6,6 +6,12 @@ import { screenData } from '../../viewport';
 import { EscortDamageSmoke } from './EscortDamageSmoke';
 
 const FLIGHT = TIMING.F16_SUPPORT;
+// Centre of the exhaust lip in the 460px sprite. HD is exactly twice as wide.
+const REFERENCE_WIDTH = 460;
+const NOZZLE = { x: 23, y: 110 };
+const NOSE = { x: 425, y: 109 }; // Exclude the pitot tube.
+const FLAG_CENTER = { x: 59.5, y: 49.5 };
+const BELLY = { x: 245, y: 132 };
 
 export class BattleF16Support {
     constructor(scene, enemies) {
@@ -23,7 +29,7 @@ export class BattleF16Support {
                 .fillStyle(0x80e5ff, 0.82).fillTriangle(0, -4, 0, 4, -36, 0)
                 .fillStyle(0xfff5dd).fillTriangle(0, -2, 0, 2, -19, 0);
             const healthBar = scene.add.graphics().setDepth(jet.depth + 0.1);
-            const pilot = { jet, exhaust, healthBar, side, readyAt: 0, target: null, attack: false, hits: 0 };
+            const pilot = { jet, exhaust, healthBar, side, thrust: 0, readyAt: 0, target: null, attack: false, hits: 0 };
             jet.once('destroy', () => {
                 exhaust.destroy();
                 healthBar.destroy();
@@ -34,7 +40,11 @@ export class BattleF16Support {
             jet.velocity = F16_SUPPORT.weapon.velocity;
             jet.weapon = F16_SUPPORT.weapon;
             this._drawHealth(pilot);
-            this._updateExhaust(pilot, 0, 0);
+            // Arcade commits the jet's position during POST_UPDATE, before this listener.
+            const sync = time => this._updateExhaust(pilot, time);
+            scene.events.on(Phaser.Scenes.Events.POST_UPDATE, sync);
+            jet.once('destroy', () => scene.events.off(Phaser.Scenes.Events.POST_UPDATE, sync));
+            sync(0);
             return pilot;
         });
     }
@@ -48,13 +58,36 @@ export class BattleF16Support {
         }
     }
 
+    frontalContact(jet) {
+        // WORLD_STEP precedes sprite synchronization. Use the current physics centre.
+        const { center, velocity } = jet.body;
+        const scale = jet.displayWidth / REFERENCE_WIDTH;
+        const dx = NOSE.x * scale - jet.displayWidth / 2;
+        const dy = NOSE.y * scale - jet.displayHeight / 2;
+        const cos = Math.cos(jet.rotation);
+        const sin = Math.sin(jet.rotation);
+        const noseX = center.x + dx * cos - dy * sin;
+        const worldY = point => center.y + (point.x * scale - jet.displayWidth / 2) * sin
+            + (point.y * scale - jet.displayHeight / 2) * cos;
+        const noseY = worldY(NOSE);
+        const top = Math.min(noseY, worldY(FLAG_CENTER));
+        const bottom = Math.max(noseY, worldY(BELLY));
+        return this.enemies.getChildren().find(enemy => {
+            const { body } = enemy;
+            return enemy.active && enemy.hasEnteredScreen && body?.enable
+                && body.velocity.x < 0 && body.velocity.x < velocity.x
+                && body.left <= noseX && body.right >= noseX
+                && body.bottom >= top && body.top <= bottom;
+        });
+    }
+
     hit(jet) {
         const pilot = this.wing.find(member => member.jet === jet);
         pilot.hits++;
         if (pilot.hits >= F16_SUPPORT.hits) return true;
         this._drawHealth(pilot);
         const time = jet.scene.time.now;
-        pilot.smoke ??= new EscortDamageSmoke(jet.scene, pilot.exhaust, time, { x: 0, y: 0 });
+        pilot.smoke ??= new EscortDamageSmoke(jet.scene, pilot.exhaust, time, { manual: true });
         pilot.smoke.setDamage(pilot.hits, time);
         return false;
     }
@@ -71,7 +104,7 @@ export class BattleF16Support {
             }
             if (time >= pilot.readyAt) this._act(pilot, time);
             const delay = FLIGHT.formationDelayMs + (pilot.side > 0 ? FLIGHT.wingmanDelayMs : 0);
-            this._flyToStation(pilot, this._formationAnchor(time - delay), delta, time);
+            this._flyToStation(pilot, this._formationAnchor(time - delay), delta);
         }
     }
 
@@ -206,7 +239,7 @@ export class BattleF16Support {
         };
     }
 
-    _flyToStation(pilot, anchor, delta, time) {
+    _flyToStation(pilot, anchor, delta) {
         const { jet } = pilot;
         const { x, y } = this._station(pilot, anchor);
         const { velocity } = jet.body;
@@ -222,15 +255,16 @@ export class BattleF16Support {
         const thrust = Phaser.Math.Clamp(velocity.x / maxSpeed - brakingLoad * 1.6, -1, 1);
         const pitch = maxPitch * Phaser.Math.Clamp(velocity.y / maxSpeed - Math.max(0, -thrust), -1, 1);
         jet.setRotation(Phaser.Math.Linear(jet.rotation, pitch, 1 - Math.exp(-delta / FLIGHT.pitchResponseMs)));
-        this._updateExhaust(pilot, thrust, time);
+        pilot.thrust = thrust;
     }
 
-    _updateExhaust({ jet, exhaust, side, healthBar, smoke }, thrust, time) {
+    _updateExhaust({ jet, exhaust, side, healthBar, smoke, thrust }, time) {
+        if (!jet.active || !exhaust.visible) return;
         const above = jet.y - jet.displayHeight / 2 - 6;
         healthBar.setPosition(jet.x, above > screenData.top + 6 ? above : jet.y + jet.displayHeight / 2 + 6);
-        smoke?.update(time);
-        const tail = jet.displayWidth * 0.46;
-        const nozzleY = jet.displayHeight * 0.26;
+        const density = jet.width / REFERENCE_WIDTH;
+        const tail = (jet.displayOriginX - NOZZLE.x * density) * jet.scaleX;
+        const nozzleY = (NOZZLE.y * density - jet.displayOriginY) * jet.scaleY;
         const cos = Math.cos(jet.rotation);
         const sin = Math.sin(jet.rotation);
         const length = thrust < 0 ? Math.max(0.025, 0.19 + thrust * 0.57) : 0.19 + thrust * 0.81;
@@ -238,6 +272,7 @@ export class BattleF16Support {
         exhaust.setPosition(jet.x - cos * tail - sin * nozzleY, jet.y - sin * tail + cos * nozzleY)
             .setRotation(jet.rotation).setScale(length * flicker, 0.55 + length * 0.45)
             .setAlpha(Math.min(1, 0.25 + length));
+        smoke?.update(time);
     }
 
     stop() {

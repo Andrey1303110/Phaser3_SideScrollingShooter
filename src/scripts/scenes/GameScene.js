@@ -397,12 +397,7 @@ export class GameScene extends CommonScene {
                 this._createOverlap(fires, this._enemies.fires),
                 this.physics.add.overlap(aircraft, this._enemies.fires, (jet, missile) => {
                     if (this._roundEnding || !jet.active || !missile.active || missile.groundFlight?.misses) return;
-                    const destroyed = this._f16Support.hit(jet);
-                    this._destroyTarget(missile);
-                    if (destroyed) {
-                        Boom.generate(this, jet.x, jet.y);
-                        jet.destroy();
-                    }
+                    this._onF16Hit(jet, missile);
                 }));
         }
         const world = this.physics.world;
@@ -420,8 +415,27 @@ export class GameScene extends CommonScene {
         this._overlaps.forEach(overlap => overlap.destroy());
     }
 
+    _onF16Hit(jet, target) {
+        const destroyed = this._f16Support.hit(jet);
+        this._destroyTarget(target);
+        if (destroyed) {
+            Boom.generate(this, jet.x, jet.y);
+            jet.destroy();
+        }
+    }
+
     _afterPhysicsStep() {
         this._checkMissileProximity();
+        if (this._f16Support) {
+            for (const { jet } of this._f16Support.wing) {
+                if (this._roundEnding || !jet.active) continue;
+                const enemy = this._f16Support.frontalContact(jet);
+                if (!enemy) continue;
+                if (!this.info.isUnlim) this._recordMissionHit(enemy, true, enemy.texture.key);
+                recordTarget(this.stats, true, enemy);
+                this._onF16Hit(jet, enemy);
+            }
+        }
         if (!this._roundEnding && this._escort?.arrived) {
             this._onLevelComplete(true);
         }
