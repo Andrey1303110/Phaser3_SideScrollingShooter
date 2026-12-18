@@ -374,6 +374,9 @@ export class GameScene extends CommonScene {
             battleCall: this.sound.add(SOUND_KEYS.BATTLE_CALL),
             battleBeat: this.sound.add(SOUND_KEYS.BATTLE_BEAT),
         };
+        if (this._f16Support) {
+            this.sounds.f16Launch = this.sound.add(SOUND_KEYS.F16_LAUNCH, { volume: this.info.assault ? 0.32 : 0.44 });
+        }
         if (this.info.assault) {
             this.sounds.burst = this.sound.add(SOUND_KEYS.ASSAULT_BURST, { volume: 0.16 });
             this.sounds.flyby = this.sound.add(SOUND_KEYS.ASSAULT_FLYBY, { volume: 0.22 });

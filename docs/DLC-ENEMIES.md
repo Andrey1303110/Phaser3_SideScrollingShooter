@@ -30,8 +30,16 @@ The new briefing and records use the .assault suffix, preserving previous saves.
 | 8, Pskov | 350 | 2 | 70% | 15 |
 | 14, Yaroslavl | 500 | 4 | 65% | 18 |
 
-The music loops at 8.5% volume. The radio in missions 8 and 14 reuses the recorded
-Falcon and Breeze exchanges at indices 4 and 5 in campaign scenes 12 and 14 respectively.
+Assaults spawn aircraft 85 ms apart, with 750 ms between waves and 2.4 s between groups.
+When the aircraft cap is reached, the next slot is checked every 100 ms.
+Enemy helicopter and fighter reload times are reduced by a further 25% in assaults.
+
+The music loops at 24% volume. The briefings for missions 8 and 14 insert Falcon and
+Breeze after Marta, using lines 4 and 5 from campaign scenes 12 and 14 respectively.
+Each aircraft type shuffles its opening order at mission start. Pilots stagger their
+first shots on contact and vary each reload by up to 15% around the formation's base
+interval. One Black Hawk opens with tracers and the other with rockets.
+Overlapping F-16 launches share one sound. Black Hawks keep the regular missile sound.
 
 Mission cards list these aircraft and any extra attackers assigned to the transport.
 The MiG-31 enters fourth in the regular roster for mission 10. The rest of the order is shuffled per attempt.

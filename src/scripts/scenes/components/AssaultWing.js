@@ -1,7 +1,7 @@
 import { ASSAULT as A, F16_SUPPORT } from '../../constants';
 import { TIMING } from '../../timing';
 import { ACTOR_ART_DENSITY } from '../../actorArt';
-import { resourceKey, TEXTURE_KEYS } from '../../identifiers';
+import { SOUND_KEYS, TEXTURE_KEYS } from '../../identifiers';
 import { battleBounds as bounds } from '../../viewport';
 import { steerAngle } from '../../dlcEnemies';
 import { HelicopterRotors } from '../../prefabs/HelicopterRotors';
@@ -26,30 +26,16 @@ export class AssaultWing extends BattleF16Support {
         this.elapsed = 0;
         this.nextPass = T.flybyMs;
         this.slots = [];
-        const { jets, radioScene } = scene.info.assault;
+        const { jets } = scene.info.assault;
         this.reload = T.reloadMs + jets * T.jetSpacingMs;
-        if (radioScene) {
-            const delay = (jets === 4 ? T.introMs : T.zoomMs) + T.radioDelayMs;
-            scene.time.delayedCall(delay, () => this._radio(radioScene, 4));
-        }
+        const jetOrder = Phaser.Utils.Array.Shuffle(Array.from({ length: jets }, (_, i) => i));
+        const helicopterOrder = Phaser.Utils.Array.Shuffle([0, 1]);
         for (const side of [-1, 1]) {
             for (let row = 1; row <= jets / 2; row++) {
-                this.slots.push({ side, row, ready: jets === 4 ? T.introMs : 0 });
+                this.slots.push({ side, row, order: jetOrder.pop(), ready: jets === 4 ? T.introMs : 0 });
             }
-            this.slots.push({ side, row: 0, ready: jets === 4 ? T.introMs + T.waveMs : 0 });
+            this.slots.push({ side, row: 0, order: helicopterOrder.pop(), ready: jets === 4 ? T.introMs + T.waveMs : 0 });
         }
-    }
-
-    // The campaign's existing Falcon / Breeze exchanges have matching localised recordings.
-    _radio(sceneId, index) {
-        const scene = this.scene;
-        const key = resourceKey.voice(sceneId, index, scene.model.lang);
-        if (this.stopped || !scene.cache.audio.exists(key) || !this.wing.some(p => p.row && p.jet.active)) return;
-        const line = scene.sound.add(key, { volume: 0.64 });
-        scene.sounds[key] = line;
-        this.radio = line;
-        if (index === 4) line.once(Phaser.Sound.Events.COMPLETE, () => this._radio(sceneId, 5));
-        line.play();
     }
 
     _join(slot) {
@@ -61,10 +47,14 @@ export class AssaultWing extends BattleF16Support {
         slot.pilot = pilot;
         this.wing.push(pilot);
         pilot.row = row;
-        pilot.salvo = 0;
+        pilot.salvo = slot.order;
+        pilot.openingDelay = slot.order * T.openingStepMs + Phaser.Math.Between(1, T.reactionMaxMs);
+        pilot.driftMs = Phaser.Math.Between(T.driftMinMs, T.driftMaxMs);
+        pilot.phase = Math.random() * Math.PI * 2;
         jet.velocity = A.missileSpeed;
         jet.weapon = { ...F16_SUPPORT.weapon, velocity: jet.velocity, maxSpeed: jet.velocity };
         if (!row) {
+            jet.weapon.sound = SOUND_KEYS.MISSILE_LAUNCH;
             addBlackHawkRotors(this.scene, jet);
         } else if (side < 0 && row === 1) this._roar();
         pilot.entering = true;
@@ -78,13 +68,13 @@ export class AssaultWing extends BattleF16Support {
     }
 
     _station(pilot) {
-        const { row, target, side } = pilot;
+        const { row, target } = pilot;
         const x = Math.max(140, this.player.x - 200) + row * 105;
         const y = this._altitude(pilot);
         const attacking = row && target?.active;
         return {
             x: Math.min(bounds.width * 0.54, x + (attacking ? A.attackAdvance : 0)),
-            y: y + (attacking ? Phaser.Math.Clamp(target.y - y, -44, 44) : 12 * Math.sin(this.elapsed / 510 + side)),
+            y: y + (attacking ? Phaser.Math.Clamp(target.y - y, -44, 44) : 12 * Math.sin(this.elapsed / pilot.driftMs + pilot.phase)),
         };
     }
 
@@ -101,7 +91,6 @@ export class AssaultWing extends BattleF16Support {
                 continue;
             }
             // Cross the edge at entry speed before switching to formation steering.
-            // Adjacent rows reach the firing line together for their opening salvo.
             if (pilot.entering) {
                 const line = pilot.jet.displayWidth / 2 + A.launchClearance + (2 - pilot.row) * A.rowOffset;
                 if (pilot.jet.x < line) {
@@ -142,10 +131,19 @@ export class AssaultWing extends BattleF16Support {
                 + (reserved ? bounds.width : 0) + (preferred ? 0 : bounds.width / 3);
             if (score < best) { target = enemy; best = score; }
         }
+        if (!target) {
+            pilot.target = null;
+            pilot.readyAt = this.elapsed + T.scanMs + Phaser.Math.Between(-T.scanVariationMs, T.scanVariationMs);
+            return;
+        }
+        // Start the stagger on first contact, even if the wing arrived before the enemies.
+        if (pilot.openingDelay) {
+            pilot.readyAt = this.elapsed + pilot.openingDelay;
+            pilot.openingDelay = 0;
+            return;
+        }
         pilot.target = target;
-        pilot.readyAt = this.elapsed + T.scanMs;
-        if (!target) return;
-        pilot.readyAt = this.elapsed + this.reload;
+        pilot.readyAt = this.elapsed + this.reload * Phaser.Math.FloatBetween(1 - T.reloadVariation, 1 + T.reloadVariation);
         if (helicopter && pilot.salvo++ % 2 === 0) {
             if (!this.scene.sounds.burst.isPlaying) this.scene.sounds.burst.play();
             this._burst(jet, target, A.burstSize);
@@ -192,7 +190,7 @@ export class AssaultWing extends BattleF16Support {
             jet.velocity = jet.weapon.velocity;
             this.scene.tweens.add({ targets: jet, x: bounds.right + 180, y: jet.y - 100, duration: T.exitMs,
                 onComplete: () => jet.destroy() });
-            this.scene.time.delayedCall(T.passLaunchMs, () => {
+            this.scene.time.delayedCall(T.passLaunchMs + (side > 0 ? T.passSpacingMs : 0), () => {
                 const target = this.enemies.getChildren().find(e => e.active && e.hasEnteredScreen && e.x > jet.x + 120
                     && (e.y - bounds.height / 2) * side > 0);
                 if (target) this._rocket(jet, target, true);
@@ -230,7 +228,6 @@ export class AssaultWing extends BattleF16Support {
 
     stop(win) {
         this.stopped = true;
-        this.radio?.stop();
         super.stop();
         if (win) for (const { jet } of this.wing) {
             if (jet.active) jet.body.setVelocityX((bounds.width + jet.displayWidth) * 1000 / T.exitMs);

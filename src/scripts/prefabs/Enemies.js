@@ -168,7 +168,8 @@ export class Enemies extends Phaser.Physics.Arcade.Group {
         }
         if (!this.createEnemy(lane, count)) {
             if (!this.stopped) {
-                this.timer = this.scene.time.delayedCall(TIMING.ENEMIES.SLOT_RETRY_MS, () => this._spawnGroupMember(lane, count));
+                const retry = this.scene.info.assault ? TIMING.ASSAULT.slotRetryMs : TIMING.ENEMIES.SLOT_RETRY_MS;
+                this.timer = this.scene.time.delayedCall(retry, () => this._spawnGroupMember(lane, count));
             }
             return;
         }

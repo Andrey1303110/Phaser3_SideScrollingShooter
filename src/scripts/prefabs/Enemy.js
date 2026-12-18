@@ -45,6 +45,7 @@ export class Enemy extends MovableObject {
             ? CAMPAIGN_WEAPON_LEVELS.findLast(tier => this.scene.info.index >= tier.first) : null;
         const { index, isDlc } = this.scene.info;
         this.attackTimingScale = data.dlcOnly && isDlc ? dlcAttackTimingScale(index) : 1;
+        this.reloadScale = this.attackTimingScale * (this.scene.info.assault ? TIMING.ASSAULT.enemyReloadScale : 1);
         this.category = data.category ?? 'jet';
         this.contactDamage = data.contactDamage;
         this.rotorConfig = data.rotors;
@@ -75,9 +76,10 @@ export class Enemy extends MovableObject {
         const base = this.scene.info.helicopter;
         const config = {
             ...base,
+            recoveryDelay: this.scene.info.assault ? Math.round(base.recoveryDelay * TIMING.ASSAULT.enemyReloadScale) : base.recoveryDelay,
             speed: base.speed * (data.speedMultiplier ?? 1),
             aimDelay: Math.round(Math.max(base.aimDelay, data.aimMinimum ?? 0) * this.attackTimingScale),
-            rocketInterval: Math.round(Math.max(base.rocketInterval, data.intervalMinimum ?? 0) * this.attackTimingScale),
+            rocketInterval: Math.round(Math.max(base.rocketInterval, data.intervalMinimum ?? 0) * this.reloadScale),
         };
         this.velocity = -config.speed;
         config.rocketInterval = Math.round(config.rocketInterval * (this.campaignWeapon?.reload ?? 1));
@@ -275,7 +277,7 @@ export class Enemy extends MovableObject {
         this._missileIntervalScale = this.campaignWeapon
             ? (fighter ? this.campaignWeapon.fighterReload : this.campaignWeapon.reload)
             : (fighter ? this._fighterMissileIntervalScale() : 1);
-        const reload = Math.round(this.weapon.reload * this.attackTimingScale * this._missileIntervalScale);
+        const reload = Math.round(this.weapon.reload * this.reloadScale * this._missileIntervalScale);
         this.timer = this.scene.time.addEvent({
             delay: this.weapon.burstDelay ? reload : reload * (Phaser.Math.Between(TIMING.ENEMY.RELOAD_INTERVAL_MIN_PERCENT, TIMING.ENEMY.RELOAD_INTERVAL_MAX_PERCENT) * TIMING.ENEMY.PERCENT_TO_RATIO),
             loop: true,

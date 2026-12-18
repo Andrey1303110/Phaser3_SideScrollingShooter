@@ -94,6 +94,7 @@ export const SOUND_KEYS = Object.freeze({
     LEVEL_UP: "level_up",
     LOSE: "lose",
     MISSILE_2_LAUNCH: "missile_2_launch",
+    F16_LAUNCH: 'f16_launch',
     MISSILE_LAUNCH: "missile_launch",
     MAP_THEME: "map_theme",
     BATTLE_CALL: "battle_call",

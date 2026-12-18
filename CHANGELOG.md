@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.3
+
+- Send enemies in faster waves in Daybreak air assaults and shorten enemy helicopter and fighter reloads by 25%.
+- Stagger allied attacks, vary each pilot's flight and firing rhythm, and let Black Hawks open with different weapons.
+- Raise the assault music volume and give F-16 missiles a distinct launch sound.
+- Move Falcon and Breeze's radio exchanges into the English and Ukrainian briefings for missions 8 and 14.
+
 ## 2.9.2
 
 - Show a one-time preview when players first select Operation Daybreak from the campaign map. The English and Ukrainian previews introduce VIP escorts, air assaults, air defense zones and the skills unlocked after DLC mission 3.

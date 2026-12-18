@@ -50,6 +50,7 @@ export const AUDIO_FILES = [
     SOUND_KEYS.ROCKET_LAUNCH,
     SOUND_KEYS.FIRE_LAUNCH,
     SOUND_KEYS.MISSILE_LAUNCH,
+    SOUND_KEYS.F16_LAUNCH,
     SOUND_KEYS.MISSILE_2_LAUNCH,
     SOUND_KEYS.EXPLOSION_SMALL,
     SOUND_KEYS.WINGS,
@@ -186,7 +187,7 @@ export const WEAPONS = {
 
 export const ASSAULT = {
     minGroup: 4, maxGroup: 8, wavesPerBreak: 5, missileLimit: 10,
-    damageScale: 0.48, musicVolume: 0.085, helicopterWidth: 225, tracerSpeed: 1180,
+    damageScale: 0.48, musicVolume: 0.24, helicopterWidth: 225, tracerSpeed: 1180,
     burstSize: 4, missileSpeed: 780, turnRate: 2.3, attackAdvance: 135,
     jetEntrySpeed: 650, helicopterEntrySpeed: 290, entryGap: 150, rowOffset: 38,
     launchClearance: 24, formationSpacing: 0.125, followFraction: 0.2,
@@ -210,7 +211,7 @@ export const F16_SUPPORT = {
     attackAdvance: 108,
     weapon: {
         ...WEAPONS.MISSILE, velocity: 550, maxSpeed: 550, origin: { x: 1 }, scale: 0.25,
-        allied: true,
+        allied: true, sound: SOUND_KEYS.F16_LAUNCH,
         particlesSetting: { ...MISSILE_EXHAUST, tint: [0x8fffc5, 0x2cccb7] },
     },
 };
@@ -682,7 +683,7 @@ export const DLC_LEVELS = [
         index: 8,
         difficultyLevel: 12,
         enemies: 350,
-        assault: { jets: 2, zoom: 0.7, limit: 15, radioScene: 12 },
+        assault: { jets: 2, zoom: 0.7, limit: 15, pilotBriefing: { scene: 12, after: 3 } },
         enemiesDelay: TIMING.ASSAULT.waveMs,
         velocity: 4,
         helicopter: {
@@ -763,7 +764,7 @@ export const DLC_LEVELS = [
         index: 14,
         difficultyLevel: 15,
         enemies: 500,
-        assault: { jets: 4, zoom: 0.65, limit: 18, radioScene: 14 },
+        assault: { jets: 4, zoom: 0.65, limit: 18, pilotBriefing: { scene: 14, after: 3 } },
         enemiesDelay: TIMING.ASSAULT.waveMs,
         velocity: 4,
         helicopter: {

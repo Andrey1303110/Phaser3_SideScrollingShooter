@@ -60,7 +60,7 @@ export class DialogBoxController {
     /**
      * @param {number|string} level Dialogue identifier from dialogueCatalog.json.
      */
-    async flowShow(level) {
+    async flowShow(level, pilots) {
         const script = this._scene.cache.json.get(resourceKey.dialogues(level));
         if (!script?.length) {
             return false;
@@ -70,20 +70,27 @@ export class DialogBoxController {
         for (const [index, line] of script.entries()) {
             if (line.f16After !== undefined) continue;
             if (line.withoutF16 && this._scene.model.hasF16Support) continue;
-            lines.push([index, line]);
+            lines.push([level, index, line]);
+            // Daybreak supplies the pilots even without the campaign upgrade.
+            if (pilots?.after === index) {
+                const exchange = this._scene.cache.json.get(resourceKey.dialogues(pilots.scene));
+                for (const [voiceIndex, pilot] of exchange.entries()) {
+                    if (pilot.f16After !== undefined) lines.push([pilots.scene, voiceIndex, pilot]);
+                }
+            }
             if (this._scene.model.hasF16Support) {
                 for (const [voiceIndex, pilot] of script.entries()) {
-                    if (pilot.f16After === index) lines.push([voiceIndex, pilot]);
+                    if (pilot.f16After === index) lines.push([level, voiceIndex, pilot]);
                 }
             }
         }
         
         await this._toggleShowingBg(true);
         try {
-            for (const [position, [index, dialogData]] of lines.entries()) {
+            for (const [position, [sceneId, index, dialogData]] of lines.entries()) {
                 const dialogBox = new DialogBox(this._scene, dialogData, this._speakers[dialogData.image]);
                 try {
-                    const finished = await this._playLine(dialogBox, level, index, dialogData);
+                    const finished = await this._playLine(dialogBox, sceneId, index, dialogData);
                     const exit = dialogBox.showExit();
                     if (finished && position < lines.length - 1) {
                         await Promise.all([exit, delayInMSec(this._scene, NEXT_LINE_DELAY)]);

@@ -1,6 +1,6 @@
 import { RENDER_SCALE, battleBounds as screenData } from '../viewport';
 import { TIMING } from '../timing';
-import { LIFECYCLE_EVENTS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
+import { LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
 import { delayInMSec } from '../Utils';
 import { WEAPONS } from '../constants';
 import { MovableObject } from './MovableObject'
@@ -223,12 +223,19 @@ export class Fire extends MovableObject {
         this.body.setVelocityX(sourceVelocity);
         this.body.setMaxSpeed(Math.abs(maxSpeed));
 
-        if (this._weaponTexture !== WEAPONS.FIRE.texture) {
+        this._f16Launch = sound === SOUND_KEYS.F16_LAUNCH;
+        if (!this._f16Launch && this._weaponTexture !== WEAPONS.FIRE.texture) {
             this._projectileSound = this.scene.sound.add(sound, { volume: this.scene.info.assault ? 0.19 : 0.44 });
         }
     }
 
     _playLaunchSound() {
+        // A synchronized salvo shares one launch sound across the wing.
+        if (this._f16Launch) {
+            const launch = this.scene.sounds.f16Launch;
+            if (!launch.isPlaying) launch.play();
+            return;
+        }
         if (this._projectileSound) this._projectileSound.play();
         else this.scene.playFireSound();
     }
