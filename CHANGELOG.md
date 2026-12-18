@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.0
+
+- Add a permanent pair of allied F-16s for 50 crystals, available from campaign mission 12. They fly autonomously in missions 12–15, intercept missiles, attack aircraft and adapt their formation, thrust and pitch to the dragon's movement.
+- Introduce Falcon and Breeze in conditional campaign briefings with English and Ukrainian voiceovers.
+- Refine campaign and DLC encounter pacing, missile behavior and enemy category labels. Make MiG-31 exclusive to DLC missions and remove Ka-50 from DLC encounters.
+- Add aimed two-missile salvos for Su-47 and Su-57 with distinctive missile art.
+- Redraw DLC skill icons, improve skill-tree layout and unlock the fourth skill after completing DLC mission 3.
+
 ## 2.7.1
 
 - Reduce the size of Standard and HD images while keeping their formats and dimensions.

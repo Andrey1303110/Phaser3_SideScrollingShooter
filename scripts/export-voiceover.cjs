@@ -6,6 +6,8 @@ const root = path.resolve(__dirname, '..');
 // Voice assignments come from the recording scripts, not legacy campaign metadata.
 const voices = {
     eng: {
+        falcon: 'Charlie',
+        breeze: 'Roger',
         president: 'darian',
         chief_commander: 'finley',
         commander: 'edward',
@@ -14,6 +16,8 @@ const voices = {
         marta: 'Khadija',
     },
     ukr: {
+        falcon: 'Serhii',
+        breeze: 'Denys',
         president: 'drapei',
         chief_commander: 'skrypchenko',
         commander: 'Anton',

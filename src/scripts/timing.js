@@ -32,6 +32,15 @@ export const TIMING = Object.freeze({
         SPAWN_INTERVAL_MAX_PERCENT: 150,
         PERCENT_TO_RATIO: 0.01,
     }),
+    F16_SUPPORT: Object.freeze({
+        formationDelayMs: 420,
+        wingmanDelayMs: 100,
+        pitchResponseMs: 145,
+        scanIntervalMs: 180,
+        attackSetupMs: 270,
+        interceptReloadMs: 3000,
+        attackReloadMs: 4200,
+    }),
     ENEMY: Object.freeze({
         RELOAD_INTERVAL_MIN_PERCENT: 70,
         RELOAD_INTERVAL_MAX_PERCENT: 130,
@@ -42,6 +51,7 @@ export const TIMING = Object.freeze({
         CLIMB_CHECK_MAX_MS: 2100,
         ALTITUDE_ABORT_EASE_MS: 85,
         ALTITUDE_SETTLE_MS: 500,
+        FIGHTER_BURST_DELAY_MS: 500,
     }),
     FIRE: Object.freeze({
         OFFSCREEN_SOUND_FADE_MS: 260,

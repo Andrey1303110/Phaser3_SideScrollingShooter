@@ -28,5 +28,19 @@
         "voice": "Deitrich",
         "language": "uk",
         "text": "Зрозумів. Повернемось — подзвонимо разом."
+    },
+    {
+        "image": "breeze",
+        "voice": "Denys",
+        "language": "uk",
+        "f16After": 1,
+        "text": "Бондаренку, я теж залишив світло на кухні. Син тепер без мене не лягає."
+    },
+    {
+        "image": "falcon",
+        "voice": "Serhii",
+        "language": "uk",
+        "f16After": 1,
+        "text": "Тоді після посадки подзвони йому першим. Я нагадаю."
     }
 ]

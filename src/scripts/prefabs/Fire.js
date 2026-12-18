@@ -10,6 +10,7 @@ import { steerAngle } from '../dlcEnemies';
 import { prepareHomingMissileTexture } from './homingMissileArt';
 import { prepareGroundMissileTexture } from './groundMissileArt';
 import { GroundMissileFlight } from './GroundMissileFlight';
+import { prepareFighterBurstMissile } from './fighterBurstMissileArt';
 
 export class Fire extends MovableObject {
     static generate(scene, source, options, spare) {
@@ -31,11 +32,17 @@ export class Fire extends MovableObject {
             Object.assign(data, dragonMouth(source), { emissionDepth: source.depth - 0.1 });
         }
 
+        if (options?.aimPoint) {
+            prepareFighterBurstMissile(scene.textures);
+            data.interceptTexture = data.texture;
+            data.texture = TEXTURE_KEYS.FIGHTER_BURST_MISSILE;
+            data.particlesSetting = { ...data.particlesSetting, tint: [0xa4fbff, 0x269aff] };
+        }
         if (spare) return spare._reuse(data, options);
         return new Fire(data, options);
     }
 
-    constructor(data, { direction = 0, targets = 1 } = {}) {
+    constructor(data, { direction = 0, targets = 1, aimPoint } = {}) {
         if (data.homing) {
             prepareHomingMissileTexture(data.scene.textures);
             data = { ...data, frame: 'lit' };
@@ -50,6 +57,7 @@ export class Fire extends MovableObject {
         this.setAlpha(this._coreAlpha);
         this.homing = data.homing;
         this.attackTarget = data.attackTarget;
+        this._aimPoint = aimPoint;
         if (this.attackTarget) {
             this.setTint(0xffa46c);
         }
@@ -145,8 +153,9 @@ export class Fire extends MovableObject {
         if (this._spreadDirection !== 1) {
             this._playLaunchSound();
         }
-        if (this.attackTarget?.active) {
-            this._launchTowardTarget(this.attackTarget.body.center);
+        const aimPoint = this._aimPoint ?? (this.attackTarget?.active ? this.attackTarget.body.center : null);
+        if (aimPoint) {
+            this._launchTowardTarget(aimPoint);
             this._addMissileTrail();
             return;
         }
@@ -242,6 +251,7 @@ export class Fire extends MovableObject {
         const acceleration = Math.abs(this.acceleration);
         this.body.setVelocity(dx * speed, dy * speed);
         this.body.setAcceleration(dx * acceleration, dy * acceleration);
+        if (this._aimPoint) this.body.setMaxSpeed(Math.abs(this.maxSpeed));
         this.rotation = heading - Math.PI;
     }
 
@@ -298,7 +308,7 @@ export class Fire extends MovableObject {
         this._missileFlame = this.scene.add.graphics().setDepth(depth);
         if (!this.groundFlight) {
             this._missileFlame.fillStyle(this._particleSettings.tint[0], 0.46).fillEllipse(6, 0, 17, 6);
-            this._missileFlame.fillStyle(0xfff6d4, 0.96).fillTriangle(-1, -1.7, 13, 0, -1, 1.7);
+            this._missileFlame.fillStyle(this._weaponTexture === TEXTURE_KEYS.FIGHTER_BURST_MISSILE ? 0xa4fbff : 0xfff6d4, 0.96).fillTriangle(-1, -1.7, 13, 0, -1, 1.7);
         }
         this.scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this._updateMissileNozzle, this);
         this._updateMissileNozzle();

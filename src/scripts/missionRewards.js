@@ -61,7 +61,7 @@ function evaluate([key, n], total, s) {
         case 'hp': return { done: s.hp >= n / 100, progress: hp };
         case 'perfect': return { done: !s.damage, progress: s.damage ? '×' : '✓' };
         case 'avoid': return { done: !s.collisions, progress: String(s.collisions) };
-        case 'limit': return { done: s.hits <= n, progress: String(s.hits) };
+        case 'limit': return { done: s.hits <= n, progress: String(s.hits), actual: s.hits };
         case 'contact':
         case 'survive': {
             const result = count(key === 'contact' ? s.collisions : s.hits, n ?? 1);

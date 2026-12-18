@@ -28,5 +28,19 @@
         "voice": "George",
         "language": "en",
         "text": "Understood. When we get back, let’s make that call together."
+    },
+    {
+        "image": "breeze",
+        "voice": "Roger",
+        "language": "en",
+        "f16After": 1,
+        "text": "Bondarenko, I left the kitchen light on too. My son stays up until I get home."
+    },
+    {
+        "image": "falcon",
+        "voice": "Charlie",
+        "language": "en",
+        "f16After": 1,
+        "text": "Then call him first when we land. I’ll remind you."
     }
 ]

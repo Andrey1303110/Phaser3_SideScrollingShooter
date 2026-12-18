@@ -40,5 +40,19 @@
         "voice": "Deitrich",
         "language": "uk",
         "text": "Прийняв. Ну що, друже? Останній виліт. А потім — додому."
+    },
+    {
+        "image": "breeze",
+        "voice": "Denys",
+        "language": "uk",
+        "f16After": 5,
+        "text": "Соколе, пам’ятаєш, як ми вперше стали поруч із ним над Запоріжжям?"
+    },
+    {
+        "image": "falcon",
+        "voice": "Serhii",
+        "language": "uk",
+        "f16After": 5,
+        "text": "Ще б пак. Драконе, цього разу веди нас додому."
     }
 ]

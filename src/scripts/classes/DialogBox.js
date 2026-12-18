@@ -1,4 +1,5 @@
 import { TIMING } from '../timing';
+import { TEXTURE_KEYS } from '../identifiers';
 import { tweenPromise } from '../Utils';
 import { UI, uiText, createButton } from '../ui';
 import { getUiLayout } from '../uiConfig';
@@ -6,7 +7,7 @@ import { DEPTH_LAYERS } from '../constants';
 import { onViewportResize, screenData } from '../viewport';
 
 export class DialogBox extends Phaser.GameObjects.Container {
-    constructor(scene, { image, text }, [name, role] = ['', '']) {
+    constructor(scene, { image, text, f16After }, [name, role] = ['', '']) {
         super(scene);
         scene.add.existing(this);
         this.setDepth(DEPTH_LAYERS.DIALOGUES);
@@ -19,7 +20,8 @@ export class DialogBox extends Phaser.GameObjects.Container {
         const language = scene.model.lang;
         this._style = getUiLayout('dialogue', language);
         const { speaker, body, skip } = this._style;
-        this._person = scene.add.image(0, 0, image).setOrigin(0.5, 1);
+        this._pilot = f16After !== undefined;
+        this._person = scene.add.image(0, 0, this._pilot ? TEXTURE_KEYS.ALLIED_F16 : image).setOrigin(0.5, 1);
         this._name = scene.add.text(0, 0, name, uiText(speaker.nameFontSize, UI.colors.accent, language));
         this._role = scene.add.text(0, 0, role, uiText(speaker.roleFontSize, UI.colors.muted, language));
         this._text = scene.add.text(0, 0, text, { ...uiText(body.fontSize, UI.colors.text, language), lineSpacing: body.lineSpacing });
@@ -60,6 +62,10 @@ export class DialogBox extends Phaser.GameObjects.Container {
         const portraitDisplaySize = Math.round(portraitSize * portrait.scale);
         this._person.setDisplaySize(portraitDisplaySize, portraitDisplaySize)
             .setPosition(portraitX + portraitSize / 2, portraitY + portraitSize + portrait.offsetY);
+        if (this._pilot) {
+            this._person.setOrigin(0.5).setScale(portraitSize / this._person.width);
+            this._person.y = portraitY + portraitSize / 2;
+        }
         this._name.setPosition(nameX, nameY);
         this._role.setPosition(nameX, nameY + this._name.height + speaker.roleGap);
         this._skipButton.setPosition(skipLeft + skip.width / 2, skip.top + skip.height / 2);

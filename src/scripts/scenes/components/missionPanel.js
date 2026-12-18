@@ -7,10 +7,13 @@ import { countRewards, earnedMask, missionGoals } from '../../missionRewards';
 
 export function rewardRows(scene, parent, index, x, y, width, added = 0, stats) {
     const { model } = scene;
+    const words = getSceneTexts(scene, SCENE_NAMES.GAME);
     const mask = model.missionMask(index);
-    const rows = [getSceneTexts(scene, SCENE_NAMES.GAME).RESULT_WIN_GOAL];
+    const rows = [words.RESULT_WIN_GOAL];
     for (const goal of missionGoals(index, model.lang, stats)) {
-        rows.push(stats && !['✓', '×'].includes(goal.progress) ? goal.text + '   ' + goal.progress : goal.text);
+        const progress = goal.actual === undefined
+            ? goal.progress : words.RESULT_GOAL_ACTUAL.replace('{n}', goal.actual);
+        rows.push(stats && !['✓', '×'].includes(progress) ? goal.text + '   ·   ' + progress : goal.text);
     }
     let offset = 0;
     rows.forEach((text, i) => {
@@ -25,9 +28,11 @@ export function rewardRows(scene, parent, index, x, y, width, added = 0, stats) 
         const gem = createCrystal(scene, x + 14, y + offset + h / 2, 30);
         if (!earned) gem.stop().setTint(0x8b989e).setAlpha(0.5);
         if (stats) {
+            gem.setAlpha(0);
+            label.setAlpha(0);
             const delay = TIMING.MISSION_RESULT.REWARDS_START_MS + TIMING.MISSION_RESULT.REWARDS_STAGGER_MS * i;
             scene.tweens.add({
-                targets: [gem, label], alpha: { from: 0, to: target => target === gem && !earned ? 0.5 : 1 },
+                targets: [gem, label], alpha: { to: target => target === gem && !earned ? 0.5 : 1 },
                 duration: TIMING.MISSION_RESULT.REWARD_FADE_MS, delay, ease: 'Sine.Out',
             });
             if (added & bit) scene.tweens.add({ targets: gem, scale: { from: 0, to: gem.scale },
@@ -44,10 +49,10 @@ export function resultSummary(scene) {
     const words = getSceneTexts(scene, SCENE_NAMES.GAME);
     const root = scene.add.container();
     const line = (y, text, color, size = 24) => {
-        const label = scene.add.text(0, y, text, uiText(size, color)).setOrigin(0.5);
+        const label = scene.add.text(0, y, text, uiText(size, color)).setOrigin(0.5).setAlpha(0);
         label.setScale(Math.min(1, 600 / label.width));
         root.add(label);
-        scene.tweens.add({ targets: label, alpha: { from: 0, to: 1 }, duration: TIMING.MISSION_RESULT.STAT_FADE_MS,
+        scene.tweens.add({ targets: label, alpha: 1, duration: TIMING.MISSION_RESULT.STAT_FADE_MS,
             delay: TIMING.MISSION_RESULT.STATS_START_MS + (root.length - 1) * TIMING.MISSION_RESULT.STATS_STAGGER_MS,
             ease: 'Sine.Out' });
         return label;

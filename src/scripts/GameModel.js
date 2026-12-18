@@ -2,8 +2,8 @@ import { countRewards } from './missionRewards';
 import languageCatalog from '../assets/texts/languages.json';
 import { STORAGE_KEYS, STORAGE_PREFIXES } from './identifiers';
 import { StorageService } from "./StorageService";
-import { CAMPAIGN_LEVELS, DLC_LEVELS, DRAGON_EVOLUTION, LEVEL_HI_SCORES_SEPARATOR, LEVEL_REQUIRED_SCORE, LEVEL_REQUIRED_SCORE_MULTIPLIER, MOVEMENT_CONTROL_MODES, PLAYER, UPGRADE_MULTIPLIER, WEAPONS } from "./constants";
-import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS, DLC_SKILL_TIER } from './campaignSkills';
+import { CAMPAIGN_LEVELS, DLC_LEVELS, DRAGON_EVOLUTION, F16_SUPPORT, LEVEL_HI_SCORES_SEPARATOR, LEVEL_REQUIRED_SCORE, LEVEL_REQUIRED_SCORE_MULTIPLIER, MOVEMENT_CONTROL_MODES, PLAYER, UPGRADE_MULTIPLIER, WEAPONS } from "./constants";
+import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS, DLC_SKILL_MISSION, DLC_SKILL_TIER } from './campaignSkills';
 import { ACHIEVEMENTS, AchievementBook } from './achievements';
 import { VoicesProgress } from './VoicesProgress';
 
@@ -96,6 +96,7 @@ export class GameModel {
         }
         const balance = typeof wallet === 'number' ? wallet : wallet?.balance;
         this.money = Number.isSafeInteger(balance) && balance >= 0 ? balance : 0;
+        this._hasF16Support = wallet?.f16Support === true;
         const claimed = Array.isArray(wallet?.claimed) ? wallet.claimed : [];
         this.claimedAchievements = new Set(ACHIEVEMENTS.map(entry => entry.id).filter(id => claimed.includes(id)));
         if (this.claimedAchievements.size && !wallet.tieredRewards) {
@@ -136,6 +137,23 @@ export class GameModel {
         this.achievements.refresh({ notify: false, saveCounts: true });
     }
   
+    get hasF16Support() {
+        return this._hasF16Support;
+    }
+
+    get isF16SupportUnlocked() {
+        return this.currentLevelScene >= F16_SUPPORT.firstMission;
+    }
+
+    buyF16Support() {
+        if (this.hasF16Support || !this.isF16SupportUnlocked || this.money < F16_SUPPORT.price) {
+            return false;
+        }
+        this._hasF16Support = true;
+        this.setMoney(this.money - F16_SUPPORT.price);
+        return true;
+    }
+
     initMoney() {
         this.setMoney(0);
     }
@@ -156,7 +174,7 @@ export class GameModel {
     setMoney(value) {
         this.money = Math.min(Number.MAX_SAFE_INTEGER, value);
         StorageService.set(STORAGE_KEYS.MONEY, JSON.stringify({
-            balance: this.money, claimed: [...this.claimedAchievements], tieredRewards: true,
+            balance: this.money, claimed: [...this.claimedAchievements], tieredRewards: true, f16Support: this.hasF16Support,
         }));
     }
   
@@ -211,8 +229,12 @@ export class GameModel {
         return this._campaignSkillBranch;
     }
 
+    get showsDlcCampaignSkills() {
+        return this.canFlyVoices(1) && (this.voices.mapRevealed || this.voices.mission > 1);
+    }
+
     get campaignSkillTier() {
-        if (this.canFlyVoices(1) && (this.voices.mapRevealed || this.voices.mission > 1)) {
+        if (this.showsDlcCampaignSkills && this.voices.mission > DLC_SKILL_MISSION) {
             return DLC_SKILL_TIER;
         }
         return CAMPAIGN_SKILL_MISSIONS.filter(mission => this.currentLevelScene > mission).length;
@@ -311,10 +333,12 @@ export class GameModel {
     }
 
     finishVoices(mission, score, kills) {
-        if (this.canFlyVoices(mission)) {
-            this.voices.finish(mission, score, kills);
-            this.achievements.refresh();
-        }
+        if (!this.canFlyVoices(mission)) return 0;
+        const reward = mission === this.voices.mission ? 1 : 0;
+        this.voices.finish(mission, score, kills);
+        if (reward) this.setMoney(this.money + reward);
+        this.achievements.refresh();
+        return reward;
     }
 
     increaseSceneLevel() {
@@ -402,6 +426,7 @@ export class GameModel {
         StorageService.set(STORAGE_KEYS.CAMPAIGN_SKILL_BRANCH, '');
         StorageService.set(STORAGE_KEYS.CAMPAIGN_EXPERIENCE_BONUS, 0);
         this.claimedAchievements.clear();
+        this._hasF16Support = false;
         this.initMoney();
         for (const level of CAMPAIGN_LEVELS) {
             StorageService.remove(STORAGE_PREFIXES.MISSION_REMAINING + level.index);

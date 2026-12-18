@@ -13,6 +13,8 @@ const MAP_HEIGHT = VIEW_HEIGHT - 86;
 const MAP_TOP = 152;
 const MAP_BOTTOM_MARGIN = 86;
 const EPISODE_BUTTON_HEIGHT = 72;
+const BORDER_ART_WIDTH = 639;
+const BORDER_ART_HEIGHT = 424;
 const ukrainePoints = ukraineOutline.flat();
 const ukraineWest = Math.min(...ukrainePoints.map(([lon]) => lon));
 const ukraineEast = Math.max(...ukrainePoints.map(([lon]) => lon));
@@ -93,7 +95,7 @@ export class VoicesMap extends Phaser.GameObjects.Container {
         const west = project([ukraineWest, ukraineMidLatitude]);
         const east = project([ukraineEast, ukraineMidLatitude]);
         const map = this._ukraineMap = this.scene.add.image((west.x + east.x) / 2, west.y, TEXTURE_KEYS.MAP);
-        map.setScale((east.x - west.x) / map.width).setTint(0x8cbaad).setAlpha(0.9);
+        map.setScale((east.x - west.x) / map.width).setTint(0x8cbaad);
         this._drawCountryOutline(shape, map, project);
         this.add(map);
         for (const levels of campaignMissionGroups) {
@@ -110,7 +112,10 @@ export class VoicesMap extends Phaser.GameObjects.Container {
         // The shared land border follows the alpha edge of the campaign map artwork.
         const left = map.x - map.displayWidth / 2;
         const top = map.y - map.displayHeight / 2;
-        const seam = points.map(([x, y]) => ({ x: left + x * map.scaleX, y: top + y * map.scaleY }));
+        const seam = points.map(([x, y]) => ({
+            x: left + x / BORDER_ART_WIDTH * map.displayWidth,
+            y: top + y / BORDER_ART_HEIGHT * map.displayHeight,
+        }));
         for (const ring of outline) {
             const path = ring.map(project);
             const start = ring.findIndex(point => matches(point, south));

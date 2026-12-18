@@ -10,10 +10,11 @@ import { INPUT_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifier
 import { Player } from '../prefabs/Player';
 import { Enemies } from '../prefabs/Enemies';
 import { Boom } from '../prefabs/Boom';
-import { AIRCRAFT_COLLISION, SCENE_NAMES, DEPTH_LAYERS, EVENTS, LEVEL_SCORE_MULTIPLIER, WEAPONS, ENEMIES, LEVEL_HI_SCORES_SEPARATOR, GAME_ACTOR_SCALE_MULTIPLIER, JOYSTICK_GAP, JOYSTICK_RADIUS } from '../constants';
+import { AIRCRAFT_COLLISION, SCENE_NAMES, DEPTH_LAYERS, EVENTS, F16_SUPPORT, LEVEL_SCORE_MULTIPLIER, WEAPONS, ENEMIES, LEVEL_HI_SCORES_SEPARATOR, GAME_ACTOR_SCALE_MULTIPLIER, JOYSTICK_GAP, JOYSTICK_RADIUS } from '../constants';
 import { BattleBackground, preloadBattleBackground, selectBattleBackground } from './components/BattleBackground';
 import { BattleSkills } from './components/BattleSkills';
 import { BattleEscort } from './components/BattleEscort';
+import { BattleF16Support } from './components/BattleF16Support';
 import { BattleAirDefense } from './components/BattleAirDefense';
 import { BattleControls } from './components/BattleControls';
 import { MoscowVictory } from './components/MoscowVictory';
@@ -121,6 +122,9 @@ export class GameScene extends CommonScene {
             this._player.constrainMovement();
         }
         this._enemies = new Enemies(this, this._escort?.aircraft);
+        this._f16Support = this.isCampaign && this.model.hasF16Support
+            && this.info.index >= F16_SUPPORT.firstMission && this.info.index <= F16_SUPPORT.lastMission
+            ? new BattleF16Support(this, this._enemies) : null;
         this._groundMissileTargetMarks = this.add.graphics().setDepth(this._player.depth + 0.02).setVisible(false);
         this._groundMissileMarkAges = new WeakMap();
         if (this.info.airDefenseRun) {
@@ -175,6 +179,7 @@ export class GameScene extends CommonScene {
         this._updateHealthBarPosition();
         this._updateGroundMissileTargetMarks(delta);
         this.skills.update();
+        this._f16Support?.update(time, delta);
         if (this._escort) {
             const seconds = this._escort.secondsLeft;
             this._escort.update(delta);
@@ -384,6 +389,20 @@ export class GameScene extends CommonScene {
             };
             this._overlaps.push(this.physics.add.overlap(vip, this._enemies.fires, hit),
                 this.physics.add.overlap(vip, this._enemies, hit, isPursuingDrone));
+        }
+        if (this._f16Support) {
+            const { fires, aircraft } = this._f16Support;
+            this._overlaps.push(this._createOverlap(fires, this._enemies),
+                this._createOverlap(fires, this._enemies.fires),
+                this.physics.add.overlap(aircraft, this._enemies.fires, (jet, missile) => {
+                    if (this._roundEnding || !jet.active || !missile.active || missile.groundFlight?.misses) return;
+                    jet.supportHealth -= missile.damage;
+                    this._destroyTarget(missile);
+                    if (jet.supportHealth <= 0) {
+                        Boom.generate(this, jet.x, jet.y);
+                        jet.destroy();
+                    }
+                }));
         }
         const world = this.physics.world;
         const worldStep = Phaser.Physics.Arcade.Events.WORLD_STEP;
@@ -737,6 +756,7 @@ export class GameScene extends CommonScene {
         this._fadeMoscowAnthem(isWin);
         this._removeOverlaps();
         this._escort?.stop();
+        this._f16Support?.stop();
         if (this._airDefenseRun) {
             this._updateAirDefenseHud();
             this._airDefenseRun.stop();
@@ -878,7 +898,7 @@ export class GameScene extends CommonScene {
                 label.text = this._getText('AIR_DEFENSE_WIN');
                 this._currentScore = Math.ceil(this.player.currentHealth / this.player.maxHealth * 100);
             }
-            this.model.finishVoices(this.info.index, this._currentScore, this._aircraftShotDown);
+            this.stats.added = this.model.finishVoices(this.info.index, this._currentScore, this._aircraftShotDown);
             return;
         }
         this.model.achievements.recordVictory(this._player.currentHealth, this._player.maxHealth);

@@ -72,6 +72,8 @@ export class PreloadScene extends CommonScene {
         this.load.image(TEXTURE_KEYS.VICTORY_BG, SPRITES + "victory_bg.jpg");
         this.load.image(TEXTURE_KEYS.SKILL_PREVIEW_BG, SPRITES + 'skill_preview_bg.png');
         this.load.image(TEXTURE_KEYS.SKILL_ICONS, SPRITES + 'skill_icons.png');
+        this.load.image(TEXTURE_KEYS.DLC_SKILL_ICONS, SPRITES + 'dlc_skill_icons.png');
+        this.load.image(TEXTURE_KEYS.ALLIED_F16, SPRITES + 'allied_f16.png');
         this.load.image(TEXTURE_KEYS.VIP_HELICOPTER, SPRITES + 'vip_helicopter.png');
         this._assetLoadReport.expect(SPRITES + 'vip_helicopter.png', () => this.textures.exists(TEXTURE_KEYS.VIP_HELICOPTER));
         // Only city badges need permanent access to a campaign background.

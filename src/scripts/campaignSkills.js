@@ -1,4 +1,5 @@
 export const CAMPAIGN_SKILL_MISSIONS = [3, 6, 9];
+export const DLC_SKILL_MISSION = 3;
 export const DLC_SKILL_TIER = CAMPAIGN_SKILL_MISSIONS.length + 1;
 
 export const BRANCH = Object.freeze({

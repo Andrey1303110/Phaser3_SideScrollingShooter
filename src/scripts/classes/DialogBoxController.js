@@ -61,19 +61,31 @@ export class DialogBoxController {
      * @param {number|string} level Dialogue identifier from dialogueCatalog.json.
      */
     async flowShow(level) {
-        const lines = this._scene.cache.json.get(resourceKey.dialogues(level));
-        if (!lines?.length) {
+        const script = this._scene.cache.json.get(resourceKey.dialogues(level));
+        if (!script?.length) {
             return false;
+        }
+        // Keep the original audio indices when inserting optional pilot exchanges.
+        const lines = [];
+        for (const [index, line] of script.entries()) {
+            if (line.f16After !== undefined) continue;
+            if (line.withoutF16 && this._scene.model.hasF16Support) continue;
+            lines.push([index, line]);
+            if (this._scene.model.hasF16Support) {
+                for (const [voiceIndex, pilot] of script.entries()) {
+                    if (pilot.f16After === index) lines.push([voiceIndex, pilot]);
+                }
+            }
         }
         
         await this._toggleShowingBg(true);
         try {
-            for (const [index, dialogData] of lines.entries()) {
+            for (const [position, [index, dialogData]] of lines.entries()) {
                 const dialogBox = new DialogBox(this._scene, dialogData, this._speakers[dialogData.image]);
                 try {
                     const finished = await this._playLine(dialogBox, level, index, dialogData);
                     const exit = dialogBox.showExit();
-                    if (finished && index < lines.length - 1) {
+                    if (finished && position < lines.length - 1) {
                         await Promise.all([exit, delayInMSec(this._scene, NEXT_LINE_DELAY)]);
                     } else {
                         await exit;

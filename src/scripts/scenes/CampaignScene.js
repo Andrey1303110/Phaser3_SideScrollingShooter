@@ -492,8 +492,11 @@ export class CampaignScene extends CommonScene {
         const { index, isDlc, difficultyLevel = index } = level;
         if (isDlc) {
             const { counts, escortAttacks } = getDlcEncounter(level);
-            const types = new Set([...counts.keys(), ...escortAttacks]);
-            return [...types].map(type => this._getText(TEXT_KEYS.TYPE_ + type));
+            const categories = new Set([...counts.keys(), ...escortAttacks]
+                .map(type => ENEMIES[type].category));
+            return ['helicopter', 'drone', 'jet', 'strategic_jet']
+                .filter(category => categories.has(category))
+                .map(category => this._getText(TEXT_KEYS.TYPE_ + (category === 'drone' ? 'FPV' : category.toUpperCase())));
         }
         const types = Object.keys(ENEMIES).filter(type => !ENEMIES[type].dlcOnly && ENEMIES[type].entryLevel <= difficultyLevel);
         return types.map(type => this._getText(TEXT_KEYS.TYPE_ + type));

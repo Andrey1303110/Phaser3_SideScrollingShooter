@@ -22,5 +22,19 @@
         "voice": "Daniel",
         "language": "en",
         "text": "I remember. You were asking how to get him to listen. You could teach me a thing or two now. Get back from Luhansk, and then we’ll talk about Crimea."
+    },
+    {
+        "image": "falcon",
+        "voice": "Charlie",
+        "language": "en",
+        "f16After": 2,
+        "text": "Breeze, did you see that? He dipped his wing before we even turned."
+    },
+    {
+        "image": "breeze",
+        "voice": "Roger",
+        "language": "en",
+        "f16After": 2,
+        "text": "I did. I think he’s taught us how to fly in formation, too."
     }
 ]

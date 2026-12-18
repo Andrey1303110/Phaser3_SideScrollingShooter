@@ -40,5 +40,19 @@
         "voice": "George",
         "language": "en",
         "text": "Understood. Well, my friend? One last sortie. Then home."
+    },
+    {
+        "image": "breeze",
+        "voice": "Roger",
+        "language": "en",
+        "f16After": 5,
+        "text": "Falcon, remember the first time we flew beside him over Zaporizhzhia?"
+    },
+    {
+        "image": "falcon",
+        "voice": "Charlie",
+        "language": "en",
+        "f16After": 5,
+        "text": "How could I forget? Dragon, take us home this time."
     }
 ]

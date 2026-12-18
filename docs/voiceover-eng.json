@@ -1,4 +1,56 @@
 {
+  "falcon": [
+    {
+      "scene": 12,
+      "index": 4,
+      "language": "en",
+      "text": "Dragon, this is Falcon. Breeze and I are on either side of you. Can you see us?"
+    },
+    {
+      "scene": 13,
+      "index": 6,
+      "language": "en",
+      "text": "Then call him first when we land. I’ll remind you."
+    },
+    {
+      "scene": 14,
+      "index": 4,
+      "language": "en",
+      "text": "Breeze, did you see that? He dipped his wing before we even turned."
+    },
+    {
+      "scene": 15,
+      "index": 8,
+      "language": "en",
+      "text": "How could I forget? Dragon, take us home this time."
+    }
+  ],
+  "breeze": [
+    {
+      "scene": 12,
+      "index": 5,
+      "language": "en",
+      "text": "Falcon, he just winked at me. I think he sees us."
+    },
+    {
+      "scene": 13,
+      "index": 5,
+      "language": "en",
+      "text": "Bondarenko, I left the kitchen light on too. My son stays up until I get home."
+    },
+    {
+      "scene": 14,
+      "index": 5,
+      "language": "en",
+      "text": "I did. I think he’s taught us how to fly in formation, too."
+    },
+    {
+      "scene": 15,
+      "index": 7,
+      "language": "en",
+      "text": "Falcon, remember the first time we flew beside him over Zaporizhzhia?"
+    }
+  ],
   "president": [
     {
       "scene": 0,
@@ -223,6 +275,12 @@
       "index": 2,
       "language": "en",
       "text": "You’d better not keep him waiting. Tell him he’s cleared for takeoff. Watch out for enemy air defense missiles. And tell him to look after those wings. You’ve got Kakhovka after Zaporizhzhia."
+    },
+    {
+      "scene": 12,
+      "index": 3,
+      "language": "en",
+      "text": "One more thing. A pair of F-16s is on standby. Arrange their support in the workshop and they’ll fly cover for you from Zaporizhzhia onward."
     },
     {
       "scene": 13,

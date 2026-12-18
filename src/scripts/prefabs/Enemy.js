@@ -1,4 +1,5 @@
 import { TIMING } from '../timing';
+import { LIFECYCLE_EVENTS } from '../identifiers';
 import { screenData } from "../Utils";
 import { AIRCRAFT_COLLISION, CAMPAIGN_LEVELS, CAMPAIGN_WEAPON_LEVELS, DLC_LEVELS, ENEMIES, FIGHTER_MANEUVER, WEAPONS } from "../constants";
 import { MovableObject } from "./MovableObject";
@@ -41,7 +42,6 @@ export class Enemy extends MovableObject {
         this._setInitialData(data);
         this.campaignWeapon = this.scene.isCampaign
             ? CAMPAIGN_WEAPON_LEVELS.findLast(tier => this.scene.info.index >= tier.first) : null;
-        this._setWeapon(data);
         const { index, isDlc } = this.scene.info;
         this.attackTimingScale = data.dlcOnly && isDlc ? dlcAttackTimingScale(index) : 1;
         this.category = data.category ?? 'jet';
@@ -52,6 +52,7 @@ export class Enemy extends MovableObject {
             this.flight = new FpvFlight(this, this.attackTimingScale);
             return;
         }
+        this._setWeapon(data);
         if (this.category === 'helicopter') {
             this._createHelicopterFlight(data);
             return;
@@ -242,7 +243,7 @@ export class Enemy extends MovableObject {
     stopTimer(){
         this._firesActivate = false;
         this.timer?.remove();
-        this._burstTimer?.remove();
+        this._clearBurst();
         this.flight?.stop();
     }
 
@@ -291,6 +292,7 @@ export class Enemy extends MovableObject {
         this._nextClimbCheck = 0;
         this._firesActivate = true;
         this.fires = fires;
+        this.once(LIFECYCLE_EVENTS.DESTROY, () => this._clearBurst());
     }
 
     _setWeapon({ weapon }) {
@@ -305,16 +307,30 @@ export class Enemy extends MovableObject {
         if (!this._firesActivate || !this.active || !this.weapon.texture) {
             return;
         }
-        this.fires.createFire(this);
         if (!this.weapon.burstDelay) {
+            this.fires.createFire(this);
             return;
         }
-        this._burstTimer?.remove();
-        const burstDelay = Math.round(this.weapon.burstDelay * this._missileIntervalScale);
-        this._burstTimer = this.scene.time.delayedCall(burstDelay, () => {
-            if (this.active && this._firesActivate && this.scene.sys.isActive()) {
-                this.fires.createFire(this);
+        const target = this.attackTarget ?? this.scene.player;
+        if (!target?.active || !this.hasEnteredScreen) {
+            return;
+        }
+        this._clearBurst();
+        this._fireBurstMissile(target);
+        this._burstTimer = this.scene.time.delayedCall(this.weapon.burstDelay, () => {
+            this._clearBurst();
+            if (this.active && this._firesActivate && target.active && this.scene.sys.isActive()) {
+                this._fireBurstMissile(target);
             }
         });
+    }
+
+    _fireBurstMissile(target) {
+        const { x, y } = target.body.center;
+        this.fires.createFire(this, { aimPoint: { x, y } });
+    }
+
+    _clearBurst() {
+        this._burstTimer?.remove();
     }
 }

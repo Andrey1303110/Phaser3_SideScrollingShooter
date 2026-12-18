@@ -28,7 +28,6 @@ const SURVIVAL = {
         KA52: 5,
         MI28: 6,
         SU47: 7,
-        MIG31: 8,
         SU57: 9,
     },
 };

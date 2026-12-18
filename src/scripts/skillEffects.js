@@ -97,30 +97,6 @@ export function playLifeDrain(scene, fromX, fromY, player, duration, depth) {
 const STORM_COLORS = { glow: 0x416bff, arc: 0x7bdcff, core: 0xedffff };
 const CHAIN_COLORS = { glow: 0xf68a20, arc: 0xffdb52, core: 0xfff8d7 };
 
-export function drawLightningIcon(graphics, size, storm) {
-    const colors = storm ? STORM_COLORS : CHAIN_COLORS;
-    if (storm) {
-        graphics.lineStyle(size * 0.05, colors.arc, 0.7).strokeCircle(0, 0, size * 0.39);
-        graphics.lineStyle(size * 0.025, colors.glow, 0.9).strokeCircle(0, 0, size * 0.48);
-    } else {
-        graphics.fillStyle(colors.arc, 0.86).fillCircle(-size * 0.36, -size * 0.31, size * 0.055)
-            .fillCircle(size * 0.36, size * 0.27, size * 0.04);
-        graphics.lineStyle(size * 0.035, colors.arc, 0.75).strokePoints([
-            { x: -size * 0.36, y: -size * 0.31 }, { x: -size * 0.2, y: -size * 0.23 },
-            { x: -size * 0.24, y: -size * 0.07 }, { x: 0, y: 0 },
-            { x: size * 0.19, y: size * 0.28 }, { x: size * 0.36, y: size * 0.27 },
-        ], false);
-    }
-    const bolt = [
-        { x: size * 0.09, y: -size * 0.45 }, { x: -size * 0.19, y: size * 0.04 },
-        { x: -size * 0.02, y: size * 0.04 }, { x: -size * 0.1, y: size * 0.44 },
-        { x: size * 0.21, y: -size * 0.1 }, { x: size * 0.035, y: -size * 0.1 },
-    ];
-    graphics.lineStyle(size * 0.08, colors.glow, 0.58).strokePoints(bolt, true);
-    graphics.fillStyle(colors.arc, 1).fillPoints(bolt, true);
-    graphics.lineStyle(size * 0.025, colors.core, 0.92).strokePoints(bolt, true);
-}
-
 export function drawLightning(graphics, { points, radius = 0, highGraphics, progress, scale = 1 }) {
     if (progress < 0 || progress >= 1) {
         return;

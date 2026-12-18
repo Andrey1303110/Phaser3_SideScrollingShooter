@@ -3,7 +3,7 @@ import { createCrystal } from './components/crystal';
 import { StorageService } from '../StorageService';
 import { TIMING } from '../timing';
 import { ANIMATION_KEYS, FRAME_KEYS, LIFECYCLE_EVENTS, STORAGE_KEYS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
-import { DRAGON_EVOLUTION, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
+import { DRAGON_EVOLUTION, F16_SUPPORT, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
 import { CommonScene } from './CommonScene';
 import { delayInMSec, getSceneTexts, screenData } from '../Utils';
 import { UI, createButton } from '../ui';
@@ -143,7 +143,7 @@ export class UpgradeScene extends CommonScene {
         const width = screenData.right - left - 16 * u;
         const gap = (compact ? 4 : 8) * u;
         const bottomSpace = (compact ? 37 : 49) * u;
-        const height = (screenData.bottom - top - bottomSpace - gap * 3) / 4;
+        const height = (screenData.bottom - top - bottomSpace - gap * 4) / 5;
         const iconSize = Math.min(44 * u, height * 0.62);
         const textX = left + 16 * u + iconSize + 10 * u;
         const buttonWidth = Math.min(width * 0.30, 126 * u);
@@ -155,9 +155,48 @@ export class UpgradeScene extends CommonScene {
         Object.entries(STATS).forEach(([key, title], index) => this._renderStatRow(key, title, index, layout));
         this.achievementNoticeSlot = { left: screenData.left + 12 * u, right: left - 12 * u,
             bottom: screenData.bottom - bottomSpace };
-        this._renderDragonPreview(top, left, height * 4 + gap * 3);
+        this._renderF16Support(layout);
+        this._renderDragonPreview(top, left, height * 5 + gap * 4);
         this._renderUpgradeHint();
         this._refresh();
+    }
+
+    _renderF16Support({ top, left, width, height, gap, textX, buttonWidth, buttonHeight }) {
+        const u = this._unit;
+        const y = top + Object.keys(STATS).length * (height + gap);
+        const unlocked = this.model.isF16SupportUnlocked;
+        const owned = this.model.hasF16Support;
+        this.add.graphics().fillStyle(UI.colors.panel).lineStyle(u, 0x78cde7, 0.8)
+            .fillRoundedRect(left, y, width, height, UI.radius * u)
+            .strokeRoundedRect(left, y, width, height, UI.radius * u);
+        const icon = this.add.image((left + textX) / 2, y + height / 2, TEXTURE_KEYS.ALLIED_F16);
+        icon.setScale(Math.min((textX - left - 16 * u) / icon.width, height * 0.55 / icon.height));
+        const textWidth = left + width - buttonWidth - 18 * u - textX;
+        const title = this.add.text(textX, y + height * 0.27, this._getText('F16_TITLE'),
+            this._style.text(UI.type.body)).setOrigin(0, 0.5);
+        title.setScale(Math.min(1, textWidth / title.width));
+        const description = unlocked ? this._getText('F16_DESCRIPTION') : this._getText('F16_LOCKED')
+            .replaceAll('{first}', F16_SUPPORT.firstMission).replace('{last}', F16_SUPPORT.lastMission);
+        const detail = this.add.text(textX, y + height * 0.67, description, {
+            ...this._style.text(UI.type.caption, UI.colors.muted), wordWrap: { width: textWidth },
+        }).setOrigin(0, 0.5);
+        detail.setScale(Math.min(1, height * 0.49 / detail.height));
+        const x = left + width - 8 * u - buttonWidth / 2;
+        const button = this._style.button({
+            x, y: y + height / 2, width: buttonWidth, height: buttonHeight,
+            color: 0x78cde7, text: owned ? this._getText('F16_OWNED') : String(F16_SUPPORT.price),
+            enabled: unlocked && !owned && this.model.money >= F16_SUPPORT.price,
+            onPress: () => {
+                if (this.model.buyF16Support()) {
+                    this.sounds.upgrade.play({ volume: 0.10 });
+                    this._render();
+                }
+            },
+        });
+        if (!owned) {
+            button.label.x = 8 * u;
+            button.root.add(createCrystal(this, -12 * u, 0, 12 * u));
+        }
     }
 
     _renderStatRow(key, title, index, layout) {

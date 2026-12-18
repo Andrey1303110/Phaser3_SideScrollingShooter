@@ -1,3 +1,4 @@
+import { TIMING } from './timing';
 import { SOUND_KEYS, TEXTURE_KEYS } from './identifiers';
 import { FPV_BALANCE, HOMING_BALANCE } from './dlcEnemies';
 export const SCENE_NAMES = {
@@ -183,6 +184,25 @@ export const WEAPONS = {
     }
 };
 
+export const F16_SUPPORT = {
+    firstMission: 12,
+    lastMission: 15,
+    price: 50,
+    width: 230,
+    health: 120,
+    maxSpeed: 330,
+    followGain: 3,
+    acceleration: 620,
+    braking: 850,
+    verticalGap: 68,
+    formationEdgeBand: 36,
+    maxPitch: 0.19,
+    attackAdvance: 108,
+    weapon: {
+        ...WEAPONS.MISSILE, velocity: 550, maxSpeed: 550, origin: { x: 1 },
+    },
+};
+
 const AIRCRAFT_CONTACT_DAMAGE = { helicopter: 80, fighter: 105, strategic: 125 };
 export const CAMPAIGN_WEAPON_LEVELS = [
     { first: 1, damage: 0.82, reload: 1.25, fighterReload: 2.45 },
@@ -245,6 +265,7 @@ AIR_DEFENSE.s500 = {
 };
 
 const STRATEGIC_AIRCRAFT = {
+    category: TEXTURE_KEYS.STRATEGIC_JET,
     contactDamage: AIRCRAFT_CONTACT_DAMAGE.strategic,
     velocity: -185,
     weapon: WEAPONS.MISSILE_2,
@@ -279,10 +300,10 @@ export const ENEMIES = {
         weapon: WEAPONS.HOMING_MISSILE },
     SU47: { dlcOnly: true, category: 'jet', texture: TEXTURE_KEYS.JET, frame: 'su47',
         contactDamage: AIRCRAFT_CONTACT_DAMAGE.fighter,
-        scale: 0.76, velocity: -270, reward: 450, weapon: { ...WEAPONS.MISSILE, reload: 2600, burstDelay: 333 } },
+        scale: 0.76, velocity: -270, reward: 450, weapon: { ...WEAPONS.MISSILE, reload: 2600, burstDelay: TIMING.ENEMY.FIGHTER_BURST_DELAY_MS } },
     SU57: { dlcOnly: true, category: 'jet', texture: TEXTURE_KEYS.JET, frame: 'su57',
         contactDamage: AIRCRAFT_CONTACT_DAMAGE.fighter,
-        scale: 0.76, velocity: -310, reward: 500, weapon: { ...WEAPONS.MISSILE, reload: 2300, burstDelay: 333 } },
+        scale: 0.76, velocity: -310, reward: 500, weapon: { ...WEAPONS.MISSILE, reload: 2300, burstDelay: TIMING.ENEMY.FIGHTER_BURST_DELAY_MS } },
     MIG31: { ...STRATEGIC_AIRCRAFT, dlcOnly: true, frame: '1' },
     HELICOPTER: {
         category: 'helicopter',
@@ -330,7 +351,9 @@ export const HELICOPTER_FLIGHT_DEFAULTS = {
 
 const withHelicopterDefaults = level => ({
     ...level,
-    aircraftLimit: level.airDefenseRun ? 0 : Math.min(5, 2 + Math.floor((level.index - 1) / 3)),
+    aircraftLimit: level.airDefenseRun ? 0 : level.isDlc
+        ? 2 + Math.floor((level.index - 1) / 2)
+        : Math.min(5, 2 + Math.floor((level.index - 1) / 3)),
     helicopter: { ...HELICOPTER_FLIGHT_DEFAULTS, ...level.helicopter },
 });
 
@@ -382,7 +405,7 @@ export const CAMPAIGN_LEVELS = [
         x: 430,
         y: 135,
         enemies: 15,
-        enemiesDelay: 3490,
+        enemiesDelay: 3600,
         velocity: 4,
         helicopter: {
             speed: 153,
@@ -396,7 +419,7 @@ export const CAMPAIGN_LEVELS = [
         x: 890,
         y: 397,
         enemies: 21,
-        enemiesDelay: 3290,
+        enemiesDelay: 3500,
         velocity: 4,
         helicopter: {
             speed: 156,
@@ -410,7 +433,7 @@ export const CAMPAIGN_LEVELS = [
         x: 353,
         y: 287,
         enemies: 28,
-        enemiesDelay: 3506,
+        enemiesDelay: 3400,
         velocity: 4,
         helicopter: {
             speed: 159,
@@ -424,7 +447,7 @@ export const CAMPAIGN_LEVELS = [
         x: 435,
         y: 195,
         enemies: 39,
-        enemiesDelay: 3334,
+        enemiesDelay: 3300,
         velocity: 4,
         helicopter: {
             speed: 162,
@@ -438,7 +461,7 @@ export const CAMPAIGN_LEVELS = [
         x: 105,
         y: 248,
         enemies: 50,
-        enemiesDelay: 3250,
+        enemiesDelay: 3200,
         velocity: 4,
         helicopter: {
             speed: 165,
@@ -452,7 +475,7 @@ export const CAMPAIGN_LEVELS = [
         x: 720,
         y: 311,
         enemies: 65,
-        enemiesDelay: 3143,
+        enemiesDelay: 3100,
         velocity: 4,
         helicopter: {
             speed: 168,
@@ -466,7 +489,7 @@ export const CAMPAIGN_LEVELS = [
         x: 732,
         y: 509,
         enemies: 82,
-        enemiesDelay: 3011,
+        enemiesDelay: 3000,
         velocity: 4,
         helicopter: {
             speed: 171,
@@ -480,7 +503,7 @@ export const CAMPAIGN_LEVELS = [
         x: 874,
         y: 333,
         enemies: 100,
-        enemiesDelay: 3000,
+        enemiesDelay: 2900,
         velocity: 4,
         helicopter: {
             speed: 174,
@@ -494,7 +517,7 @@ export const CAMPAIGN_LEVELS = [
         x: 735,
         y: 366,
         enemies: 120,
-        enemiesDelay: 2976,
+        enemiesDelay: 2650,
         velocity: 4,
         helicopter: {
             speed: 177,
@@ -508,7 +531,7 @@ export const CAMPAIGN_LEVELS = [
         x: 665,
         y: 435,
         enemies: 145,
-        enemiesDelay: 2950,
+        enemiesDelay: 2550,
         velocity: 4,
         helicopter: {
             speed: 180,
@@ -522,7 +545,7 @@ export const CAMPAIGN_LEVELS = [
         x: 956,
         y: 261,
         enemies: 200,
-        enemiesDelay: 2900,
+        enemiesDelay: 2450,
         velocity: 4,
         helicopter: {
             speed: 183,
@@ -536,7 +559,7 @@ export const CAMPAIGN_LEVELS = [
         x: 676,
         y: 640,
         enemies: 250,
-        enemiesDelay: 2850,
+        enemiesDelay: 2350,
         velocity: 4,
         helicopter: {
             speed: 186,
@@ -545,10 +568,7 @@ export const CAMPAIGN_LEVELS = [
             recoveryDelay: 408,
         },
     },
-].map(level => withHelicopterDefaults({
-    ...level,
-    enemiesDelay: level.index < 4 ? level.enemiesDelay : Math.max(3650, Math.round(level.enemiesDelay * 1.15)),
-}));
+].map(withHelicopterDefaults);
 
 // Difficulty controls encounter size, aircraft availability and the score multiplier.
 export const DLC_LEVELS = [
@@ -569,7 +589,7 @@ export const DLC_LEVELS = [
         index: 2,
         difficultyLevel: 9,
         enemies: 30,
-        enemiesDelay: 3143,
+        enemiesDelay: 3200,
         velocity: 4,
         helicopter: {
             speed: 168,
@@ -583,7 +603,7 @@ export const DLC_LEVELS = [
         difficultyLevel: 9,
         enemies: 0,
         airDefenseRun: { duration: 32000, gaps: [2700, 2300, 2900, 2100], maxSpeed: 500, minDamageFraction: 0.13, maxDamageFraction: 0.21 },
-        enemiesDelay: 3143,
+        enemiesDelay: 3150,
         velocity: 4,
         helicopter: {
             speed: 168,
@@ -596,7 +616,7 @@ export const DLC_LEVELS = [
         index: 4,
         difficultyLevel: 10,
         enemies: 70,
-        enemiesDelay: 2300,
+        enemiesDelay: 3100,
         escort: { duration: 50000, integrity: 5, attackers: ['FPV'], attackInterval: 5000 },
         velocity: 4,
         helicopter: {
@@ -610,7 +630,7 @@ export const DLC_LEVELS = [
         index: 5,
         difficultyLevel: 10,
         enemies: 90,
-        enemiesDelay: 3011,
+        enemiesDelay: 3050,
         velocity: 4,
         helicopter: {
             speed: 171,
@@ -649,7 +669,7 @@ export const DLC_LEVELS = [
         index: 8,
         difficultyLevel: 12,
         enemies: 150,
-        enemiesDelay: 2976,
+        enemiesDelay: 2900,
         velocity: 4,
         helicopter: {
             speed: 177,
@@ -662,7 +682,7 @@ export const DLC_LEVELS = [
         index: 9,
         difficultyLevel: 12,
         enemies: 175,
-        enemiesDelay: 2976,
+        enemiesDelay: 2850,
         velocity: 4,
         helicopter: {
             speed: 177,
@@ -675,7 +695,7 @@ export const DLC_LEVELS = [
         index: 10,
         difficultyLevel: 13,
         enemies: 200,
-        enemiesDelay: 2100,
+        enemiesDelay: 2800,
         escort: { duration: 62000, integrity: 5, attackers: ['FPV', 'KA52'], attackInterval: 4300 },
         velocity: 4,
         helicopter: {
@@ -689,7 +709,7 @@ export const DLC_LEVELS = [
         index: 11,
         difficultyLevel: 13,
         enemies: 225,
-        enemiesDelay: 2950,
+        enemiesDelay: 2750,
         velocity: 4,
         helicopter: {
             speed: 180,
@@ -715,7 +735,7 @@ export const DLC_LEVELS = [
         index: 13,
         difficultyLevel: 14,
         enemies: 270,
-        enemiesDelay: 1900,
+        enemiesDelay: 2600,
         escort: { duration: 72000, integrity: 5, attackers: ['FPV', 'MI28', 'FPV', 'KA52'], attackInterval: 3500 },
         velocity: 4,
         helicopter: {
@@ -729,7 +749,7 @@ export const DLC_LEVELS = [
         index: 14,
         difficultyLevel: 15,
         enemies: 285,
-        enemiesDelay: 2850,
+        enemiesDelay: 2550,
         velocity: 4,
         helicopter: {
             speed: 186,
@@ -742,7 +762,7 @@ export const DLC_LEVELS = [
         index: 15,
         difficultyLevel: 15,
         enemies: 300,
-        enemiesDelay: 2850,
+        enemiesDelay: 2500,
         velocity: 4,
         helicopter: {
             speed: 186,
@@ -751,7 +771,10 @@ export const DLC_LEVELS = [
             recoveryDelay: 408,
         },
     },
-].map(level => withHelicopterDefaults({ ...level, isDlc: true, enemiesDelay: Math.max(3200, level.enemiesDelay ?? 0) }));
+].map(level => withHelicopterDefaults({
+    ...level,
+    isDlc: true,
+}));
 
 export const UNLIMITED_LEVEL = {
     isUnlim: true,
