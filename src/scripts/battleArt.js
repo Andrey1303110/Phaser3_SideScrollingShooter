@@ -40,7 +40,8 @@ export function prepareBattleArt(textures) {
 
 // Recycle the visible part of a scrolling layer without rebuilding a display list.
 export class DetailSprites {
-    constructor(scene, depth) {
+    constructor(scene, depth, texture = BATTLE_ART) {
+        this.texture = texture;
         this.scene = scene;
         this.depth = depth;
         this.items = [];
@@ -48,7 +49,7 @@ export class DetailSprites {
     }
 
     put(frame, x, y, width, height, alpha) {
-        const image = this.items[this.used++] ??= this.scene.add.image(0, 0, BATTLE_ART, frame).setDepth(this.depth);
+        const image = this.items[this.used++] ??= this.scene.add.image(0, 0, this.texture, frame).setDepth(this.depth);
         if (image.frame.name !== frame) image.setFrame(frame);
         image.setVisible(true).setPosition(x, y).setDisplaySize(width, height).setAlpha(alpha);
     }

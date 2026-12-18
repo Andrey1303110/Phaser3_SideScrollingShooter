@@ -3,6 +3,7 @@ import { RENDER_SCALE } from '../../viewport';
 import { TEXTURE_KEYS } from '../../identifiers';
 import { BattleCityParts } from './BattleCityParts';
 import { CITY_LIFE } from './cityLifeDetails';
+import { boatTexture } from './boatTexture';
 
 const TAU = Math.PI * 2;
 const LAMP = 0xffcb83;
@@ -128,52 +129,23 @@ function drawTraffic(graphics, offset, road, time, daylight, visibleWidth, pedes
     }
 }
 
-function drawBoat(graphics, offset, route, travel, time, daylight, index, visibleWidth, size) {
+function drawBoat(boats, offset, route, travel, time, index, visibleWidth, size, scale, cityY) {
     const [start, end, waterline, kind] = route;
     const open = kind === 'open';
     const u = Phaser.Math.Wrap(0.32 + index * 0.47 - travel * (open ? 0.16 : 0.22) / (end - start), 0, 1);
     const x = offset + start + (end - start) * u;
-    if (x < -49 || x > visibleWidth + 25) return;
+    if (x < -90 * size || x > visibleWidth + 20 * size) return;
     const bob = Math.sin(time * 2 + index);
     const y = waterline + bob * size * 0.45;
     const edge = Math.min(u, 1 - u) * (end - start);
     const alpha = Math.min(1, edge / (32 * size));
 
-    // Work in a bow-right coordinate system, then mirror it to sail with the scroll.
-    const scale = size * (open ? 0.87 : 1);
-    graphics.save().translateCanvas(x, y).scaleCanvas(-scale, scale);
-    for (let i = 0; i < 4; i++) {
-        const tail = -18 - i * 7;
-        const ripple = Math.sin(time * 2.5 - i) * 0.55;
-        graphics.fillStyle(0xd5f2ff, (0.5 - i * 0.105) * alpha)
-            .fillEllipse(tail, 2.4 + i * 1.6 + ripple, 16 - i * 2, 1.6, 8);
-        graphics.fillEllipse(tail - 2, 1.2 - i * 0.85 + ripple, 13 - i * 1.8, 1.1, 8);
-    }
-    graphics.fillStyle(0x112e48, alpha * 0.45).fillEllipse(0, 3.1, 30, 2.2, 8);
-    graphics.fillStyle(open ? 0xa85639 : 0x244e6c, alpha);
-    graphics.fillPoints([
-        { x: -15, y: -4 }, { x: 11, y: -4 }, { x: 17, y: -6 },
-        { x: 13, y: 0 }, { x: 7, y: 2.5 }, { x: -12, y: 2.5 },
-    ], true);
-    graphics.lineStyle(1.4, daylight ? 0xf1e6d2 : 0xc8cfda, alpha)
-        .beginPath().moveTo(-15, -4).lineTo(10, -4).lineTo(16, -5.7).strokePath();
-    if (open) {
-        graphics.fillStyle(0x563733, alpha).fillRect(-10, -6, 4, 1.5).fillRect(3, -5.8, 4, 1.5);
-        graphics.fillStyle(0x394555, alpha).fillRect(-17, -6.4, 3.3, 6);
-        graphics.fillStyle(0xe3b280, alpha).fillCircle(-4, -9.1, 1.45);
-        graphics.fillStyle(0x375165, alpha).fillEllipse(-4, -6, 3.8, 4, 8);
-    } else {
-        graphics.fillStyle(daylight ? 0xecf0e4 : 0xa9b5c5, alpha).fillPoints([
-            { x: -9, y: -4 }, { x: -8, y: -10.8 }, { x: 2.4, y: -10.8 },
-            { x: 7, y: -5 }, { x: 7, y: -4 },
-        ], true);
-        graphics.fillStyle(daylight ? 0x456879 : 0xf5c98c, alpha)
-            .fillRect(-6.4, -9.2, 2.3, 2.8).fillRect(-2.7, -9.2, 2.3, 2.8)
-            .fillTriangle(1, -9.2, 1, -6.4, 4.2, -6.4);
-        graphics.fillStyle(0x466074, alpha).fillRect(-5.5, -14, 0.85, 3.4);
-        graphics.fillStyle(0xf3e4c3, alpha).fillCircle(-5.1, -14, 0.85);
-    }
-    graphics.restore();
+    const unit = size * scale * (open ? 0.87 : 1);
+    const px = x * scale;
+    const py = cityY + y * scale;
+    const length = (68 + 5 * Math.sin(time * 2.5 + index)) * unit;
+    boats.put('wake', px + 8 * unit + length / 2, py + unit, length, (19 + bob * 2) * unit, alpha);
+    boats.put(open ? 'launch' : 'cabin', px, py, 40 * unit, 40 * unit, alpha);
 }
 
 function drawBirds(graphics, offset, width, height, time, daylight) {
@@ -219,6 +191,7 @@ export class BattleCity {
         const road = this.details.bridge ?? this.details.walkway;
         this.road = road ? new Phaser.Curves.Spline(road) : null;
         this.daylight = sky === TEXTURE_KEYS.SKY_DAY;
+        if (this.details.boats) this.boats = new DetailSprites(scene, -2.9, boatTexture(scene.textures, sky));
         this.lights = new DetailSprites(scene, -2.89);
         this.graphics = scene.add.graphics().setDepth(-2.9);
         this.parts = new BattleCityParts(scene, texture, this.details);
@@ -268,6 +241,7 @@ export class BattleCity {
 
     scroll(distance) {
         this.graphics.x -= distance;
+        this.boats?.scroll(distance);
         this.lights.scroll(distance);
         for (const puff of this.smoke) {
             for (const sprite of puff.sprites) if (sprite?.visible) sprite.x -= distance;
@@ -318,10 +292,11 @@ export class BattleCity {
             }
             if (this.road) drawTraffic(graphics, offset, this.road, time, daylight, visibleWidth, Boolean(details.walkway));
             details.boats?.forEach((route, index) =>
-                drawBoat(graphics, offset, route, this.boatTravel, time, daylight, index, visibleWidth, boatSize));
+                drawBoat(this.boats, offset, route, this.boatTravel, time, index, visibleWidth, boatSize, scale, city.y));
             if (details.birds) drawBirds(graphics, offset, width, city.displayFrame.height / RENDER_SCALE, time, daylight);
             if (details.fountain) drawFountain(graphics, offset, details.fountain, time);
         }
+        this.boats?.finish();
         this.lights.finish();
     }
 }
