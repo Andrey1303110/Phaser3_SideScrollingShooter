@@ -1,5 +1,5 @@
 import { RENDER_SCALE, SPRITES, DESIGN_WIDTH, screenData as viewport, battleBounds as screenData } from '../../viewport';
-import { CAMPAIGN_LEVELS, LEVEL_BACKGROUNDS } from '../../constants';
+import { BACKGROUND_SCROLL_SPEED, CAMPAIGN_LEVELS, LEVEL_BACKGROUNDS } from '../../constants';
 import { TEXTURE_KEYS, resourceKey } from '../../identifiers';
 import { BattleCity } from './BattleCity';
 import { BattleWater } from './BattleWater';
@@ -119,7 +119,6 @@ export class BattleBackground {
     constructor(scene, { level, difficultyLevel = level }, cityTexture) {
         const atmosphere = LEVEL_BACKGROUNDS[level - 1];
         const city = cityTexture ?? resourceKey.background(difficultyLevel);
-        this.speed = scene.info.velocity;
         this.cityDrop = BattleWater.hasWater(city) ? 0 : 0.055;
         this.cityLife = new BattleCity(scene, city, atmosphere.sky);
         const cityLayer = BattleWater.prepareTexture(scene, city, this.cityLife.texture);
@@ -159,7 +158,7 @@ export class BattleBackground {
     }
 
     update(delta) {
-        const distance = DESIGN_WIDTH / 10000 * this.speed * delta / (1000 / 60);
+        const distance = DESIGN_WIDTH / 10000 * BACKGROUND_SCROLL_SPEED * delta / (1000 / 60);
         for (const layer of this.layers) layer.scroll(distance);
         this.detailAge += delta;
         this.detailTravel += distance;

@@ -87,6 +87,13 @@ export class VoicesProgress {
         return StorageService.getInteger(recordKey(mission, 'kills'), 0, 0, total);
     }
 
+    unlockAllMissions() {
+        this.mission = Math.max(this.mission, DLC_LEVELS.length);
+        StorageService.set(MISSION, this.mission);
+        this.markEpilogueSeen();
+        this.selectMap(true);
+    }
+
     finish(mission, score, kills) {
         StorageService.set(recordKey(mission, 'score'), Math.max(score, this.bestScore(mission)));
         StorageService.set(recordKey(mission, 'kills'), Math.max(kills, this.bestKills(mission)));

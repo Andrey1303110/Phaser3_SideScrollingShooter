@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.10.0
+
+- Add a hidden developer panel for unlocking campaign and Daybreak missions, granting 1,000 crystals, adjusting player and dragon upgrade levels, and toggling the in-game FPS counter.
+- Refresh the loading screen artwork and center the main menu title and dragon above the footer controls.
+- Refine allied aircraft movement and missile launch clearance in air assaults. Let the formation fly off and the camera zoom back before showing victory results.
+- Use a shared background scroll speed across missions and adjust the Moscow anthem volume.
+
 ## 2.9.3
 
 - Send enemies in faster waves in Daybreak air assaults and shorten enemy helicopter and fighter reloads by 25%.

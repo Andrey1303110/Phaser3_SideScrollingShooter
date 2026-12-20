@@ -58,7 +58,6 @@ export class AssaultWing extends BattleF16Support {
             addBlackHawkRotors(this.scene, jet);
         } else if (side < 0 && row === 1) this._roar();
         pilot.entering = true;
-        jet.body.setVelocityX(row ? A.jetEntrySpeed : A.helicopterEntrySpeed);
     }
 
     _altitude({ row, side }) {
@@ -90,16 +89,12 @@ export class AssaultWing extends BattleF16Support {
                 slot.ready = this.elapsed + T.replaceMs;
                 continue;
             }
-            // Cross the edge at entry speed before switching to formation steering.
+            this._flyToStation(pilot, this.player, delta);
             if (pilot.entering) {
-                const line = pilot.jet.displayWidth / 2 + A.launchClearance + (2 - pilot.row) * A.rowOffset;
-                if (pilot.jet.x < line) {
-                    pilot.thrust = 1;
-                    continue;
-                }
+                const clearance = pilot.jet.displayWidth / 2 + A.launchClearance;
+                if (pilot.jet.x < clearance) continue;
                 pilot.entering = false;
             }
-            this._flyToStation(pilot, this.player, delta);
             if (this.elapsed >= pilot.readyAt) this._attack(pilot);
         }
         const shots = this.fires.getChildren();
@@ -188,7 +183,7 @@ export class AssaultWing extends BattleF16Support {
             jet.setDepth(-0.5).setScale(145 / jet.width).setAlpha(0.78);
             jet.weapon = F16_SUPPORT.weapon;
             jet.velocity = jet.weapon.velocity;
-            this.scene.tweens.add({ targets: jet, x: bounds.right + 180, y: jet.y - 100, duration: T.exitMs,
+            this.scene.tweens.add({ targets: jet, x: bounds.right + 180, y: jet.y - 100, duration: T.passMs,
                 onComplete: () => jet.destroy() });
             this.scene.time.delayedCall(T.passLaunchMs + (side > 0 ? T.passSpacingMs : 0), () => {
                 const target = this.enemies.getChildren().find(e => e.active && e.hasEnteredScreen && e.x > jet.x + 120
@@ -228,9 +223,17 @@ export class AssaultWing extends BattleF16Support {
 
     stop(win) {
         this.stopped = true;
-        super.stop();
-        if (win) for (const { jet } of this.wing) {
-            if (jet.active) jet.body.setVelocityX((bounds.width + jet.displayWidth) * 1000 / T.exitMs);
+        super.stop(win);
+        if (!win) return;
+        const seconds = T.exitMs / 1000;
+        for (const { jet } of this.wing) {
+            if (!jet.active) continue;
+            const { velocity } = jet.body;
+            const distance = bounds.right + jet.displayWidth - jet.x;
+            // Keep the current flight vector and accelerate to clear the right edge.
+            jet.body.setAccelerationX(2 * (distance - velocity.x * seconds) / (seconds * seconds));
+            this.scene.tweens.add({ targets: velocity, y: 0, duration: T.exitMs / 4, ease: 'Sine.Out' });
+            this.scene.tweens.add({ targets: jet, rotation: 0, duration: T.exitMs / 4, ease: 'Sine.Out' });
         }
     }
 }

@@ -85,6 +85,7 @@ export const DEPTH_LAYERS = {
 
 export const GAME_ACTOR_SCALE_MULTIPLIER = 1.5;
 export const UPGRADE_MULTIPLIER = 0.02;
+export const DEV_CRYSTALS = 1000;
 export const DRAGON_EVOLUTION = { levelsPerStage: 5, bonusPercentPerStage: 5 };
 export const AIRCRAFT_COLLISION = { visibleWidthFraction: 2 / 3, dragonRearInset: 0.2 };
 export const JOYSTICK_RADIUS = 90;
@@ -189,7 +190,7 @@ export const ASSAULT = {
     minGroup: 4, maxGroup: 8, wavesPerBreak: 5, missileLimit: 10,
     damageScale: 0.48, musicVolume: 0.24, helicopterWidth: 225, tracerSpeed: 1180,
     burstSize: 4, missileSpeed: 780, turnRate: 2.3, attackAdvance: 135,
-    jetEntrySpeed: 650, helicopterEntrySpeed: 290, entryGap: 150, rowOffset: 38,
+    entryGap: 150, rowOffset: 38,
     launchClearance: 24, formationSpacing: 0.125, followFraction: 0.2,
 };
 
@@ -370,6 +371,8 @@ const withHelicopterDefaults = level => ({
     helicopter: { ...HELICOPTER_FLIGHT_DEFAULTS, ...level.helicopter },
 });
 
+export const BACKGROUND_SCROLL_SPEED = 4;
+
 export const CAMPAIGN_LEVELS = [
     {
         index: 1,
@@ -377,7 +380,6 @@ export const CAMPAIGN_LEVELS = [
         y: 175,
         enemies: 5,
         enemiesDelay: 5000,
-        velocity: 4,
         helicopter: {
             speed: 144,
             aimDelay: 938,
@@ -391,7 +393,6 @@ export const CAMPAIGN_LEVELS = [
         y: 490,
         enemies: 8,
         enemiesDelay: 3990,
-        velocity: 4,
         helicopter: {
             speed: 147,
             aimDelay: 900,
@@ -405,7 +406,6 @@ export const CAMPAIGN_LEVELS = [
         y: 179,
         enemies: 11,
         enemiesDelay: 3710,
-        velocity: 4,
         helicopter: {
             speed: 150,
             aimDelay: 862,
@@ -419,7 +419,6 @@ export const CAMPAIGN_LEVELS = [
         y: 135,
         enemies: 15,
         enemiesDelay: 3600,
-        velocity: 4,
         helicopter: {
             speed: 153,
             aimDelay: 825,
@@ -433,7 +432,6 @@ export const CAMPAIGN_LEVELS = [
         y: 397,
         enemies: 21,
         enemiesDelay: 3500,
-        velocity: 4,
         helicopter: {
             speed: 156,
             aimDelay: 788,
@@ -447,7 +445,6 @@ export const CAMPAIGN_LEVELS = [
         y: 287,
         enemies: 28,
         enemiesDelay: 3400,
-        velocity: 4,
         helicopter: {
             speed: 159,
             aimDelay: 750,
@@ -461,7 +458,6 @@ export const CAMPAIGN_LEVELS = [
         y: 195,
         enemies: 39,
         enemiesDelay: 3300,
-        velocity: 4,
         helicopter: {
             speed: 162,
             aimDelay: 712,
@@ -475,7 +471,6 @@ export const CAMPAIGN_LEVELS = [
         y: 248,
         enemies: 50,
         enemiesDelay: 3200,
-        velocity: 4,
         helicopter: {
             speed: 165,
             aimDelay: 675,
@@ -489,7 +484,6 @@ export const CAMPAIGN_LEVELS = [
         y: 311,
         enemies: 65,
         enemiesDelay: 3100,
-        velocity: 4,
         helicopter: {
             speed: 168,
             aimDelay: 638,
@@ -503,7 +497,6 @@ export const CAMPAIGN_LEVELS = [
         y: 509,
         enemies: 82,
         enemiesDelay: 3000,
-        velocity: 4,
         helicopter: {
             speed: 171,
             aimDelay: 600,
@@ -517,7 +510,6 @@ export const CAMPAIGN_LEVELS = [
         y: 333,
         enemies: 100,
         enemiesDelay: 2900,
-        velocity: 4,
         helicopter: {
             speed: 174,
             aimDelay: 562,
@@ -531,7 +523,6 @@ export const CAMPAIGN_LEVELS = [
         y: 366,
         enemies: 120,
         enemiesDelay: 2650,
-        velocity: 4,
         helicopter: {
             speed: 177,
             aimDelay: 525,
@@ -545,7 +536,6 @@ export const CAMPAIGN_LEVELS = [
         y: 435,
         enemies: 145,
         enemiesDelay: 2550,
-        velocity: 4,
         helicopter: {
             speed: 180,
             aimDelay: 488,
@@ -559,7 +549,6 @@ export const CAMPAIGN_LEVELS = [
         y: 261,
         enemies: 200,
         enemiesDelay: 2450,
-        velocity: 4,
         helicopter: {
             speed: 183,
             aimDelay: 450,
@@ -573,7 +562,6 @@ export const CAMPAIGN_LEVELS = [
         y: 640,
         enemies: 250,
         enemiesDelay: 2350,
-        velocity: 4,
         helicopter: {
             speed: 186,
             aimDelay: 412,
@@ -590,7 +578,6 @@ export const DLC_LEVELS = [
         difficultyLevel: 8,
         enemies: 15,
         enemiesDelay: 3250,
-        velocity: 4,
         helicopter: {
             speed: 165,
             aimDelay: 675,
@@ -603,7 +590,6 @@ export const DLC_LEVELS = [
         difficultyLevel: 9,
         enemies: 30,
         enemiesDelay: 3200,
-        velocity: 4,
         helicopter: {
             speed: 168,
             aimDelay: 638,
@@ -617,7 +603,6 @@ export const DLC_LEVELS = [
         enemies: 0,
         airDefenseRun: { duration: 32000, gaps: [2700, 2300, 2900, 2100], maxSpeed: 500, minDamageFraction: 0.13, maxDamageFraction: 0.21 },
         enemiesDelay: 3150,
-        velocity: 4,
         helicopter: {
             speed: 168,
             aimDelay: 638,
@@ -631,7 +616,6 @@ export const DLC_LEVELS = [
         enemies: 70,
         enemiesDelay: 3100,
         escort: { duration: 50000, integrity: 5, attackers: ['FPV'], attackInterval: 5000 },
-        velocity: 4,
         helicopter: {
             speed: 171,
             aimDelay: 600,
@@ -644,7 +628,6 @@ export const DLC_LEVELS = [
         difficultyLevel: 10,
         enemies: 90,
         enemiesDelay: 3050,
-        velocity: 4,
         helicopter: {
             speed: 171,
             aimDelay: 600,
@@ -658,7 +641,6 @@ export const DLC_LEVELS = [
         enemies: 200,
         assault: { jets: 0, zoom: 0.75, limit: 12 },
         enemiesDelay: TIMING.ASSAULT.waveMs,
-        velocity: 4,
         helicopter: {
             speed: 174,
             aimDelay: 562,
@@ -671,7 +653,6 @@ export const DLC_LEVELS = [
         difficultyLevel: 11,
         enemies: 0,
         airDefenseRun: { duration: 39000, gaps: [2250, 1900, 2350, 1450, 2700], maxSpeed: 580, minDamageFraction: 0.16, maxDamageFraction: 0.25 },
-        velocity: 4,
         helicopter: {
             speed: 174,
             aimDelay: 562,
@@ -685,7 +666,6 @@ export const DLC_LEVELS = [
         enemies: 350,
         assault: { jets: 2, zoom: 0.7, limit: 15, pilotBriefing: { scene: 12, after: 3 } },
         enemiesDelay: TIMING.ASSAULT.waveMs,
-        velocity: 4,
         helicopter: {
             speed: 177,
             aimDelay: 525,
@@ -698,7 +678,6 @@ export const DLC_LEVELS = [
         difficultyLevel: 12,
         enemies: 175,
         enemiesDelay: 2850,
-        velocity: 4,
         helicopter: {
             speed: 177,
             aimDelay: 525,
@@ -712,7 +691,6 @@ export const DLC_LEVELS = [
         enemies: 200,
         enemiesDelay: 2800,
         escort: { duration: 62000, integrity: 5, attackers: ['FPV', 'KA52'], attackInterval: 4300 },
-        velocity: 4,
         helicopter: {
             speed: 180,
             aimDelay: 488,
@@ -725,7 +703,6 @@ export const DLC_LEVELS = [
         difficultyLevel: 13,
         enemies: 225,
         enemiesDelay: 2750,
-        velocity: 4,
         helicopter: {
             speed: 180,
             aimDelay: 488,
@@ -738,7 +715,6 @@ export const DLC_LEVELS = [
         difficultyLevel: 14,
         enemies: 0,
         airDefenseRun: { duration: 49000, intense: true, gaps: [1650, 900, 2400, 1450, 1000, 2550], maxSpeed: 640, minDamageFraction: 0.17, maxDamageFraction: 0.28 },
-        velocity: 4,
         helicopter: {
             speed: 183,
             aimDelay: 450,
@@ -752,7 +728,6 @@ export const DLC_LEVELS = [
         enemies: 270,
         enemiesDelay: 2600,
         escort: { duration: 72000, integrity: 5, attackers: ['FPV', 'MI28', 'FPV', 'KA52'], attackInterval: 3500 },
-        velocity: 4,
         helicopter: {
             speed: 183,
             aimDelay: 450,
@@ -766,7 +741,6 @@ export const DLC_LEVELS = [
         enemies: 500,
         assault: { jets: 4, zoom: 0.65, limit: 18, pilotBriefing: { scene: 14, after: 3 } },
         enemiesDelay: TIMING.ASSAULT.waveMs,
-        velocity: 4,
         helicopter: {
             speed: 186,
             aimDelay: 412,
@@ -779,7 +753,6 @@ export const DLC_LEVELS = [
         difficultyLevel: 15,
         enemies: 300,
         enemiesDelay: 2500,
-        velocity: 4,
         helicopter: {
             speed: 186,
             aimDelay: 412,
@@ -797,7 +770,6 @@ export const UNLIMITED_LEVEL = {
     index: 15,
     enemies: 2,
     enemiesDelay: 2000,
-    velocity: CAMPAIGN_LEVELS.at(-1).velocity,
     helicopter: { ...CAMPAIGN_LEVELS.at(-1).helicopter },
 }
 

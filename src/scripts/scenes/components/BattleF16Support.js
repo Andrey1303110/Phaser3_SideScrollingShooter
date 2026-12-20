@@ -282,10 +282,10 @@ export class BattleF16Support {
         smoke?.update(time);
     }
 
-    stop() {
+    stop(keepFlying = false) {
         for (const { jet, exhaust, smoke, healthBar } of this.wing) {
             if (jet.active) {
-                jet.body.setVelocity(0, 0);
+                if (!keepFlying) jet.body.setVelocity(0, 0);
                 exhaust.setVisible(false);
                 healthBar.setVisible(false);
                 smoke?.stop();

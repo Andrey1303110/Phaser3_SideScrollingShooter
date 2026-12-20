@@ -1,3 +1,4 @@
+import { createDeveloperPanel } from './components/developerPanel';
 import { createCrystal } from './components/crystal';
 import { TIMING } from '../timing';
 import { ANIMATION_KEYS, FRAME_KEYS, INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
@@ -24,6 +25,7 @@ export class GameTypeSelect extends CommonScene {
         super.init();
         this._transitioning = false;
         this._cardsEntered = false;
+        this._developerOpen = false;
     }
 
     create() {
@@ -35,7 +37,7 @@ export class GameTypeSelect extends CommonScene {
             }
             this.tweens.killAll();
             this.children.removeAll(true);
-            this._build(!this._cardsEntered);
+            this._developerOpen ? this._showDeveloperPanel() : this._build(!this._cardsEntered);
         };
         this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, resize));
     }
@@ -52,7 +54,9 @@ export class GameTypeSelect extends CommonScene {
         this._createBg();
         this.add.rectangle(screenData.left, screenData.top, screenData.width, screenData.height,
             0x102323, 0.76).setOrigin(0);
-        this._createHero(left, actionX - left - 24 * u);
+        const footerUnit = Math.min(u, width / 1110);
+        const footerWidth = (214 + 22 + 368) * footerUnit;
+        this._createHero(left + footerWidth / 2, Math.min(footerWidth, actionX - left - 24 * u));
 
         const cardHeight = 120 * u;
         const titleWidth = actionWidth - Math.min(122 * u, actionWidth * 0.25) - Math.min(49 * u, actionWidth * 0.12) - 10 * u;
@@ -70,7 +74,7 @@ export class GameTypeSelect extends CommonScene {
                 button.hitArea.input.enabled = false;
             }
         });
-        this._createFooter(left, width);
+        this._createFooter(left, footerUnit);
         if (animate) {
             this._showCards(this._buttons);
         }
@@ -95,23 +99,24 @@ export class GameTypeSelect extends CommonScene {
         this._cardsEntered = true;
     }
 
-    _createHero(left, width) {
+    _createHero(x, width) {
         const u = this._unit;
         const top = screenData.top + 51 * u;
-        this.add.rectangle(left, top + 15 * u, 42 * u, 4 * u, 0xe0b36b).setOrigin(0, 0.5);
-        const tagline = this.add.text(left + 64 * u, top, this._getText(TEXT_KEYS.TAGLINE), {
+        const tagline = this.add.text(x, top, this._getText(TEXT_KEYS.TAGLINE), {
             ...uiText(Math.min(32 * u, width * 0.065)), fontFamily: 'Arial',
             fontStyle: 'bold', color: '#dfbe87',
         });
         tagline.setScale(Math.min(1, (width - 64 * u) / tagline.width));
-        const title = this.add.text(left - 2 * u, tagline.getBounds().bottom + 23 * u, this._getText('GAME_TITLE'), {
+        const start = x - (tagline.displayWidth + 64 * u) / 2;
+        tagline.setX(start + 64 * u);
+        this.add.rectangle(start, top + 15 * u, 42 * u, 4 * u, 0xe0b36b).setOrigin(0, 0.5);
+        const title = this.add.text(x, tagline.getBounds().bottom + 23 * u, this._getText('GAME_TITLE'), {
             ...uiText(Math.min(90 * u, width * 0.166)), fontFamily: 'Arial',
-            fontStyle: 'bold', color: '#f6edda', lineSpacing: -7 * u,
-        });
+            fontStyle: 'bold', color: '#f6edda', lineSpacing: -7 * u, align: 'center',
+        }).setOrigin(0.5, 0);
         const areaTop = title.getBounds().bottom + 9 * u;
         const areaBottom = screenData.bottom - 154 * u;
         const dragonWidth = Math.min(267 * u, width * 0.66, (areaBottom - areaTop) * 153 / 119);
-        const x = left + width * 0.51;
         const y = (areaTop + areaBottom) / 2;
         const glow = this.add.graphics();
         for (let i = 4; i >= 1; i--) {
@@ -257,8 +262,7 @@ export class GameTypeSelect extends CommonScene {
         });
     }
 
-    _createFooter(left, width) {
-        const u = Math.min(this._unit, width / 1110);
+    _createFooter(left, u) {
         const y = screenData.bottom - 66 * this._unit;
         this._footerButtons = [TEXT_KEYS.INFO, TEXT_KEYS.SETTINGS].map((key, index) => {
             const text = this._getText(key).toUpperCase();
@@ -276,10 +280,31 @@ export class GameTypeSelect extends CommonScene {
         }).setOrigin(1, 0.5);
         const rubyX = wallet.getBounds().left - 24 * u;
         createCrystal(this, rubyX, y, 26 * u);
+        let taps = 0;
+        let start = 0;
+        this.add.zone(rubyX, y, 64 * u, 80 * u).setInteractive().on('pointerdown', () => {
+            if (this._transitioning) return;
+            if (!taps || this.time.now - start > TIMING.GAME_TYPE_SELECT.DEV_TAP_WINDOW_MS) {
+                taps = 0;
+                start = this.time.now;
+            }
+            if (++taps === 10) this._showDeveloperPanel();
+        });
         this.add.text(rubyX - 32 * u, y,
             this._getText(TEXT_KEYS.PLAYER_LEVEL).replace('{level}', this.model.currentLevelPlayer), {
                 ...uiText(32 * u), fontFamily: 'Arial', color: '#9db6a8',
             }).setOrigin(1, 0.5);
+    }
+
+    _showDeveloperPanel() {
+        this._developerOpen = true;
+        this.tweens.killAll();
+        this.children.removeAll(true);
+        createDeveloperPanel(this, () => {
+            this._developerOpen = false;
+            this.children.removeAll(true);
+            this._build(false);
+        });
     }
 
     async _gameSelect(button, sceneName) {

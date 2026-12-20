@@ -9,6 +9,21 @@
         "daryna": ["Daryna Solovii", "Communications Operator"],
         "marta": ["Marta Vilkhova", "Engineering Team"]
     },
+    "Developer": {
+        "title": "Developer tools",
+        "warning": "Changes are saved immediately",
+        "unlock": "Unlock all missions",
+        "unlocked": "All missions unlocked",
+        "crystals": "+{amount} crystals",
+        "on": "FPS on",
+        "off": "FPS off",
+        "player": "Player level",
+        "health": "Health",
+        "reload": "Reload",
+        "velocity": "Fireball speed",
+        "defense": "Defense",
+        "close": "Close"
+    },
     "MainMenu": {
         "GAME_TITLE": "INVADERS\nMUST DIE",
         "ACHIEVEMENTS": "Achievements",

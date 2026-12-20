@@ -34,7 +34,7 @@ const GROUND_MISSILE_FRAGMENT_DAMAGE = 0.5;
 const GROUND_MISSILE_MARK_BLINK_MS = 260;
 const GROUND_MISSILE_MARK_SPACING = 10;
 const MOSCOW_ANTHEM_PATH = './assets/sounds/moscow_anthem.mp3';
-const MOSCOW_ANTHEM_VOLUME = 0.09;
+const MOSCOW_ANTHEM_VOLUME = 0.15;
 
 export class GameScene extends CommonScene {
     constructor() {
@@ -801,13 +801,12 @@ export class GameScene extends CommonScene {
         this._fadeMoscowAnthem(isWin);
         this._removeOverlaps();
         this._escort?.stop();
-        this._f16Support?.stop(isWin);
+        this._f16Support?.stop(isWin && !!this._assaultCamera);
         if (this.sounds.assault) {
             const track = this.sounds.assault;
             this.tweens.killTweensOf(track);
             this.tweens.add({ targets: track, volume: 0, duration: TIMING.ASSAULT.musicFadeMs,
                 onComplete: () => track.stop() });
-            if (isWin) this._assaultCamera.transition(1, TIMING.ASSAULT.exitMs);
         }
         if (this._airDefenseRun) {
             this._updateAirDefenseHud();
@@ -822,6 +821,10 @@ export class GameScene extends CommonScene {
         if (isWin) {
             if (this._isMoscowMission && this._cityTexture) {
                 this._moscowVictory = new MoscowVictory(this, this._background.sky.texture.key, this._cityTexture);
+            }
+            if (this._assaultCamera) {
+                this._assaultCamera.transition(1, TIMING.ASSAULT.exitMs, () => this._showRoundResult(true));
+                return;
             }
             const delay = this._moscowVictory ? TIMING.GAME_SCENE.MOSCOW_VICTORY_DISPLAY_MS : 1500;
             this.time.delayedCall(delay, () => this._showRoundResult(true));

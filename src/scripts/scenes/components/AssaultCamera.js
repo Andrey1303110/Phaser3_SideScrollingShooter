@@ -47,10 +47,10 @@ export class AssaultCamera {
             this.left + (visibleWidth - camera.width) / 2, this.top + (visibleHeight - camera.height) / 2);
     }
 
-    transition(scale, duration) {
+    transition(scale, duration, onComplete) {
         this.tween?.stop();
         this.tween = this.scene.tweens.add({
-            targets: this, scale, duration, ease: 'Sine.InOut',
+            targets: this, scale, duration, ease: 'Sine.InOut', onComplete,
             onUpdate: () => {
                 this.position();
                 if (this.scene.player?.active) this.scene._updateHealthBarPosition();

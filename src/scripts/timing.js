@@ -2,12 +2,12 @@
 // FACTOR values scale another duration or define a time conversion.
 export const TIMING = Object.freeze({
     ASSAULT: Object.freeze({
-        zoomMs: 2500, introMs: 3200, waveMs: 750, gapMs: 85, breakMs: 2400, slotRetryMs: 100,
+        zoomMs: 3500, introMs: 3600, waveMs: 750, gapMs: 85, breakMs: 2400, slotRetryMs: 100,
         enemyReloadScale: 0.75,
         replaceMs: 6500, burstMs: 90, reloadMs: 2050, jetSpacingMs: 420, scanMs: 140,
         openingStepMs: 290, reactionMaxMs: 110, reloadVariation: 0.15, scanVariationMs: 45,
         driftMinMs: 430, driftMaxMs: 680, passSpacingMs: 140,
-        flybyMs: 19500, exitMs: 1450, musicFadeMs: 950, hitMs: 280,
+        flybyMs: 19500, passMs: 1450, exitMs: 3200, musicFadeMs: 2500, hitMs: 280,
         passLaunchMs: 280, shakeMs: 100, shakeCooldownMs: 1550, wreckMs: 940,
     }),
     DIALOG_BOX: Object.freeze({
@@ -118,6 +118,7 @@ export const TIMING = Object.freeze({
         ACTIONS_FADE_MS: 250,
     }),
     GAME_TYPE_SELECT: Object.freeze({
+        DEV_TAP_WINDOW_MS: 4000,
         BUILD_DURATION_MS: 480,
         CREATE_HERO_FRAME_RATE_FPS: 16,
         CREATE_HERO_DURATION_MS: 1300,

@@ -79,7 +79,7 @@ export class GameModel {
             value => value === 'true');
         this.currentLevelPlayer = StorageService.getInteger(STORAGE_KEYS.CURRENT_LEVEL_PLAYER, 1, 1, MAX_PLAYER_LEVEL);
         this.totalScore = StorageService.getInteger(STORAGE_KEYS.TOTAL_SCORE, 0);
-        this._campaignExperienceBonus = StorageService.getInteger(STORAGE_KEYS.CAMPAIGN_EXPERIENCE_BONUS, 0);
+        this._campaignExperienceBonus = StorageService.getInteger(STORAGE_KEYS.CAMPAIGN_EXPERIENCE_BONUS, 0, -this.totalScore);
         const savedBranch = StorageService.get(STORAGE_KEYS.CAMPAIGN_SKILL_BRANCH, '');
         this._campaignSkillBranch = Object.hasOwn(CAMPAIGN_SKILL_BRANCHES, savedBranch) ? savedBranch : '';
         this.hiScores = StorageService.get(STORAGE_KEYS.HI_SCORES, '', String);
@@ -188,6 +188,37 @@ export class GameModel {
 
     get campaignExperience() {
         return this.totalScore + this._campaignExperienceBonus;
+    }
+
+    unlockDeveloperMissions() {
+        StorageService.batch(() => {
+            this.currentLevelScene = CAMPAIGN_LEVELS.length + 1;
+            StorageService.set(STORAGE_KEYS.CURRENT_LEVEL_SCENE, this.currentLevelScene);
+            this.markCampaignIntroSeen();
+            this.voices.unlockAllMissions();
+            this.achievements.refresh({ notify: false });
+        });
+    }
+
+    adjustDeveloperLevel(key, delta) {
+        if (!Number.isInteger(delta)) return;
+        if (key === 'player') {
+            const level = Math.max(1, Math.min(MAX_PLAYER_LEVEL, this.currentLevelPlayer + delta));
+            if (level === this.currentLevelPlayer) return;
+            // Start the selected level with zero XP while preserving the score.
+            const bonus = this._getRequiredScoreOnLevel(level - 1) - this.totalScore;
+            if (!Number.isSafeInteger(bonus)) return;
+            this.currentLevelPlayer = level;
+            this._campaignExperienceBonus = bonus;
+            StorageService.set(STORAGE_KEYS.CURRENT_LEVEL_PLAYER, level);
+            StorageService.set(STORAGE_KEYS.CAMPAIGN_EXPERIENCE_BONUS, bonus);
+        } else if (Object.hasOwn(UPGRADABLE_STATS, key)) {
+            const level = Math.max(1, Math.min(500, this.currentUpgradableStats[key] + delta));
+            StorageService.set(ABILITY_PREFIX + key, level);
+            this._abilitiesInitialized = false;
+            this.initAbilitiesByLevel();
+        }
+        this.achievements.refresh({ notify: false });
     }
 
     applyExperienceProgress() {
