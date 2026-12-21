@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.1
+
+- Improve the dragon's fire effect on Standard graphics with the same particle appearance and 20% fewer particles than on High graphics.
+- Prevent overlapping wing sounds when opening the main menu and stop playback when leaving it.
+
 ## 2.10.0
 
 - Add a hidden developer panel for unlocking campaign and Daybreak missions, granting 1,000 crystals, adjusting player and dragon upgrade levels, and toggling the in-game FPS counter.

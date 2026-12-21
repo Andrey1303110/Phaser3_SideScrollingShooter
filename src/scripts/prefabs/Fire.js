@@ -73,8 +73,7 @@ export class Fire extends MovableObject {
         if (data.texture === TEXTURE_KEYS.FIRE) {
             const growth = this.scene.model.dragonEvolutionMultiplier;
             const { scale, ...settings } = this._particleSettings;
-            const detail = this.scene.model.highGraphics ? {}
-                : { quantity: 1, frequency: TIMING.FIRE.STANDARD_FIRE_PARTICLE_INTERVAL_MS, maxAliveParticles: 4 };
+            const detail = this.scene.model.highGraphics ? {} : { quantity: settings.quantity - 1 };
             this._addParticles({ ...settings, ...detail, scale: { start: scale.start * growth, end: scale.end * growth } },
                 TEXTURE_KEYS.EXPLOSION_PARTICLE);
         }

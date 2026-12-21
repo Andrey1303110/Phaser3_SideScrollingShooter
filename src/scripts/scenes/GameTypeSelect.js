@@ -29,12 +29,14 @@ export class GameTypeSelect extends CommonScene {
     }
 
     create() {
+        this.sound.stopByKey(SOUND_KEYS.WINGS);
         this.sounds = { wings: this.sound.add(SOUND_KEYS.WINGS) };
         this._build();
         const resize = () => {
             if (this._transitioning) {
                 return;
             }
+            this.sounds.wings.stop();
             this.tweens.killAll();
             this.children.removeAll(true);
             this._developerOpen ? this._showDeveloperPanel() : this._build(!this._cardsEntered);
@@ -298,6 +300,7 @@ export class GameTypeSelect extends CommonScene {
 
     _showDeveloperPanel() {
         this._developerOpen = true;
+        this.sounds.wings.stop();
         this.tweens.killAll();
         this.children.removeAll(true);
         createDeveloperPanel(this, () => {
@@ -312,6 +315,8 @@ export class GameTypeSelect extends CommonScene {
             return;
         }
         this._transitioning = true;
+        this._dragon.anims.stop();
+        this.sounds.wings.stop();
         this._playClick();
         this.tweens.killAll();
         await tweenPromise(this, {

@@ -69,7 +69,6 @@ export const TIMING = Object.freeze({
         OFFSCREEN_SOUND_FADE_MS: 260,
         MISSILE_MOVE_DELAY_MS: 225,
         MISSILE2MOVE_DELAY_MS: 225,
-        STANDARD_FIRE_PARTICLE_INTERVAL_MS: 64,
     }),
     PLAYER: Object.freeze({
         DEFAULT_FRAME_RATE_FPS: 16,
