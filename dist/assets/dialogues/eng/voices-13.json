@@ -1,0 +1,26 @@
+[
+    {
+        "image": "chief_commander",
+        "voice": "Finley",
+        "language": "en",
+        "text": "Ryazan is the last confirmed route to the centre’s air reserves. Intelligence sees a new formation being prepared. Intercept it before it joins the main force. We have confirmation from both reconnaissance and signals."
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "Our intelligence officer is aboard the transport with the last confirmed coordinates. Get her through the Ryazan sector. The pilot will change altitude twice. Follow the helicopter and keep the drones and guided missiles off it."
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "I’ve limited the receiver to essential channels so it won’t overheat. Take the same advice: listen to Daryna, not every crackle on the air. The equipment is my responsibility. That’s one worry you can hand over.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "I’ll keep reports brief. Strike group located, route verified. After the interception I’ll check whether the centre calls its last reserve at Yaroslavl. Every reply narrows its options now.",
+        "voice": "Lucy"
+    }
+]

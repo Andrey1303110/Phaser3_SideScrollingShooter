@@ -15,6 +15,27 @@
         "image": "chief_commander",
         "voice": "Daniel",
         "language": "en",
-        "text": "You’d better not keep him waiting. Tell him he’s cleared for takeoff and to look after those wings. You’ve got Kakhovka after Zaporizhzhia."
+        "text": "You’d better not keep him waiting. Tell him he’s cleared for takeoff. Watch out for enemy air defense missiles. And tell him to look after those wings. You’ve got Kakhovka after Zaporizhzhia."
+    },
+    {
+        "image": "chief_commander",
+        "voice": "Finley",
+        "language": "en",
+        "withoutF16": true,
+        "text": "One more thing. A pair of F-16s is on standby. Arrange their support in the workshop and they’ll fly cover for you from Zaporizhzhia onward."
+    },
+    {
+        "image": "falcon",
+        "voice": "Charlie",
+        "language": "en",
+        "f16After": 2,
+        "text": "Dragon, this is Falcon. Breeze and I are on either side of you. Can you see us?"
+    },
+    {
+        "image": "breeze",
+        "voice": "Roger",
+        "language": "en",
+        "f16After": 2,
+        "text": "Falcon, he just winked at me. I think he sees us."
     }
 ]

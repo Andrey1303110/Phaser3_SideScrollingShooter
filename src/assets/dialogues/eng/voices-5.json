@@ -1,0 +1,26 @@
+[
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "The Tomsk node received copies of every earlier order. It stores the queue: when one channel breaks, another takes over. We were removing air cover while the system kept changing routes.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "So they could start again after every sortie? Better to learn that now. I’m not sending the team around twice without knowing how we cut off those backup routes. Show me what we’ve missed."
+    },
+    {
+        "image": "chief_commander",
+        "voice": "Finley",
+        "language": "en",
+        "text": "Intelligence will compare your recordings with aircraft movements. Keep pressure on the military nodes: every reserve transfer exposes another link. Rushing without verification would cost us dearly now."
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "Confirmed links are solid lines now; assumptions are dotted. The map looks less impressive but more honest. After Tomsk we check Omsk. That’s where the request to restore the queue came from.",
+        "voice": "Lucy"
+    }
+]

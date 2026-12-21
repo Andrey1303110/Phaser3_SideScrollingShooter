@@ -34,5 +34,19 @@
         "voice": "George",
         "language": "en",
         "text": "Then here’s my report. He flicked a wing, I ducked, and for once we got through the hangar doors without so much as scratching the paint. The caretaker came out to shake my hand."
+    },
+    {
+        "image": "falcon",
+        "voice": "Charlie",
+        "language": "en",
+        "f16After": 5,
+        "text": "Bondarenko, Falcon here. Breeze and I have you covered. We built our first plane together at a model club in Donetsk."
+    },
+    {
+        "image": "breeze",
+        "voice": "Roger",
+        "language": "en",
+        "f16After": 5,
+        "text": "We launched it from the roof of Falcon’s building. I ran down two flights of stairs and it was still in the air."
     }
 ]

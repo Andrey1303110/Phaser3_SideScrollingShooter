@@ -1,5 +1,5 @@
 import { FLIGHT_STATES } from '../identifiers';
-import { screenData } from '../Utils';
+import { battleBounds as screenData } from '../viewport';
 
 export class HelicopterFlight {
     constructor(helicopter, config) {
@@ -24,7 +24,9 @@ export class HelicopterFlight {
     }
 
     evade(y) {
-        if (this._shots >= this._shotLimit || this.state === FLIGHT_STATES.EXIT || this.state === FLIGHT_STATES.STOPPED) return;
+        if (this._shots >= this._shotLimit || this.state === FLIGHT_STATES.EXIT || this.state === FLIGHT_STATES.STOPPED) {
+            return;
+        }
         this._setTarget(this._targetX, this._clampHeight(y), FLIGHT_STATES.CLIMB);
     }
 
@@ -34,9 +36,14 @@ export class HelicopterFlight {
     }
 
     update(delta) {
-        if (this.state === FLIGHT_STATES.STOPPED) return;
+        if (this.state === FLIGHT_STATES.STOPPED) {
+            return;
+        }
         this._cooldown = Math.max(0, this._cooldown - delta);
 
+        if (this.state === FLIGHT_STATES.AIM || this.state === FLIGHT_STATES.RECOVER) {
+            this.helicopter.body.setVelocityY(this.helicopter.sway.verticalSpeed);
+        }
         switch (this.state) {
             case FLIGHT_STATES.APPROACH:
             case FLIGHT_STATES.ADVANCE:
@@ -55,7 +62,9 @@ export class HelicopterFlight {
                 break;
             case FLIGHT_STATES.RECOVER:
                 this._wait -= delta;
-                if (this._wait <= 0) this._chooseManeuver();
+                if (this._wait <= 0) {
+                    this._chooseManeuver();
+                }
                 break;
             case FLIGHT_STATES.EXIT:
                 this._steer(this.helicopter.velocity, 0, delta);
@@ -64,7 +73,8 @@ export class HelicopterFlight {
 
         // A slight forward pitch follows movement and levels out during hovering.
         const helicopter = this.helicopter;
-        const tilt = helicopter.body.velocity.x / this.config.speed * this.config.maxTilt;
+        const tilt = helicopter.body.velocity.x / this.config.speed * this.config.maxTilt
+            + Phaser.Math.DegToRad(helicopter.sway.pitchDegrees);
         helicopter.rotation += (tilt - helicopter.rotation) * (1 - Math.exp(-delta / this.config.steeringTime));
     }
 
@@ -96,7 +106,7 @@ export class HelicopterFlight {
     _flyToTarget(delta) {
         const helicopter = this.helicopter;
         const dx = this._targetX - helicopter.x;
-        const dy = this._targetY - helicopter.y;
+        const dy = this._clampHeight(this._targetY + helicopter.sway.offset) - helicopter.y;
         const distance = Math.hypot(dx, dy);
 
         if (distance < this.config.arrivalDistance && helicopter.body.velocity.length() < this.config.arrivalSpeed) {
@@ -130,7 +140,9 @@ export class HelicopterFlight {
         if (Phaser.Math.Between(0, 99) < this.config.altitudeChangeChance * 100) {
             let offset = screenData.height
                 * Phaser.Math.Between(this.config.altitudePercent.min, this.config.altitudePercent.max) / 100;
-            if (Phaser.Math.Between(0, 1) === 0) offset = -offset;
+            if (Phaser.Math.Between(0, 1) === 0) {
+                offset = -offset;
+            }
             const target = helicopter.y + offset;
             const y = this._clampHeight(target) === target ? target : this._clampHeight(helicopter.y - offset);
             this._setTarget(helicopter.x, y, FLIGHT_STATES.CLIMB);

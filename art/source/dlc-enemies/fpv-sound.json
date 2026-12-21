@@ -1,0 +1,13 @@
+{
+  "provider": "ElevenLabs",
+  "model": "eleven_text_to_sound_v2",
+  "prompt": "Seamless steady FPV quadcopter flight loop: four high-RPM brushless electric motors, thin high-pitched whine, layered propeller harmonics, light blade rasp. Close dry recording, stable hover with subtle modulation. No helicopter chug, combustion engine, speech, music, impacts, start-up, shutdown or fade. Constant loudness and pitch at loop boundary. Game sound effect.",
+  "durationSeconds": 4,
+  "loop": true,
+  "promptInfluence": 0.7,
+  "flowId": "19pBnxREh9R134hPkYFK",
+  "sessionIds": [
+    "EzoOLkprDf3wfw8h6iAU"
+  ],
+  "generationId": "g3Mim3k1s5a3E381hRs4"
+}

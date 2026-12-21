@@ -28,5 +28,19 @@
         "voice": "George",
         "language": "en",
         "text": "They can keep the whole picture. I’ll settle for those planes staying well clear of Henichesk."
+    },
+    {
+        "image": "breeze",
+        "voice": "Roger",
+        "language": "en",
+        "f16After": 4,
+        "text": "Falcon, my boy asked me yesterday why I always fly behind you. I told him about that fog during training."
+    },
+    {
+        "image": "falcon",
+        "voice": "Charlie",
+        "language": "en",
+        "f16After": 4,
+        "text": "Did you tell him my radio went out? All I could see was your wing. You led me right back to the runway."
     }
 ]

@@ -1,0 +1,32 @@
+[
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "A full cycle has passed. No new orders, no backup replies. Reconnaissance confirms the planned raid has been disrupted. I checked twice. You can come home, with no next waypoint waiting on the map.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "We’re on the ground. Everyone accounted for. The dragon is beside the hangar, watching the kitchen door very closely. Marta, check him over. Daryna, take your headphones off. I’ll call if we really need you."
+    },
+    {
+        "image": "marta",
+        "language": "en",
+        "text": "He’s fine. One new scratch on the guard; tell me where you got it later. Tools put away, hands washed. If anyone requests an urgent inspection now, they’ll have to pass me a plate first.",
+        "voice": "Khadija"
+    },
+    {
+        "image": "daryna",
+        "language": "en",
+        "text": "Headphones off. Now I can hear your spoons without any interference. The receiver belongs to the next shift. Save me a place by the window. For once, I’d like to see dawn instead of logging its time.",
+        "voice": "Lucy"
+    },
+    {
+        "image": "commander",
+        "voice": "Edward",
+        "language": "en",
+        "text": "There’s a seat for you. Breakfast is on the table, exactly what we wrote on the board, only hot. Sit down before our winged inspector checks every portion. Today we can take our time."
+    }
+]

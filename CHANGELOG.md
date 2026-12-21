@@ -1,231 +1,387 @@
 # Changelog
 
+## 2.12.0
+
+- Detect Google Play Games on PC and desktop browsers automatically. Use a 16:9 viewport on desktop and preserve phone touch controls.
+- Add WASD movement, left mouse button firing and Esc or P to pause and resume. Keep arrow keys and Space available.
+- Show desktop controls in the tutorial, settings and help in English and Ukrainian.
+
+## 2.11.0
+
+- Offer Operation Daybreak on Android as a one-time Google Play purchase after the main campaign. Restore ownership through Google Play and preserve existing mission progress.
+
+## 2.10.3
+
+- Use Android Back to pause or resume a battle. Pause gameplay and audio when the app moves into the background.
+- Keep the screen awake, restore immersive mode on focus and simplify landscape orientation handling.
+- Reload the game once after a WebView renderer failure and remove the unused nearby Wi-Fi permission.
+
+## 2.10.2
+
+- Remove campaign F-16 upgrade chatter from Daybreak assault missions in Pskov and Yaroslavl while keeping their original attack briefings.
+
+## 2.10.1
+
+- Improve the dragon's fire effect on Standard graphics with the same particle appearance and 20% fewer particles than on High graphics.
+- Prevent overlapping wing sounds when opening the main menu and stop playback when leaving it.
+
+## 2.10.0
+
+- Add a hidden developer panel for unlocking campaign and Daybreak missions, granting 1,000 crystals, adjusting player and dragon upgrade levels, and toggling the in-game FPS counter.
+- Refresh the loading screen artwork and center the main menu title and dragon above the footer controls.
+- Refine allied aircraft movement and missile launch clearance in air assaults. Let the formation fly off and the camera zoom back before showing victory results.
+- Use a shared background scroll speed across missions and adjust the Moscow anthem volume.
+
+## 2.9.3
+
+- Send enemies in faster waves in Daybreak air assaults and shorten enemy helicopter and fighter reloads by 25%.
+- Stagger allied attacks, vary each pilot's flight and firing rhythm, and let Black Hawks open with different weapons.
+- Raise the assault music volume and give F-16 missiles a distinct launch sound.
+- Move Falcon and Breeze's radio exchanges into the English and Ukrainian briefings for missions 8 and 14.
+
+## 2.9.2
+
+- Show a one-time preview when players first select Operation Daybreak from the campaign map. The English and Ukrainian previews introduce VIP escorts, air assaults, air defense zones and the skills unlocked after DLC mission 3.
+
+## 2.9.1
+
+- Give motorboats and cabin boats in city backgrounds smoother outlines, shaded hulls, reflections and animated wakes. Their colors now follow the time of day.
+
+## 2.9.0
+
+- Turn Operation Daybreak missions 6, 8 and 14 into air assaults with 200, 350 and 500 targets. Two Black Hawks support the dragon in all three missions, joined by two F-16s in mission 8 and four in mission 14. Reinforcements replace lost aircraft without a workshop purchase.
+- Send enemies in concentrated waves and zoom out by 25–35% while keeping controls and the HUD at their usual size.
+- Add a quiet hard rock soundtrack, radio exchanges, flybys, tracer bursts and falling wreckage. Update the English and Ukrainian briefings and their voice recordings.
+- Track assault records separately and preserve existing campaign progress.
+
+## 2.8.2
+
+- Keep the F-16 exhaust flame and damage smoke aligned with the nozzle during acceleration, braking and pitch changes.
+- Detect head-on collisions at the F-16 nose, excluding the antenna. The contact area extends from the centre of the tail flag to the underside of the fuselage. Each collision costs one hit point and destroys the enemy.
+- Keep the English “Purchased” label on one line on the F-16 workshop button.
+
+## 2.8.1
+
+- Give fighters, MiG-31s, heavy bombers, helicopters and the VIP escort distinct idle flight motion in the campaign and DLC. Each aircraft starts at its own point in the cycle.
+- Unlock the F-16 pair for 50 crystals from mission 5. Purchased aircraft join campaign missions 9–15 and become available immediately in Survival.
+- Give each F-16 five hit points, a health bar and damage smoke. Increase engagement frequency, limit launches to 45 degrees from forward and shrink allied missiles.
+- Extend the pilots' story through missions 9–11 with Ukrainian and English voiceovers and update the workshop briefing.
+- Sharpen menu icons, highlight affordable purchases and improve mission selection on completed map flags.
+
+## 2.8.0
+
+- Add a permanent pair of allied F-16s for 50 crystals, available from campaign mission 12. They fly autonomously in missions 12–15, intercept missiles, attack aircraft and adapt their formation, thrust and pitch to the dragon's movement.
+- Introduce Falcon and Breeze in conditional campaign briefings with English and Ukrainian voiceovers.
+- Refine campaign and DLC encounter pacing, missile behavior and enemy category labels. Make MiG-31 exclusive to DLC missions and remove Ka-50 from DLC encounters.
+- Add aimed two-missile salvos for Su-47 and Su-57 with distinctive missile art.
+- Redraw DLC skill icons, improve skill-tree layout and unlock the fourth skill after completing DLC mission 3.
+
+## 2.7.1
+
+- Reduce the size of Standard and HD images while keeping their formats and dimensions.
+- Remove unused MP3 tags from English and Ukrainian dialogue. Encode higher-bitrate lines at 96 kbps and retain the existing audio stream for lines already at or below that bitrate.
+
+## 2.7.0
+
+- Give all speaking characters consistent fictional first and last names in Ukrainian and English.
+- Fade from mission selection into combat, keep menu clicks audible through scene changes, and reveal results and rewards in sequence.
+- Limit simultaneous aircraft in campaign and DLC missions, space out late waves, and scale campaign aircraft weapons by mission tier.
+- Smooth fighter altitude changes, give fighters more room to start an overflight, and allow hits once two thirds of an aircraft is visible.
+- Count ramming toward mission objectives and move the dragon’s rear contact boundary inward by 20% of its hitbox width.
+- Give campaign ground missiles a chance to miss, with 10% for S-300, 5% for S-400 and 3% for S-500.
+- Lower level XP requirements by another 15%. Increase fireball size and flight speed by 5% for every five levels reached in all four stats.
+- Add intermediate achievements, increase late rewards, and highlight page controls when unclaimed rewards are in that direction. Award 3 crystals for choosing Attack and 6 for choosing Defense.
+- Match the fireball across graphics settings with fewer particles on Standard. Strengthen water movement in Zaporizhzhia and clean up sky remnants around the Zaporizhzhia and Mariupol skylines.
+
+## 2.6.1
+
+- Keep Full HD at native resolution while adapting cosmetic effects to sustained frame times. Keep texture filtering enabled and avoid full-frame WebGL multisampling.
+- Scroll native panorama strips, crop transparent HD rows and share a small effects atlas for city lights, ripples and engine glow.
+- Reuse player shots, particle emitters and explosions. Limit particle counts, update HUD labels only on changes and skip unrelated projectiles in ground-effect checks.
+
+## 2.6.0
+
+- Add a first air-defense crossing over Ufa, introduce S-500 encounters over Tula and intensify the Kaliningrad finale. Update six English and Ukrainian briefing recordings.
+- Stagger salvos, show a pulsing red reticle per launch, strengthen DLC helicopter projectiles and animate aircraft pitch around individual pivots.
+- Charge the beam with 20 destroyed targets including interceptions. Only central fireballs can pierce two targets. Each upgrade now changes its stat by 2%.
+- Allow overlapping fire sounds and fade the oldest when more than ten are playing.
+- Render at 720p or 1080p with separate texture sets, load mission backgrounds on demand and restart after a graphics quality change.
+
+## 2.5.3
+
+- Redraw all 15 Voices on Air city panoramas at 1720 × 576 with more detailed skylines, waterfronts and reflections.
+- Align bridge traffic, boats, lights, smoke, flags and the Kaliningrad lighthouse with the new artwork. Reposition the victory flag on the Moscow clock tower.
+
+## 2.5.2
+
+- Recharge the shield 30 seconds after a hit, absorb collisions and reduce Storm Pulse to 215 pixels.
+- Add five ramming medals and hide DLC achievements until the map opens.
+- Allow hits at 80% visibility and increase campaign spawn intervals by 15% from mission 4.
+- Use single launches in the campaign, up to two in regular DLC missions and up to three in both special zones. Switch types after the first zone.
+- Update the mission 12 briefing in both languages, add a defeat cue and improve upgrade feedback, menus and reports.
+
+## 2.5.1
+
+- Restore the original image formats and loading paths for campaign and DLC assets.
+- Optimize PNG images in place while preserving dimensions and pixel alpha.
+
+## 2.5.0
+
+- Include Ukrainian and English Google Play screenshots for phones and tablets, the store icon and the feature graphic.
+- Enlarge the final-form skill list and halve wing volume in the workshop and skill previews.
+- Compress backgrounds and portraits with WebP and losslessly repack PNG artwork and icons.
+- Select Kyiv missions 1, 4 and 7 directly via standard map markers linked to the printed Kyiv dot.
+- Migrate progress to versioned snapshots with atomic purchases and session fallback.
+- Award up to three crystals per campaign mission, with two hand-crafted objectives per mission and live progress on pause.
+- Lower upgrade increments to 2.5% and XP requirements by 15%.
+- Add a skippable first flight, damage feedback controls, evolution previews and persistent result cards.
+
+## 2.4.1
+
+- Restore 300 enemy aircraft in the Moscow finale.
+
+## 2.4.0
+
+- Use one Daybreak encounter configuration for mission cards and enemy spawns. Mission 1 features FPV drones, Mi-28N and Ka-50, and later combat missions add Su-47 and Su-57.
+- Make the VIP helicopter follow the dragon with inertia and pitch. Enemies target the transport, and victory requires escorting it to the right edge after the countdown. Add escalating damage smoke and a distinct hit explosion.
+- Let the dragon fly up to the left edge outside escort missions. Enemy aircraft become vulnerable after fully entering the viewport, and missiles can be intercepted beyond the edge.
+- Rework ground missile salvos and guidance in the campaign, Daybreak and endless mode.
+- Add the Moscow mission's soundtrack and victory sequence with credits.
+
+## 2.3.0
+
+- Turn three Daybreak episodes into VIP escort missions. Protect a Ukrainian Mi-2T with animated rotors, damage smoke, and a dedicated hull impact sound.
+- Replace the Tula and Kaliningrad battles with timed S-400 crossings. Dodge missile salvos with player fire and offensive skills disabled.
+- Give Daybreak its own aircraft roster. Move the MiG-31 to Daybreak as its sole strategic aircraft, with the Tu-95, Tu-160, and Tu-22M in the main campaign.
+- Update and re-record the escort and air-defense briefings. Add three satirical Skobeeva broadcasts in Samara, Pskov, and Yaroslavl.
+
+## 2.2.1
+
+- Restore the original enemy counts across all 15 main campaign missions.
+
+## 2.2.0
+
+- Add S-300 missiles from campaign mission 12 and S-400 missiles from Daybreak mission 1. S-400 launches become more frequent in later missions.
+- Give both missiles larger, distinct sprites and animate their vertical launch, steering fins, and boost toward the dragon.
+- Add proximity bursts with visible fragments. A near miss deals half the damage of a direct hit.
+
+## 2.1.5
+
+- Enlarge and redraw boats with distinct hulls and wakes. Slow them to just above the waterfront scroll speed.
+- Make traffic follow the shape and slope of the bridge deck.
+
+## 2.1.4
+
+- Align bridge traffic in Dnipro, Henichesk, and Vinnytsia. Adjust the Donetsk beacon and raise Lviv’s tower with a blinking light.
+- Make waterfronts bluer and clearer, especially in Luhansk. Lower dry city skylines.
+- Redraw the fireball, soften it, and align the particles. Improve fighter climbs, including the Su-47 and Su-57.
+- Show damage taken in the workshop. The first defense upgrade lowers it to 97%.
+- Unlock all maps and enemy types in endless mode when Daybreak opens.
+
+## 2.1.3
+
+- Clear waterfront haze and improve Chain Lightning, Storm Pulse, and their previews.
+- Adjust the Daybreak button, fighter climbs, and FPV dash, steering, and audio.
+
+## 2.1.2
+
+- Add defense to the workshop, carry over existing upgrade levels, and update the guide and intro.
+- Increase fireball size by 10%.
+
+## 2.1.1
+
+- Animate all 30 city backgrounds and clean up the skyline edges.
+
+## 2.1.0
+
+- Move Daybreak mission 12 to Kaliningrad and update its map, artwork, and briefings.
+- Rebalance music and dialogue. Update speaker labels and localized interface settings.
+- Improve aircraft dodges, homing missiles, FPV behavior, and the Scorching Beam’s lightning reach.
+
+## 2.0.1
+
+- Set collision damage to 80 for helicopters, 105 for fighters, and 125 for strategic aircraft.
+- Refine the workshop, dialogue panels, intro replay, and audio mixing.
+
+## 2.0.0
+
+- Add Operation Daybreak, a 15-mission expansion with a separate map, records, bilingual voiceovers, and a replayable finale.
+- Add FPV drones, Ka-52 and Mi-28N helicopters, Su-47 and Su-57 fighters, and separate drone kill tracking.
+- Revamp the campaign map, skill tree, workshop, achievements, battle HUD, and localizations.
+- Add movement presets, fullscreen and responsive layouts, new opening and result screens, retry, and updated scenery and audio.
+- Carry upgrades and branch skills into endless mode. Add dragon growth and its copper-and-gold final form.
+- Validate saved progress, support optional asset recovery, and add voiceover tooling and Capacitor setup.
+
+## 1.15.2
+
+- Minor code fixes.
+
 ## 1.15.1
 
-- Count enemy aircraft still to come or still in play. Keep aircraft shot down as the mission record.
-- Match campaign skill unlocks to the voiced briefings after victories in missions 3, 6 and 9. Remove the briefing overlay.
-- Spawn campaign aircraft in random groups that grow by one possible aircraft every three missions.
-- Scale achievement rewards from one to ten crystals and credit the difference once for previously claimed rewards.
+- Count remaining aircraft and track kills separately. Spawn random enemy groups.
+- Unlock skills after missions 3, 6, and 9 to match the briefings. Remove the briefing overlay.
+- Raise achievement rewards and credit earlier claims.
 
 ## 1.15.0
 
-- Show upgrade prices as groups of crystals and remove stray pixels from five aircraft frames.
-- Require landscape orientation to start or play. Show a rotation prompt in portrait and resume when the device turns back.
-- Unlock campaign skills after winning missions 4, 7 and 10. Show the thresholds in the skill tree, on mission cards and alongside the original briefing audio.
-- Narrow the alternating double shot to 20 degrees on either side of the straight shot.
-- Enable both skill branches, double experience and purchased stat upgrades in survival.
-- Track the best number of aircraft downed per mission, including the last recorded sortie from older saves.
+- Require landscape mode, show crystal prices, and clean up aircraft sprites.
+- Move skill unlocks to missions 4, 7, and 10. Enable both skill branches in survival.
+- Narrow double fire to 20° and save best mission kill counts.
 
 ## 1.14.1
 
-- Revise Ukrainian interface wording and campaign captions, and use «Апгрейд» consistently with the recorded introduction.
-- Fix corrupted symbols in the double-experience HUD.
+- Update Ukrainian wording and fix the double-XP display.
 
 ## 1.14.0
 
-- Alternate a straight fireball with a pair fired 30 degrees above and below it. Update the skill preview and show which mission first benefits from each unlock.
-- Add a replay button for the campaign introduction, automatically play newly unlocked mission briefings, and redesign voice language selection.
-- Show remaining enemy aircraft during campaign missions and save the last sortie's count on each mission card.
-- Award one crystal when the player claims an unlocked achievement. Animate the faceted crystal as it rotates and flies to the wallet.
-- Smooth the dragon's wing and leg animation and update its appearance every five levels across all four stats.
-- Remember the last upgrade tab and enlarge the dragon, stat icons, and purchase controls in the workshop.
-- Align helicopter rocket exhaust with the nozzle and flight direction, and give strategic aircraft slower, smoother altitude changes.
+- Alternate straight and double fire. Show skill milestones and remaining enemies.
+- Add intro replay, briefing autoplay, and a new language picker.
+- Add crystal rewards, dragon growth, workshop polish, and smoother aircraft effects.
 
 ## 1.13.0
 
-- Helicopters and jets can dodge incoming player fire, with a cooldown between attempts.
-- Speed up helicopter maneuvers and shorten aircraft reload times. Standard jets remain the fastest aircraft, followed by strategic jets and helicopters.
-- Replace the missile interception sound and allow 1.5 seconds for combat effects to finish before showing the victory result.
-- Refresh the six English Google Play screenshots and remove 80 unused voice clips.
+- Add aircraft dodges, retune flight speeds and reloads, and delay victory results for combat effects.
+- Update the interception sound and store screenshots. Remove unused voice clips.
 
 ## 1.12.6
 
-- Restore survival as the campaign victory condition and remove the aircraft quota.
-- Aim helicopter rockets at the dragon on launch, giving the player a predictable path to dodge or intercept.
+- Restore survival-only mission victories and lock helicopter rockets to their launch bearing.
 
 ## 1.12.5
 
-- Require players to survive and shoot down at least one third of campaign aircraft. Show mission progress during play.
-- Shorten helicopter entry and spread their aiming positions across available airspace.
+- Require survival and one-third of enemy kills. Show mission progress and improve helicopter entry and spacing.
 
 ## 1.12.4
 
-- Tinify sprites.
+- Compress sprites.
 
 ## 1.12.3
 
-- Add six sound effects for combat, healing, and achievements.
-- Play a single impact sound when the fire beam hits multiple targets.
-- Update campaign navigation, mission details, and skill previews.
-- Update the helicopter sprite.
+- Add combat and reward sounds, improve campaign and skill screens, and update the helicopter sprite.
 
 ## 1.12.2
 
-- Small text fixes.
+- Minor text fixes.
 
 ## 1.12.1
 
-- Small fixes.
+- Minor fixes.
 
 ## 1.12.0
 
-- Update skills effect.
-- Update dragon sprites.
-- Update icons.
-- Add promo screenshots.
+- Update skill effects, dragon sprites, icons, and screenshots.
 
 ## 1.11.2
 
-- Sequenced interface animations and scene transitions with async/await. Main menu cards now appear one at a time, and the disclaimer prompt fades in after the text while tap-to-continue stays available throughout.
+- Stagger menu cards and smooth screen transitions and disclaimer prompts.
 
 ## 1.11.1
 
-- Enlarged the disclaimer text and let paragraphs wrap to the available screen width.
-- Softened the confirmation prompt animation. Players can tap anywhere to continue or drag to scroll longer text.
+- Improve disclaimer readability, scrolling, and tap-to-continue.
 
 ## 1.11.0
 
-- Added full voice acting for the campaign introduction and all 15 mission briefings, with 83 recorded lines per localization. Skobeeva speaks Russian in the Ukrainian version and English in the English version.
-- Rewrote campaign dialogue to develop Bondarenko’s partnership with the dragon and explain skill branches, milestone rewards and achievement patches during the relevant briefings.
+- Voice the intro and all 15 briefings in both languages. Revise the story and explain skill and achievement milestones.
 
 ## 1.10.3
 
-- Added lines for the President to the Mariupol and Donetsk briefings in Ukrainian and English.
-- Updated the voiceover scripts and added JSON versions with all 83 lines per localization, grouped by character.
+- Add the President to the Mariupol and Donetsk briefings and update bilingual voiceover scripts.
 
 ## 1.10.2
 
-- Refined the landmarks in the first eight campaign panoramas, including Odesa's opera house, Kharkiv's Derzhprom and Lviv's Rynok Square.
-- Added the Central Park entrance arch, the Roshen fountain and School No. 2 to the Vinnytsia waterfront panorama.
+- Refine campaign landmarks and add the Roshen fountain and other Vinnytsia landmarks.
 
 ## 1.10.1
 
-- Fix briefing autoplay sound, fires sound stopping
-- Increase exp gain
+- Fix briefing autoplay and fire audio. Increase XP gain.
 
 ## 1.10.0
 
-- Redrew the player as a compact young dragon in level flight. Its torso tilts 45° while the muzzle points forward and the hind legs trail behind. All six wingbeats share the same face, scales and fire origin.
-- The dragon matures each time all four upgrades reach another ten levels. Horns and a copper crest develop through level 40, then the gold markings deepen with each milestone. The menu, upgrade previews and both game modes reflect the player's saved progress.
-- All ages use the same display scale and collision bounds. The finished flight animations ship as a PNG atlas with named frames.
+- Redraw the young dragon and add growth stages tied to all four upgrades.
 
 ## 1.9.0
 
-- Added an achievement hall to the main menu with 32 awards across five categories. Each award shows its unlock condition and progress in English or Ukrainian.
-- Added in-game notifications for newly earned awards. Achievement progress is saved between sessions, and existing saves receive credit for milestones they already track.
+- Add 32 achievements, bilingual progress tracking, and unlock notifications. Credit eligible saves.
 
 ## 1.8.1
 
-- Added animated contra-rotating propellers to the Tu-95 and glowing jet exhaust to the other three strategic bombers. The Tu-95 uses propellers for both numeric and string atlas frame names.
+- Animate Tu-95 propellers and add jet exhaust to the other strategic aircraft.
 
 ## 1.8.0
 
-- Redrew the green dragon with shaded scales and more detailed wings, preserving the six flight poses, 8 FPS cadence and frame-3 wing sound.
-- Added detailed fighter, bomber and helicopter artwork at twice the original atlas resolution, keeping world sizes and collision bounds unchanged.
-- Aligned helicopter rotor overlays with the new artwork and retained the dragon's mouth emission point.
-- Extended the beam and its hit band to the visible camera edge, beyond the movement area's side margin.
+- Redraw the dragon and aircraft, realign rotors, and extend the beam to the screen edge.
 
 ## 1.7.0
 
-- Added a permanent choice between Attack and Defense after the first victory in Kharkiv. The next two skills unlock after the first victories in Vinnytsia and Dnipro.
-- Added the skill tree to Upgrades, the next skill to the stats screen, and first-victory rewards to mission cards.
-- Added double fire, piercing fireballs, and an automatic beam for Attack. Added a shield, life steal, and double campaign experience for Defense.
-- Illustrated the skill tree and added animated previews for all six skills, with matching effects in battle.
-- Aligned fire and beam emission with the dragon's mouth, tucked effects behind its head, and tapered the beam's origin in battle and previews.
+- Add permanent Attack and Defense branches with six skills, campaign milestones, and animated previews.
+- Align fire and beam effects with the dragon’s mouth.
 
 ## 1.6.1
 
-- Added a card highlight, icon pulse and a sparkling dragon effect when applying an upgrade.
-- Made upgrade effects brighter and matched their colors to the icons: red health, lime reload, yellow speed and blue fire size.
+- Add workshop upgrade animations with icon pulses and sparks.
 
 ## 1.6.0
 
-- Stopped automatically playing briefings when opening completed mission cards.
-- Doubled the size of completed-mission flags on the campaign map.
-- Added a staggered fade, slide and scale entrance for the three main menu cards.
-- Enlarged small labels across menus, mission details, settings, upgrades and the game HUD.
-- Centered multiline button labels and wrapped long translations without shrinking below a readable size.
-- Improved text contrast and canvas text sharpness on high-density displays.
-- Made the disclaimer readable with scrolling on smaller screens.
+- Stop replaying briefings on completed mission cards. Enlarge completion flags and animate menu cards.
+- Improve text size, wrapping, and contrast. Make the disclaimer scrollable.
 
 ## 1.5.4
 
-- Moved animation durations, transition delays and timer settings into a shared timing config.
-- Centralized resource names, translation and storage keys, events and state identifiers.
+- Centralize timing settings and game identifiers.
 
 ## 1.5.3
 
-- Fixed held movement carrying the dragon off screen during the end-of-level transition.
-- Halved helicopter aiming delays and increased flight speeds by 20%.
+- Fix movement after mission completion and speed up helicopter flight and aiming.
 
 ## 1.5.2
-- Updated city artwork and added level-specific clouds, sun and moon with independent parallax speeds.
+
+- Update city art and add scrolling clouds, sun, and moon.
 
 ## 1.5.1
-- Added saved auto-fire and separate joystick/fire-button opacity settings.
-- Moved pause away from screen edges and enlarged health bars and score text.
+
+- Add saved auto-fire and separate control opacity settings. Improve the pause button and HUD.
 
 ## 1.5.0
 
-- Replaced all 15 level backgrounds with new location artwork.
-- Added three-layer, frame-rate-independent parallax in campaign and endless modes.
+- Replace all 15 backgrounds and add three-layer parallax to both modes.
 
 ## 1.4.0
 
-- Increased dialogue text and next-button sizes.
-- Added a persistent FPS counter toggle in settings.
-- Unified UI typography, buttons and spacing across game screens.
-- Redesigned upgrades and improved dialogue readability.
-- Removed unused assets and the obsolete mission card, preserving voiceovers.
-- Redesigned the campaign map with mission details, district selection and a separate report.
-- Added briefing replay and campaign progress feedback.
-- Redesigned the main menu with an animated dragon and responsive mode cards.
-- Added settings for sound, language and progress reset with confirmation.
-- Made the settings panel compact and added a back arrow.
+- Redesign the menus, upgrades, and campaign map. Add mission details, briefing replay, and a campaign report.
+- Improve dialogue and UI readability. Add settings for FPS, sound, language, and progress reset.
 
 ## 1.3.2
 
-- Expanded the introduction with controls, experience and upgrade guidance.
-- Updated voiceover scripts in Ukrainian and English.
+- Expand the intro’s gameplay guidance and update bilingual voiceover scripts.
 
 ## 1.3.1
 
-- Fixed rapid menu transitions and mission card animation cleanup.
-- Improved touch controls, background sizing and upgrade handling.
-- Fixed enemy attack timer cleanup and health bar positioning.
-- Corrected location names.
+- Fix menu transitions, touch controls, layout, upgrades, enemy timers, and location names.
 
 ## 1.3.0
 
-- Added a story introduction and unique mission dialogues in Ukrainian and English.
-- Added Russian dialogue for Skobeeva in the Ukrainian version.
-- Added text-only playback until new voiceovers are ready.
-- Fixed mission selection during the introduction.
+- Add bilingual story and mission briefings with text playback and Russian lines for Skobeeva.
+- Fix mission selection during the introduction.
 
 ## 1.2.0
 
-- Added animated helicopter rotors.
-- Added helicopter hovering, rocket attacks and random flight maneuvers.
-- Added level-based helicopter speed and attack timing.
+- Add animated helicopter rotors, hovering, rockets, and level-based flight and attack timing.
 
 ## 1.1.3
 
-- Fixed repeated briefings when reopening the same mission.
+- Fix repeated mission briefings.
 
 ## 1.1.2
 
-- Redesigned pause menu.
-- Fixed audio playback during screen transitions.
+- Redesign the pause menu and fix audio during transitions.
 
 ## 1.1.1
 
-- Added an in-game guide.
-- Improved mobile controls and game balance.
-- Fixed gameplay bugs.
+- Add a guide, improve mobile controls and balance, and fix bugs.
 
 ## 1.1.0
 
-- Global refactoring.
+- Refactor game code.
 
 ## 1.0.1
 

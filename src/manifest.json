@@ -1,5 +1,7 @@
 {
   "name": "Invaders Must Die",
+  "start_url": "./",
+  "display": "standalone",
   "orientation": "landscape",
   "icons": [
     { "src": "./assets/icons/android-icon-192x192.png?v=2", "sizes": "192x192", "type": "image/png" },

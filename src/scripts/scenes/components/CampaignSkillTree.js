@@ -1,0 +1,262 @@
+import { BRANCH, CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS, DLC_SKILL_MISSION, DLC_SKILL_TIER } from '../../campaignSkills';
+import { TEXTURE_KEYS } from '../../identifiers';
+import { screenData } from '../../Utils';
+import { renderCampaignSkillPreview } from './CampaignSkillPreview';
+import { TREE_GOLD, TREE_MUTED, TREE_TEXT } from './workshopStyle';
+
+export class CampaignSkillTree {
+    constructor(scene, words, onChange) {
+        this.scene = scene;
+        this.model = scene.model;
+        this.words = words;
+        this.onChange = onChange;
+        this.selection = { branch: this.model.campaignSkillBranch || BRANCH.FIRE, index: 0 };
+        this.confirming = false;
+        this._prepareSkillIcons();
+    }
+
+    _treePanel(x, y, width, height, color) {
+        const u = this.unit;
+        return this.scene.add.graphics().fillStyle(0x080f11, 0.64)
+            .fillRoundedRect(x, y + 3 * u, width, height, 14 * u)
+            .fillStyle(0x102529, 0.92).fillRoundedRect(x, y, width, height, 14 * u)
+            .lineStyle(u, color, 0.52).strokeRoundedRect(x, y, width, height, 14 * u)
+            .lineStyle(u, color, 0.22).lineBetween(x + 12 * u, y + 4 * u, x + width - 12 * u, y + 4 * u);
+    }
+
+    _prepareSkillIcons() {
+        const texture = this.scene.textures.get(TEXTURE_KEYS.SKILL_ICONS);
+        const source = texture.getSourceImage();
+        const cellWidth = Math.floor(source.width / 3);
+        const cellHeight = Math.floor(source.height / 2);
+        const dlcTexture = this.scene.textures.get(TEXTURE_KEYS.DLC_SKILL_ICONS);
+        const dlcSource = dlcTexture.getSourceImage();
+        const dlcCellWidth = dlcSource.width / 2;
+        Object.values(CAMPAIGN_SKILL_BRANCHES).forEach(({ skills }, row) => {
+            const dlcSkill = skills[DLC_SKILL_TIER - 1];
+            if (!dlcTexture.has(dlcSkill)) {
+                dlcTexture.add(dlcSkill, 0, row * dlcCellWidth, 0, dlcCellWidth, dlcSource.height);
+            }
+            skills.slice(0, CAMPAIGN_SKILL_MISSIONS.length).forEach((skill, col) => {
+                if (!texture.has(skill)) {
+                    texture.add(skill, 0, col * cellWidth, row * cellHeight, cellWidth, cellHeight);
+                }
+            });
+        });
+    }
+
+    render(top, unit, style) {
+        this.unit = unit;
+        this.style = style;
+        const u = this.unit;
+        const texts = this.words;
+        const left = screenData.left + 16 * u;
+        const right = screenData.right - 16 * u;
+        const treeWidth = (right - left) * 0.62;
+        const detailLeft = left + treeWidth + 12 * u;
+        const detailWidth = right - detailLeft;
+        const height = screenData.bottom - top - 12 * u;
+        const columns = this.model.showsDlcCampaignSkills ? DLC_SKILL_TIER : CAMPAIGN_SKILL_MISSIONS.length;
+        const nodeLeft = left + Math.min(90 * u, treeWidth * 0.22);
+        const step = (left + treeWidth - 10 * u - nodeLeft) / columns;
+        const head = 65 * u;
+        const tracks = height - head;
+        this._treePanel(left, top, treeWidth, height, TREE_GOLD);
+        const links = this.scene.add.graphics();
+        this.style.label(left + treeWidth / 2, top + 16 * u,
+            columns === DLC_SKILL_TIER ? texts.UNLOCKS : texts.FIRST_WINS, treeWidth, TREE_TEXT, 19);
+        this._renderSkillMilestones({ nodeLeft, step, top, columns });
+        const layout = { top, left, head, tracks, nodeLeft, step, links, columns };
+        Object.entries(CAMPAIGN_SKILL_BRANCHES).forEach(([branch, data], row) => {
+            this._renderSkillBranch(branch, data, row, layout);
+        });
+        this._renderSkillDetails(detailLeft, top, detailWidth, height);
+    }
+
+    _renderSkillMilestones({ nodeLeft, step, top, columns }) {
+        const u = this.unit;
+        const texts = this.words;
+        for (let index = 0; index < columns; index++) {
+            const x = nodeLeft + step * (index + 0.5);
+            const badge = Math.min(step - 6 * u, 116 * u);
+            const active = Boolean(this.model.campaignSkillBranch) && index < this.model.campaignSkillTier;
+            this.scene.add.graphics().fillStyle(active ? 0x315340 : 0x1b3435, 0.95)
+                .lineStyle(u, active ? 0x91dbad : TREE_GOLD, active ? 1 : 0.38)
+                .fillRoundedRect(x - badge / 2, top + 32 * u, badge, 28 * u, 9 * u)
+                .strokeRoundedRect(x - badge / 2, top + 32 * u, badge, 28 * u, 9 * u);
+            const title = index === DLC_SKILL_TIER - 1 ? texts.DLC_TIER.replace('{level}', DLC_SKILL_MISSION)
+                : texts.LEVEL.replace('{level}', CAMPAIGN_SKILL_MISSIONS[index]);
+            const label = this.style.label(x, top + 46 * u, title, badge, active ? '#c0f3cc' : TREE_TEXT, 18);
+            label.setWordWrapWidth(0).setScale(Math.min(1, (badge - 8 * u) / label.width));
+        }
+    }
+
+    _renderSkillBranch(branch, data, row, layout) {
+        const u = this.unit;
+        const texts = this.words;
+        const { top, left, head, tracks, nodeLeft, step, links, columns } = layout;
+        const chosen = this.model.campaignSkillBranch;
+        const pillWidth = nodeLeft - left - 14 * u;
+        const pillX = nodeLeft - pillWidth / 2 - 7 * u;
+        const y = top + head + tracks * (row === 0 ? 0.25 : 0.75);
+        const color = '#' + data.color.toString(16).padStart(6, '0');
+        const dimmed = Boolean(chosen && chosen !== branch);
+        const lastNode = nodeLeft + step * (columns - 0.5);
+        links.lineStyle(6 * u, data.color, 0.11).lineBetween(pillX, y, lastNode, y);
+        links.lineStyle(2 * u, data.color, dimmed ? 0.36 : 0.87).lineBetween(pillX, y, lastNode, y);
+        this.scene.add.graphics().fillStyle(0x173134).lineStyle(u, data.color, 0.76)
+            .fillRoundedRect(pillX - pillWidth / 2, y - 13 * u, pillWidth, 26 * u, 8 * u)
+            .strokeRoundedRect(pillX - pillWidth / 2, y - 13 * u, pillWidth, 26 * u, 8 * u);
+        const branchLabel = this.style.label(pillX, y, texts[data.title], pillWidth, color, 17);
+        branchLabel.setWordWrapWidth(0).setScale(Math.min(1, (pillWidth - 6 * u) / branchLabel.width));
+        const cardHeight = Math.min(119 * u, tracks * 0.43);
+        const cards = { y, nodeLeft, step, cardHeight, branch, dimmed, color: data.color };
+        data.skills.slice(0, columns).forEach((skill, index) => this._renderSkillCard(skill, index, cards));
+    }
+
+    _renderSkillCard(skill, index, { y, nodeLeft, step, cardHeight, branch, dimmed, color }) {
+        const u = this.unit;
+        const texts = this.words;
+        const tier = this.model.campaignSkillTier;
+        const chosen = this.model.campaignSkillBranch;
+        const x = nodeLeft + step * (index + 0.5);
+        const focused = this.selection.branch === branch && this.selection.index === index;
+        const active = branch === chosen && index < tier;
+        const compactLabel = skill === 'BEAM' || step < 116 * u;
+        const title = (compactLabel && texts[skill + '_SHORT']) || texts[skill];
+        const button = this.style.button({
+            x, y, width: step - 6 * u, height: cardHeight, text: title, fontSize: 18,
+            color, selected: focused, labelY: cardHeight * 0.23,
+            onPress: () => {
+                this.selection = { branch, index };
+                this.confirming = false;
+                this.scene._playClick();
+                this.onChange();
+            },
+        });
+        button.label.setColor(dimmed && !focused ? TREE_MUTED : TREE_TEXT);
+        if (compactLabel) {
+            button.label.setWordWrapWidth(0).setText(title.replace(' ', '\n'));
+            button.label.setScale(Math.min(1, (step - 14 * u) / button.label.width, cardHeight * 0.39 / button.label.height));
+        }
+        this._addSkillIcon(button.root, skill, index, -cardHeight * 0.2, Math.min(step * 0.68, cardHeight * 0.62), dimmed && !focused);
+        if (active) {
+            const badgeX = step / 2 - 17 * u;
+            const badgeY = -cardHeight / 2 + 15 * u;
+            button.root.add(this.scene.add.circle(badgeX, badgeY, 11 * u, 0x124139).setStrokeStyle(u, 0x91dbad));
+            button.root.add(this.style.label(badgeX, badgeY, '✓', 21 * u, '#c0f3cc', 17));
+        } else if (index >= tier || dimmed) {
+            this._addSkillLock(button.root, step / 2 - 17 * u, -cardHeight / 2 + 15 * u, color);
+        }
+    }
+
+    _addSkillIcon(root, skill, index, y, size, dimmed) {
+        const texture = index === DLC_SKILL_TIER - 1 ? TEXTURE_KEYS.DLC_SKILL_ICONS : TEXTURE_KEYS.SKILL_ICONS;
+        const icon = this.scene.add.image(0, y, texture, skill);
+        icon.setScale(size / Math.max(icon.width, icon.height)).setAlpha(dimmed ? 0.58 : 1);
+        root.add(icon);
+    }
+
+    _addSkillLock(root, x, y, color) {
+        const u = this.unit;
+        root.add(this.scene.add.graphics().fillStyle(0x0a2226).fillCircle(x, y, 11 * u)
+            .lineStyle(u, color, 0.75).beginPath().arc(x, y - u, 3.5 * u, Math.PI, Math.PI * 2).strokePath()
+            .fillStyle(color, 0.8).fillRoundedRect(x - 5 * u, y - u, 10 * u, 7 * u, u));
+    }
+
+    _renderSkillDetails(x, y, width, height) {
+        const u = this.unit;
+        const texts = this.words;
+        const { branch, index } = this.selection;
+        const branchInfo = CAMPAIGN_SKILL_BRANCHES[branch];
+        const skill = branchInfo.skills[index];
+        const xCenter = x + width / 2;
+        const labelWidth = width - 22 * u;
+        this._treePanel(x, y, width, height, branchInfo.color);
+        const title = this.scene.add.text(x + 11 * u, y + 11 * u,
+            this.confirming ? texts.CHOOSE_HEADER.replace('{branch}', texts[branchInfo.title]) : texts[skill],
+            { ...this.style.title(width / u < 200 ? 19 : 23), wordWrap: { width: labelWidth } });
+        const description = this.scene.add.text(x + 11 * u, 0,
+            this.confirming ? texts.CHOICE_PERMANENT : texts[skill + '_DETAIL'],
+            { ...this.style.text(width / u < 200 ? 13 : 15, TREE_TEXT), wordWrap: { width: labelWidth } });
+        const canChoose = this.model.canChooseCampaignSkillBranch;
+        const previewTop = y + Math.min(72 * u, height * 0.2);
+        const previewHeight = Math.min(168 * u, height * (canChoose ? 0.34 : 0.45));
+        title.setScale(Math.min(1, (previewTop - title.y - 5 * u) / title.height));
+        if (!this.confirming) {
+            renderCampaignSkillPreview(this.scene, {
+                x: x + 11 * u, y: previewTop, width: labelWidth, height: previewHeight,
+                skill, color: branchInfo.color, label: texts.PREVIEW, xpLabel: texts.XP_SHORT, unit: u,
+            });
+        }
+        const descriptionTop = this.confirming ? previewTop : previewTop + previewHeight + 8 * u;
+        const descriptionBottom = y + height - (canChoose ? 61 : 11) * u;
+        const status = this._getSkillStatus(branch, index);
+        const state = this.scene.add.text(xCenter, descriptionBottom, status, {
+            ...this.style.text(13, TREE_MUTED), align: 'center', wordWrap: { width: labelWidth },
+        }).setOrigin(0.5, 1).setVisible(Boolean(status));
+        const available = descriptionBottom - descriptionTop - (status ? state.height + 5 * u : 0);
+        description.setY(descriptionTop).setScale(Math.max(0.1, Math.min(1, available / description.height)));
+        this._renderBranchActions({ x: xCenter, y: y + height - 33 * u, labelWidth, compact: width < 195 * u });
+    }
+
+    _getSkillStatus(branch, index) {
+        if (this.confirming) {
+            return '';
+        }
+        const texts = this.words;
+        const chosen = this.model.campaignSkillBranch;
+        const tier = this.model.campaignSkillTier;
+        if (chosen === branch && index < tier) {
+            return texts.ACTIVE;
+        }
+        if (chosen && chosen !== branch) {
+            return texts.OTHER_BRANCH;
+        }
+        if (index >= tier) {
+            return index === DLC_SKILL_TIER - 1
+                ? texts.AFTER_DLC_LEVEL.replace('{level}', DLC_SKILL_MISSION)
+                : texts.AFTER_LEVEL.replace('{level}', CAMPAIGN_SKILL_MISSIONS[index]);
+        }
+        return '';
+    }
+
+    _renderBranchActions({ x: xCenter, y: bottom, labelWidth, compact }) {
+        const u = this.unit;
+        const texts = this.words;
+        const { branch } = this.selection;
+        const branchInfo = CAMPAIGN_SKILL_BRANCHES[branch];
+        if (!this.confirming) {
+            if (!this.model.canChooseCampaignSkillBranch) {
+                return;
+            }
+            this.style.button({
+                x: xCenter, y: bottom, width: labelWidth, height: 51 * u,
+                text: texts.CHOOSE_BRANCH.replace('{branch}', texts[branchInfo.title]),
+                color: branchInfo.color, featured: true, pulse: true,
+                onPress: () => {
+                    this.confirming = true;
+                    this.onChange();
+                },
+            });
+            return;
+        }
+        const chooser = (offset, label, featured, onPress) => this.style.button({
+            x: xCenter + offset * labelWidth / 4, y: bottom, width: labelWidth / 2 - 4 * u,
+            height: 51 * u, text: label, color: branchInfo.color, featured, fontSize: compact ? 13 : 16, onPress,
+        });
+        chooser(-1, texts.CANCEL, false, () => {
+            this.confirming = false;
+            this.onChange();
+        });
+        chooser(1, texts.CONFIRM, true, () => {
+            if (!this.model.chooseCampaignSkillBranch(branch)) {
+                return;
+            }
+            this.scene.sounds.upgrade.play({ volume: 0.2 });
+            this.confirming = false;
+            this.selection.index = this.model.campaignSkillTier - 1;
+            this.onChange();
+        });
+    }
+}
