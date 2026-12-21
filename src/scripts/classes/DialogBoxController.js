@@ -60,7 +60,7 @@ export class DialogBoxController {
     /**
      * @param {number|string} level Dialogue identifier from dialogueCatalog.json.
      */
-    async flowShow(level, pilots) {
+    async flowShow(level) {
         const script = this._scene.cache.json.get(resourceKey.dialogues(level));
         if (!script?.length) {
             return false;
@@ -71,13 +71,6 @@ export class DialogBoxController {
             if (line.f16After !== undefined) continue;
             if (line.withoutF16 && this._scene.model.hasF16Support) continue;
             lines.push([level, index, line]);
-            // Daybreak supplies the pilots even without the campaign upgrade.
-            if (pilots?.after === index) {
-                const exchange = this._scene.cache.json.get(resourceKey.dialogues(pilots.scene));
-                for (const [voiceIndex, pilot] of exchange.entries()) {
-                    if (pilot.f16After !== undefined) lines.push([pilots.scene, voiceIndex, pilot]);
-                }
-            }
             if (this._scene.model.hasF16Support) {
                 for (const [voiceIndex, pilot] of script.entries()) {
                     if (pilot.f16After === index) lines.push([level, voiceIndex, pilot]);

@@ -653,8 +653,7 @@ export class CampaignScene extends CommonScene {
         await delayInMSec(this, TIMING.CAMPAIGN_SCENE.PLAY_BRIEFING_DELAY_MS);
 
         const key = dlc ? 'voices-' + index : index;
-        const pilots = dlc ? DLC_LEVELS[index - 1]?.assault?.pilotBriefing : undefined;
-        const shown = await this._showStory(key, pilots);
+        const shown = await this._showStory(key);
         if (!this.sys.isActive()) {
             return;
         }
@@ -677,12 +676,12 @@ export class CampaignScene extends CommonScene {
         }
     }
 
-    async _showStory(id, pilots) {
+    async _showStory(id) {
         const music = this._music;
         this.tweens.killTweensOf(music);
         music.setVolume(DIALOGUE_MUSIC_VOLUME);
         try {
-            return await this._dialogBoxController.flowShow(id, pilots);
+            return await this._dialogBoxController.flowShow(id);
         } catch (error) {
             console.error('Could not show dialogue', id, error);
             return false;

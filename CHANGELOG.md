@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.10.2
+
+- Remove campaign F-16 upgrade chatter from Daybreak assault missions in Pskov and Yaroslavl while keeping their original attack briefings.
+
 ## 2.10.1
 
 - Improve the dragon's fire effect on Standard graphics with the same particle appearance and 20% fewer particles than on High graphics.

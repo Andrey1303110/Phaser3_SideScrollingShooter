@@ -664,7 +664,7 @@ export const DLC_LEVELS = [
         index: 8,
         difficultyLevel: 12,
         enemies: 350,
-        assault: { jets: 2, zoom: 0.7, limit: 15, pilotBriefing: { scene: 12, after: 3 } },
+        assault: { jets: 2, zoom: 0.7, limit: 15 },
         enemiesDelay: TIMING.ASSAULT.waveMs,
         helicopter: {
             speed: 177,
@@ -739,7 +739,7 @@ export const DLC_LEVELS = [
         index: 14,
         difficultyLevel: 15,
         enemies: 500,
-        assault: { jets: 4, zoom: 0.65, limit: 18, pilotBriefing: { scene: 14, after: 3 } },
+        assault: { jets: 4, zoom: 0.65, limit: 18 },
         enemiesDelay: TIMING.ASSAULT.waveMs,
         helicopter: {
             speed: 186,
