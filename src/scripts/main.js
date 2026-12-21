@@ -1,4 +1,5 @@
 import * as Phaser from 'phaser';
+import { desktop } from './platform';
 import initialTexts from '../assets/texts/initial_texts.json';
 import languageCatalog from '../assets/texts/languages.json';
 import { BootScene } from './scenes/BootScene';
@@ -20,6 +21,8 @@ import { getFontName } from './Utils';
 import { RENDER_SCALE, restartStandard, screenData, STARTUP_VIEWPORT_READY, VIEW_HEIGHT } from './viewport';
 
 const renderHeight = VIEW_HEIGHT * RENDER_SCALE;
+const renderWidth = (width, height) => Math.round(renderHeight * (desktop ? 16 / 9 : width / height));
+document.documentElement.classList.toggle('desktop', desktop);
 const config = {
     type: Phaser.AUTO,
     // Keep filtered textures, avoid multisampling the entire WebGL framebuffer.
@@ -48,7 +51,7 @@ const config = {
             instance.events.once(STARTUP_VIEWPORT_READY, () => {
                 const { width, height } = gameHost.getBoundingClientRect();
                 if (height > 0 && width >= height) {
-                    instance.scale.setGameSize(Math.round(renderHeight * width / height), renderHeight);
+                    instance.scale.setGameSize(renderWidth(width, height), renderHeight);
                 }
             });
             // The page lifecycle owns sound pausing, including overlapping pause reasons.
@@ -105,7 +108,7 @@ window.addEventListener('android-lifecycle', event => {
     updatePageLifecycle();
 });
 
-window.addEventListener('android-back', event => {
+function handleBattlePause(event) {
     if (!game?.isRunning) return;
     const battle = game.scene.getScene(SCENE_NAMES.GAME);
     const pause = game.scene.getScene(SCENE_NAMES.PAUSE);
@@ -116,7 +119,14 @@ window.addEventListener('android-back', event => {
         event.preventDefault();
         if (!suspended && battle.sys.isActive()) battle.openPause();
     }
-});
+}
+window.addEventListener('android-back', handleBattlePause);
+if (desktop) {
+    window.addEventListener('keydown', event => {
+        if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.code === 'Escape' || event.code === 'KeyP') handleBattlePause(event);
+    });
+}
 
 function releaseHeldInput() {
     const battle = game.scene.getScene(SCENE_NAMES.GAME);
@@ -135,7 +145,7 @@ function resumeAudioContext() {
 }
 
 function refreshGameDisplay(force = false) {
-    if (!game?.isRunning || portrait.matches) {
+    if (!game?.isRunning || (!desktop && portrait.matches)) {
         return;
     }
     const boundsChanged = game.scale.getParentBounds();
@@ -145,13 +155,13 @@ function refreshGameDisplay(force = false) {
 }
 
 function updatePageLifecycle() {
-    const shouldPause = androidPaused || portrait.matches || document.hidden || pageHidden || pageFrozen || windowBlurred
+    const shouldPause = androidPaused || (!desktop && portrait.matches) || document.hidden || pageHidden || pageFrozen || windowBlurred
         || Boolean(game?.renderer?.contextLost);
     if (!game) {
         const { width, height } = gameHost.getBoundingClientRect();
-        if (!shouldPause && height > 0 && width >= height) {
+        if (!shouldPause && height > 0 && width > 0 && (desktop || width >= height)) {
             // Use the window dimensions provisionally until the disclaimer completes.
-            game = new Phaser.Game({ ...config, width: Math.round(renderHeight * width / height) });
+            game = new Phaser.Game({ ...config, width: renderWidth(width, height) });
         }
         return;
     }

@@ -15,6 +15,7 @@ import { UI, uiText, createButton, createBackArrow } from '../ui';
 import { getUiLayout } from '../uiConfig';
 import { CampaignMap, addCurrentMissionHalo } from './components/CampaignMap';
 import { VoicesMap } from './components/VoicesMap';
+import { daybreak, requestDaybreak } from '../daybreakStore';
 import dialogueCatalog from '../dialogueCatalog.json';
 import { onViewportResize } from '../viewport';
 
@@ -39,11 +40,11 @@ export class CampaignScene extends CommonScene {
 
     init(data) {
         this._openedEpisode = null;
-        this._returnToVoices = !!data?.voices;
         super.init();
+        this._returnToVoices = !!data?.voices && this.model.canFlyVoices(1);
         this._layout = getUiLayout('campaign', this.model.lang);
         this._returnEpisode = this.model.canFlyVoices(data?.voices) ? data.voices : undefined;
-        this._voicesMap = this.model.currentLevelScene > CAMPAIGN_LEVELS.length
+        this._voicesMap = this.model.canFlyVoices(1)
             && this.model.voices.mapRevealed
             && (this._returnToVoices || this.model.voices.lastMapIsVoices);
         this._voices = getSceneTexts(this, 'Voices');
@@ -258,6 +259,7 @@ export class CampaignScene extends CommonScene {
     }
 
     async _switchMap(toVoices) {
+        if (toVoices && !this.model.canFlyVoices(1)) return this._openDaybreakPreview();
         if (this._busy || this._voicesMap === toVoices) {
             return;
         }
@@ -311,6 +313,7 @@ export class CampaignScene extends CommonScene {
     }
 
     _openVoices(mission = this.model.voices.selectedMission, autoBrief = true) {
+        if (!this.model.canFlyVoices(1)) return this._openDaybreakPreview();
         if (autoBrief && this.model.voices.complete
             && !this.model.voices.finaleSeen) {
             this._playVoicesFinale();
@@ -403,10 +406,34 @@ export class CampaignScene extends CommonScene {
             body.setScale(scale).setY(label.y + label.displayHeight + gap);
         });
         const buttonTop = top + height - inset - buttonHeight;
-        this._button(root, center, buttonTop + buttonHeight / 2, inner, buttonHeight, this._voices.PREVIEW_OPEN, () => {
+        const locked = daybreak.status !== 'owned';
+        const y = buttonTop + buttonHeight / 2;
+        const buyWidth = locked ? inner * 0.62 : inner;
+        const action = this._button(root, left + inset + buyWidth / 2, y, buyWidth, buttonHeight, words.PREVIEW_OPEN, () => {
+            if (daybreak.status !== 'owned') {
+                requestDaybreak(daybreak.status === 'ready' ? 'buy' : 'restore');
+                return;
+            }
             this._closeModal();
             this._switchMap(true);
         }, { primary: true });
+        if (!locked) return;
+        const restoreWidth = inner - buyWidth - UI.gap;
+        const restore = this._button(root, center + inner / 2 - restoreWidth / 2, y, restoreWidth,
+            buttonHeight, words.RESTORE, () => requestDaybreak('restore'));
+        const refresh = () => {
+            const { status, price } = daybreak;
+            const labels = {
+                ready: words.BUY.replace('{price}', price), pending: words.PENDING,
+                loading: words.CHECKING, buying: words.CHECKING, owned: words.PREVIEW_OPEN
+            };
+            action.setText(labels[status] || words.RETRY).setEnabled(['owned', 'ready', 'error'].includes(status));
+            restore.setEnabled(!['buying', 'loading', 'owned'].includes(status));
+        };
+        window.addEventListener('daybreak-change', refresh);
+        root.once('destroy', () => window.removeEventListener('daybreak-change', refresh));
+        refresh();
+        if (daybreak.status === 'error') requestDaybreak('restore');
     }
 
     _previewArt(root, key, x, y, width) {

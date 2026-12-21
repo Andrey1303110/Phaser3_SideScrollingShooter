@@ -54,12 +54,12 @@
 
         #rotate-device { display: none; }
         @media (orientation: portrait) {
-            #rotate-device {
+            html:not(.desktop) #rotate-device {
                 position: fixed; inset: 0; z-index: 10; display: grid; place-content: center;
                 justify-items: center; gap: 24px; background: #102727; color: #f3eddd;
                 text-align: center; font: bold clamp(18px, 5vw, 28px) sans-serif;
             }
-            #gameDiv { visibility: hidden; }
+            html:not(.desktop) #gameDiv { visibility: hidden; }
         }
         .phone-turn {
             width: 40px; height: 72px; border: 4px solid #e4c284; border-radius: 9px;

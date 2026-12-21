@@ -1,4 +1,5 @@
 import { StorageService } from '../StorageService';
+import { desktop } from '../platform';
 import languageCatalog from '../../assets/texts/languages.json';
 import { refreshDragonAppearance } from '../dragonAppearance';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, TEXT_KEYS } from '../identifiers';
@@ -72,12 +73,13 @@ export class SettingsScene extends CommonScene {
         this._renderGeneralSettings(columnX[0], columnWidth, rowY);
         this._renderControlSettings(columnX[1], columnWidth, rowY);
         const effects = this.model.lang === 'ukr' ? ['Тряска', 'Вібрація', 'Ефекти шкоди'] : ['Shake', 'Vibration', 'Damage FX'];
-        const slot = (width - 44) / 3;
-        ['shake', 'vibration', 'damageFx'].forEach((key, i) => {
+        const keys = desktop ? ['shake', 'damageFx'] : ['shake', 'vibration', 'damageFx'];
+        const slot = (width - 44) / keys.length;
+        keys.forEach((key, i) => {
             const supported = key !== 'vibration' || typeof navigator.vibrate === 'function';
             const active = supported && this.model[key];
             this._button(left + 16 + slot * (i + 0.5), rowY(4), slot - 6,
-                effects[i] + ' · ' + (supported ? this._getText(active ? TEXT_KEYS.ON : TEXT_KEYS.OFF) : '—'), () => {
+                effects[key === 'damageFx' ? 2 : i] + ' · ' + (supported ? this._getText(active ? TEXT_KEYS.ON : TEXT_KEYS.OFF) : '—'), () => {
                     this.model[key] = !active;
                     StorageService.set(key, !active);
                     this._render();
@@ -127,6 +129,15 @@ export class SettingsScene extends CommonScene {
             this._status = this._getText(TEXT_KEYS.SAVED);
             this._render();
         });
+        if (desktop) {
+            const bindings = this._getText('PC_BINDINGS');
+            bindings.forEach(([action, shortcut], index) => {
+                const y = rowY(index + 1);
+                this.add.text(left, y, action, uiText(22)).setOrigin(0, 0.5);
+                this.add.text(left + width, y, shortcut, uiText(22, UI.colors.accent)).setOrigin(1, 0.5);
+            });
+            return;
+        }
         const mode = this.model.movementControl;
         const buttonWidth = width * 0.56;
         this._drawSettingLabel(left, rowY(1), width, TEXT_KEYS.MOVEMENT_CONTROL);

@@ -2,9 +2,11 @@
 
 Phaser 3 side-scrolling shooter with a campaign, an endless mode, English and Ukrainian dialogues, and persistent player upgrades.
 
-Designed for Android phones in landscape orientation only, running inside a WebView in the packaged app. Move with the left joystick and hold the fire button on the right; use two fingers to move and shoot simultaneously.
+On Android phones, play in landscape orientation. Move with the left controls and hold the fire button on the right. Connecting a keyboard or mouse does not switch the phone to desktop mode.
 
-Settings include auto-fire without holding the fire button and separate opacity sliders for the joystick and fire button. These preferences are saved on the device.
+Desktop browsers and Google Play Games on PC use a 16:9 viewport. Move with WASD or the arrow keys, hold Space or the left mouse button to fire, and press Esc or P to pause or resume. Settings show keyboard bindings on PC and control opacity sliders on phones. Auto-fire is available on both.
+
+The Android Studio host checks the system feature `com.google.android.play.feature.HPE_EXPERIENCE` before loading the game and appends `InvadersPC/1` to the WebView user agent on PC. Keep this check in MainActivity when migrating the Android wrapper. The packaged game uses the same asset URL and Play Billing integration on both platforms.
 
 Use Node.js 22.15.0 or newer and install dependencies with `npm ci`.
 

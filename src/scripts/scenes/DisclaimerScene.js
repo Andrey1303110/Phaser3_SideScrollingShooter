@@ -1,5 +1,6 @@
 import { RENDER_SCALE, resizeOverlay, onViewportResize, STARTUP_VIEWPORT_READY } from '../viewport';
 import { TIMING } from '../timing';
+import { desktop } from '../platform';
 import { CACHE_KEYS, INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS } from '../identifiers';
 import { screenData, tweenPromise } from '../Utils';
 import { SCENE_NAMES } from '../constants';
@@ -119,7 +120,7 @@ export class DisclaimerScene extends CommonScene {
     }
 
     async _requestFullscreen() {
-        if (this.scale.isFullscreen) {
+        if (desktop || this.scale.isFullscreen) {
             return;
         }
         // Request directly inside the native gesture so browser activation is still available.
@@ -152,6 +153,9 @@ export class DisclaimerScene extends CommonScene {
         canvas.style.touchAction = 'none';
         const listeners = new AbortController();
         const options = { signal: listeners.signal };
+        if (desktop) window.addEventListener('keydown', event => {
+            if (event.code === 'Enter' && !event.repeat) this._onClick();
+        }, options);
         let pressed = null;
         const resetTap = () => { pressed = null; };
         this.game.events.on(Phaser.Core.Events.PAUSE, resetTap);

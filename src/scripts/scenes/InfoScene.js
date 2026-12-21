@@ -1,4 +1,5 @@
 import { prepareGroundMissileTexture } from '../prefabs/groundMissileArt';
+import { desktop } from '../platform';
 import { RENDER_SCALE, onViewportResize } from '../viewport';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, TEXT_KEYS } from '../identifiers';
 import { CommonScene } from './CommonScene';
@@ -135,7 +136,7 @@ export class InfoScene extends CommonScene {
         const key = SECTIONS[index];
         this._heading.setText(this._getText(`${key}_TITLE`));
         this._body.setY(this._heading.height + 14);
-        const body = this._getText(`${key}_BODY`)
+        const body = this._getText(desktop && key === TEXT_KEYS.CONTROLS ? 'PC_CONTROLS_BODY' : `${key}_BODY`)
             .replace('{levels}', CAMPAIGN_LEVELS.length)
             .replace('{percent}', UPGRADE_MULTIPLIER * 100);
         this._body.setText(body);

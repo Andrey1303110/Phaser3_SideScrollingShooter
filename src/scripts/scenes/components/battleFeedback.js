@@ -1,4 +1,5 @@
 import { StorageService } from '../../StorageService';
+import { desktop } from '../../platform';
 import { screenData } from '../../viewport';
 import { createButton, uiText } from '../../ui';
 import { DEPTH_LAYERS, JOYSTICK_RADIUS, JOYSTICK_GAP } from '../../constants';
@@ -6,7 +7,7 @@ import { DEPTH_LAYERS, JOYSTICK_RADIUS, JOYSTICK_GAP } from '../../constants';
 export function damageFeedback(scene, fraction) {
     const { player, model, time } = scene;
     if (fraction && model.shake) scene.cameras.main.shake(80 + Math.min(1, fraction) * 100, Math.min(0.008, fraction * 0.02));
-    if (fraction && model.vibration && time.now - scene._lastBuzz > 240) {
+    if (!desktop && fraction && model.vibration && time.now - scene._lastBuzz > 240) {
         scene._lastBuzz = time.now;
         navigator.vibrate?.(30);
     }
@@ -34,6 +35,10 @@ export class Tutorial {
             'Знищ перший гелікоптер', 'Збережи 50% здоров’я та збий усі 5 гелікоптерів']
             : ['Move with the left controls or arrow keys', 'Tap fire or press Space',
                 'Destroy the first helicopter', 'Keep 50% health and down all 5 helicopters'];
+        if (desktop) {
+            this.hints[0] = uk ? 'Рухайся клавішами WASD або стрілками' : 'Move with WASD or the arrow keys';
+            this.hints[1] = uk ? 'Вогонь: пробіл або ліва кнопка миші' : 'Fire with Space or the left mouse button';
+        }
         this.root = scene.add.container().setDepth(DEPTH_LAYERS.UI + 1);
         this.halo = scene.add.circle(0, 0, JOYSTICK_RADIUS + 8).setStrokeStyle(4, 0xffd682);
         this.label = scene.add.text(-60, 0, '', { ...uiText(22), align: 'center', wordWrap: { width: 396 } }).setOrigin(0.5);
@@ -49,7 +54,7 @@ export class Tutorial {
         const edge = JOYSTICK_RADIUS + JOYSTICK_GAP;
         this.root.setPosition(width / 2, top + 123);
         this.halo.setPosition((this.step ? right - edge : left + edge) - width / 2, bottom - edge - this.root.y)
-            .setVisible(this.step < 2);
+            .setVisible(!desktop && this.step < 2);
         this.label.setText(this.hints[this.step]);
     }
 

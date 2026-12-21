@@ -144,6 +144,7 @@
         "GRAPHICS_HIGH": "1080p",
         "AUTO_FIRE": "Auto-fire",
         "MOVEMENT_CONTROL": "Movement controls",
+        "PC_BINDINGS": [["Move", "WASD or arrow keys"], ["Fire", "Space or left mouse button"], ["Pause / resume", "Esc or P"]],
         "MOVEMENT_FIXED": "Fixed joystick",
         "MOVEMENT_FLOATING": "Floating joystick",
         "MOVEMENT_ARROWS": "Arrows",
@@ -283,6 +284,7 @@
         "ABOUT_BODY": "Invaders Must Die is a side-scrolling arcade shooter. In this fictional story, you control a dragon defending Ukrainian skies from invading aircraft.\n\nBreathe fire, intercept missiles and survive enemy waves. Build your score, improve your dragon and complete the campaign.\n\nCreated by Andrii Pastushenko.",
         "CONTROLS_TAB": "Controls",
         "CONTROLS_TITLE": "Move, breathe fire, survive",
+        "PC_CONTROLS_BODY": "Move with WASD or the arrow keys. Hold Space or the left mouse button over the battlefield to fire while moving. Auto-fire in Settings shoots after each reload.\n\nPress Esc or P to pause and resume. The pause menu also lets you restart or leave a mission.\n\nClick menu items to select them. In dialogue, click the arrow to skip the current line.",
         "CONTROLS_BODY": "In Settings, choose a fixed joystick, floating joystick, or arrows. The floating joystick appears where you touch the left half of the screen. Drag from that spot to move. Hold the right button to fire while moving.\n\nEnable auto-fire to shoot after every reload. You can adjust the opacity of the movement controls and fire button separately. Play in landscape orientation.\n\nTap the pause icon to pause, resume, restart or leave a level. In dialogue, the arrow button skips the current line.",
         "MODES_TAB": "Modes",
         "MODES_TITLE": "Campaign or endless survival",
@@ -463,6 +465,11 @@
         "PREVIEW_SKILLS": "New skills after mission {level}",
         "PREVIEW_SKILLS_BODY": "{fire} or {survival}, depending on your skill branch.",
         "PREVIEW_OPEN": "Open operation map",
+        "BUY": "Buy once · {price}",
+        "RESTORE": "Restore purchase",
+        "CHECKING": "Checking Google Play…",
+        "PENDING": "Payment pending",
+        "RETRY": "Store unavailable · Retry",
         "MISSIONS": [
             {
                 "city": "Kazan",

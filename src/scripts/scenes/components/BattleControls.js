@@ -2,6 +2,7 @@ import { DEPTH_LAYERS, JOYSTICK_GAP, JOYSTICK_RADIUS } from '../../constants';
 import { INPUT_EVENTS, PLUGIN_KEYS, TEXTURE_KEYS } from '../../identifiers';
 import { screenData } from '../../Utils';
 import { createJoystickArt, TouchMovement } from './TouchMovement';
+import { desktop } from '../../platform';
 
 export class BattleControls {
     constructor(scene, { canFire, onFire, fireEnabled = true }) {
@@ -9,6 +10,28 @@ export class BattleControls {
         this.canFire = () => fireEnabled && canFire();
         this.keyboard = scene.input.keyboard.createCursorKeys();
         this.firePointer = null;
+        if (desktop) {
+            this.wasd = scene.input.keyboard.addKeys('W,A,S,D');
+            if (fireEnabled && !scene.model.autoFireEnabled) {
+                const shoot = (pointer, targets) => {
+                    if (!pointer.leftButtonDown() || targets.length || !this.canFire()) return;
+                    this.firePointer = pointer.id;
+                    onFire();
+                };
+                const release = () => this.releaseFire();
+                scene.input.on('pointerdown', shoot);
+                scene.input.on('pointerup', release);
+                scene.input.on('pointerupoutside', release);
+                scene.input.on('gameout', release);
+                scene.events.once('shutdown', () => {
+                    scene.input.off('pointerdown', shoot);
+                    scene.input.off('pointerup', release);
+                    scene.input.off('pointerupoutside', release);
+                    scene.input.off('gameout', release);
+                });
+            }
+            return;
+        }
         const edge = JOYSTICK_RADIUS + JOYSTICK_GAP;
         const y = screenData.bottom - edge;
         const mode = scene.model.movementControl;
@@ -41,6 +64,15 @@ export class BattleControls {
     }
 
     movement() {
+        if (this.wasd) {
+            const { W, A, S, D } = this.wasd;
+            const { left, right, up, down } = this.keyboard;
+            return {
+                x: Number(right.isDown || D.isDown) - Number(left.isDown || A.isDown),
+                y: Number(down.isDown || S.isDown) - Number(up.isDown || W.isDown),
+                force: 1,
+            };
+        }
         const touch = this.touchMovement?.movement();
         if (touch) {
             return touch;
@@ -110,6 +142,7 @@ export class BattleControls {
             this.scene.input.emit(INPUT_EVENTS.POINTERUP, pointer, []);
         }
         Object.values(this.keyboard).forEach(key => key.reset());
+        if (this.wasd) Object.values(this.wasd).forEach(key => key.reset());
     }
 
     _drawFireButton(pressed) {

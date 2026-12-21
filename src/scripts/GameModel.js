@@ -1,4 +1,5 @@
 import { countRewards } from './missionRewards';
+import { daybreak } from './daybreakStore';
 import languageCatalog from '../assets/texts/languages.json';
 import { STORAGE_KEYS, STORAGE_PREFIXES } from './identifiers';
 import { StorageService } from "./StorageService";
@@ -359,7 +360,7 @@ export class GameModel {
     }
   
     canFlyVoices(mission) {
-        return this.currentLevelScene > CAMPAIGN_LEVELS.length && Number.isInteger(mission)
+        return daybreak.status === 'owned' && this.currentLevelScene > CAMPAIGN_LEVELS.length && Number.isInteger(mission)
             && mission >= 1 && mission <= DLC_LEVELS.length && mission <= this.voices.mission;
     }
 

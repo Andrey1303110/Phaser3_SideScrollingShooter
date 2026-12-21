@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.12.0
+
+- Detect Google Play Games on PC and desktop browsers automatically. Use a 16:9 viewport on desktop and preserve phone touch controls.
+- Add WASD movement, left mouse button firing and Esc or P to pause and resume. Keep arrow keys and Space available.
+- Show desktop controls in the tutorial, settings and help in English and Ukrainian.
+
+## 2.11.0
+
+- Offer Operation Daybreak on Android as a one-time Google Play purchase after the main campaign. Restore ownership through Google Play and preserve existing mission progress.
+
 ## 2.10.3
 
 - Use Android Back to pause or resume a battle. Pause gameplay and audio when the app moves into the background.
