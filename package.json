@@ -9,6 +9,7 @@
   "scripts": {
     "start": "webpack serve --mode development",
     "build": "webpack --mode production",
+    "build:android": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-android.ps1",
     "voiceover:export": "node scripts/export-voiceover.cjs",
     "voiceover:check": "node scripts/export-voiceover.cjs --check"
   },
