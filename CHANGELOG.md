@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.10.3
+
+- Use Android Back to pause or resume a battle. Pause gameplay and audio when the app moves into the background.
+- Keep the screen awake, restore immersive mode on focus and simplify landscape orientation handling.
+- Reload the game once after a WebView renderer failure and remove the unused nearby Wi-Fi permission.
+
 ## 2.10.2
 
 - Remove campaign F-16 upgrade chatter from Daybreak assault missions in Pskov and Yaroslavl while keeping their original attack briefings.

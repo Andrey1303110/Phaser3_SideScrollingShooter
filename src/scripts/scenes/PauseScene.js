@@ -124,6 +124,10 @@ export class PauseScene extends CommonScene {
         }), command };
     }
 
+    resumeBattle() {
+        return this._close(UI_ACTIONS.PLAY);
+    }
+
     async _close(command) {
         if (this._transitioning) {
             return;

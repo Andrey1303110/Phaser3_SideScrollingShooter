@@ -1020,17 +1020,23 @@ export class GameScene extends CommonScene {
         });
     }
 
+    openPause() {
+        if (this._roundEnding || !this.controls || this._openingPause) return;
+        this._openingPause = true;
+        this.events.once(Phaser.Scenes.Events.RESUME, () => { this._openingPause = false; });
+        this.controls.resetInput();
+        const sounds = this.sound.sounds.filter(sound => sound.isPlaying)
+            .map(sound => ({ sound, volume: sound.currentConfig?.volume ?? sound.volume }));
+        this.scene.launch(SCENE_NAMES.PAUSE, { sounds });
+        this.scene.pause();
+    }
+
     _createPauseButton() {
+        this._openingPause = false;
         this._pauseButton = createButton(this, {
             x: screenData.left + 55, y: screenData.top + 55, width: 88, height: 88, text: '',
             canPress: () => !this._roundEnding,
-            onPress: () => {
-                this.controls.resetInput();
-                const sounds = this.sound.sounds.filter(sound => sound.isPlaying)
-                    .map(sound => ({ sound, volume: sound.currentConfig?.volume ?? sound.volume }));
-                this.scene.launch(SCENE_NAMES.PAUSE, { sounds });
-                this.scene.pause();
-            },
+            onPress: () => this.openPause(),
         });
         this._pauseButton.root.setDepth(DEPTH_LAYERS.UI).add(this.add.image(0, 0, TEXTURE_KEYS.PAUSE)
             .setDisplaySize(34, 34).setTintFill(0xf3eddd));

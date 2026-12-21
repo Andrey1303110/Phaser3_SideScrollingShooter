@@ -97,7 +97,26 @@ let suspended = false;
 let pageHidden = false;
 let pageFrozen = false;
 let windowBlurred = false;
+let androidPaused = false;
 let pausedSounds = [];
+
+window.addEventListener('android-lifecycle', event => {
+    androidPaused = event.detail;
+    updatePageLifecycle();
+});
+
+window.addEventListener('android-back', event => {
+    if (!game?.isRunning) return;
+    const battle = game.scene.getScene(SCENE_NAMES.GAME);
+    const pause = game.scene.getScene(SCENE_NAMES.PAUSE);
+    if (pause?.sys.isActive()) {
+        event.preventDefault();
+        if (!suspended) pause.resumeBattle();
+    } else if (battle?.sys.isActive() || battle?.sys.isPaused()) {
+        event.preventDefault();
+        if (!suspended && battle.sys.isActive()) battle.openPause();
+    }
+});
 
 function releaseHeldInput() {
     const battle = game.scene.getScene(SCENE_NAMES.GAME);
@@ -126,7 +145,7 @@ function refreshGameDisplay(force = false) {
 }
 
 function updatePageLifecycle() {
-    const shouldPause = portrait.matches || document.hidden || pageHidden || pageFrozen || windowBlurred
+    const shouldPause = androidPaused || portrait.matches || document.hidden || pageHidden || pageFrozen || windowBlurred
         || Boolean(game?.renderer?.contextLost);
     if (!game) {
         const { width, height } = gameHost.getBoundingClientRect();
