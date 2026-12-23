@@ -41,6 +41,9 @@ if (!$SkipWeb) {
 foreach ($file in 'index.html','main.js','phaser.js','assets') {
     if (!(Test-Path "dist\$file")) { throw "Missing dist\$file" }
 }
+if (Get-ChildItem -LiteralPath dist -Filter '*.map' -File -Recurse) {
+    throw 'Source maps found in dist. Rebuild without -SkipWeb.'
+}
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
 if ($version -notmatch '^\d+\.\d+\.\d+[-+a-zA-Z0-9.]*$') { throw 'Invalid package version' }
 $gradleFile = Join-Path $app 'build.gradle.kts'
@@ -118,6 +121,17 @@ if ($metadata.elements[0].versionCode -ne $nextCode -or $metadata.elements[0].ve
     throw 'Gradle produced an unexpected Android version'
 }
 $aab = "$output\bundle\release\app-release.aab"
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+foreach ($packageFile in @($apk, $aab)) {
+    $archive = [IO.Compression.ZipFile]::OpenRead($packageFile)
+    try {
+        if ($archive.Entries.FullName -like '*assets/www/*.map') { throw "Web source maps found in $packageFile" }
+        if ($packageFile -eq $aab) {
+            $mapping = $archive.GetEntry('BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map')
+            if (!$mapping -or !$mapping.Length) { throw 'R8 mapping missing from the app bundle' }
+        }
+    } finally { $archive.Dispose() }
+}
 $tools = "$env:LOCALAPPDATA\Android\Sdk\build-tools\35.0.0"
 function Get-ApkDigest($file) {
     $info = & "$tools\apksigner.bat" verify --print-certs $file
@@ -147,6 +161,9 @@ if ($Signed -and $savePasswords) {
 $destination = if ($Signed) { 'android-output' } else { 'android-local\test' }
 $dest = New-Item -ItemType Directory -Force -Path $destination
 Copy-Item $apk,$aab -Destination $dest.FullName
+$mappingDir = New-Item -ItemType Directory -Force -Path "android-local\maps\$version"
+$buildType = if ($Signed) { 'release' } else { 'test' }
+Copy-Item "$output\mapping\release\mapping.txt" "$($mappingDir.FullName)\mapping-$nextCode-$buildType.txt"
 if ($Signed) {
     if ([IO.File]::ReadAllText($gradleFile) -cne $original) {
         throw "Gradle file changed during the build. Check $gradleFile before retrying."

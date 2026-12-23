@@ -1,15 +1,18 @@
-// Override the wrapper's version only for this invocation.
+// Configure release builds even when a different Android wrapper is supplied.
 gradle.beforeProject { p ->
     if (p.path == ':app') {
         p.pluginManager.withPlugin('com.android.application') {
             p.androidComponents.finalizeDsl { android ->
+                def release = android.buildTypes.getByName('release')
+                release.minifyEnabled = true
+                release.shrinkResources = true
                 if (p.hasProperty('gameSigned')) {
                     def signing = android.signingConfigs.create('gameUpload')
                     signing.storeFile = new File(System.getenv('GAME_STORE'))
                     signing.keyAlias = System.getenv('GAME_ALIAS')
                     signing.storePassword = System.getenv('GAME_STORE_PASSWORD')
                     signing.keyPassword = System.getenv('GAME_KEY_PASSWORD')
-                    android.buildTypes.getByName('release').signingConfig = signing
+                    release.signingConfig = signing
                 }
                 android.defaultConfig.versionName = p.property('gameVersion')
                 if (p.hasProperty('gameCode')) {

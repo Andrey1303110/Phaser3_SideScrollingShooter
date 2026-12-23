@@ -3,15 +3,19 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const package = require('./package.json');
 
-module.exports = {
+module.exports = (_env, { mode } = {}) => ({
   entry: path.resolve(__dirname, './src/scripts/main.js'),
 
   mode: "development",
-  devtool: "source-map",
+  devtool: mode === 'production' ? 'hidden-source-map' : 'source-map',
 
   output: {
     filename: '[name].js',
     chunkFilename: '[name].js',
+    // Keep production debugging data outside the public site and WebView assets.
+    sourceMapFilename: mode === 'production'
+      ? `../android-local/maps/${package.version}/[file].[contenthash].map`
+      : '[file].map',
     clean: true,
     path: path.resolve(__dirname, './dist'),
   },
@@ -68,4 +72,4 @@ module.exports = {
   resolve: {
     extensions: ['.js'],
   },
-};
+});

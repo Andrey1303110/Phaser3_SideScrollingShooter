@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.15.1
+
+- Enable R8 and Android resource shrinking. Verify that the app bundle includes the R8 mapping for Google Play crash reports.
+- Keep JavaScript source maps locally and exclude them from the website, APK and app bundle.
+- Handle Play Billing connection callbacks on the Android UI thread so the game can report store errors and retry safely.
+
 ## 2.15.0
 
 - Show a fullscreen dragon evolution animation and the bonus earned when all four stats reach each five-level milestone. Delay achievement notices until the animation ends.
