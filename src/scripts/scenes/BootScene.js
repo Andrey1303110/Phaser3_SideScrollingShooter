@@ -1,3 +1,5 @@
+import { bindContinueKeys, requestGameFullscreen } from './components/startupInput';
+import { desktop } from '../platform';
 import { SPRITES, onViewportResize, resizeOverlay } from '../viewport';
 import { TIMING } from '../timing';
 import { CACHE_KEYS, INPUT_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
@@ -75,7 +77,7 @@ export class BootScene extends CommonScene {
             ...uiText(44, undefined, 'eng'), align: 'center', wordWrap: { width: screenData.width * 0.85 },
         };
         
-        const text = this.scene.scene.cache.json.get(CACHE_KEYS.INITIAL_TEXTS)['Press'];
+        const text = this.scene.scene.cache.json.get(CACHE_KEYS.INITIAL_TEXTS)[desktop ? 'DesktopPress' : 'Press'];
         const label = this.add.text(0, 0, text, textStyle).setOrigin(0.5, 1).setAlpha(0);
         const clickArea = this.add.rectangle();
         const layout = () => {
@@ -95,6 +97,7 @@ export class BootScene extends CommonScene {
     }
 
     _launchPressLabelCTA(label, clickArea) {
+        bindContinueKeys(this, () => this._click());
         clickArea.setInteractive();
         clickArea.once(INPUT_EVENTS.POINTERDOWN, () => this._click());
 
@@ -110,6 +113,7 @@ export class BootScene extends CommonScene {
     }
 
     _click() {
+        if (desktop) requestGameFullscreen(this.scale);
         this._playClick();
         this.scene.start(SCENE_NAMES.DISCLAIMER);
     }

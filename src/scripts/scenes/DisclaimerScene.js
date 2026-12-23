@@ -1,6 +1,6 @@
 import { RENDER_SCALE, resizeOverlay, onViewportResize, STARTUP_VIEWPORT_READY } from '../viewport';
 import { TIMING } from '../timing';
-import { desktop } from '../platform';
+import { bindContinueKeys, requestGameFullscreen } from './components/startupInput';
 import { CACHE_KEYS, INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS } from '../identifiers';
 import { screenData, tweenPromise } from '../Utils';
 import { SCENE_NAMES } from '../constants';
@@ -108,7 +108,7 @@ export class DisclaimerScene extends CommonScene {
             return;
         }
         this.input.enabled = false;
-        const fullscreen = this._requestFullscreen();
+        const fullscreen = requestGameFullscreen(this.scale);
         this.tweens.killTweensOf([this._textLabel, this._pressLabel]);
         this._playClick();
 
@@ -117,23 +117,6 @@ export class DisclaimerScene extends CommonScene {
 
         const nextScene = this.model.lang === '' ? SCENE_NAMES.SET_LANGUAGE : SCENE_NAMES.PRELOAD;
         this.scene.start(nextScene);
-    }
-
-    async _requestFullscreen() {
-        if (desktop || this.scale.isFullscreen) {
-            return;
-        }
-        // Request directly inside the native gesture so browser activation is still available.
-        const target = document.documentElement;
-        try {
-            if (target.requestFullscreen && document.fullscreenEnabled !== false) {
-                await target.requestFullscreen({ navigationUI: 'hide' });
-            } else if (document.webkitFullscreenEnabled !== false) {
-                await target.webkitRequestFullscreen?.();
-            }
-        } catch {
-            // Keep entering the game when the browser disallows fullscreen.
-        }
     }
 
     _tweenHideScene() {
@@ -153,9 +136,7 @@ export class DisclaimerScene extends CommonScene {
         canvas.style.touchAction = 'none';
         const listeners = new AbortController();
         const options = { signal: listeners.signal };
-        if (desktop) window.addEventListener('keydown', event => {
-            if (event.code === 'Enter' && !event.repeat) this._onClick();
-        }, options);
+        bindContinueKeys(this, () => this._onClick());
         let pressed = null;
         const resetTap = () => { pressed = null; };
         this.game.events.on(Phaser.Core.Events.PAUSE, resetTap);

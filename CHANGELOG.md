@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.14.1
+
+- Restore fullscreen on desktop browsers when the player clicks or presses Enter or Space on the title screen.
+- Show the desktop controls on startup and accept Enter or Space on the disclaimer screen. Holding a key no longer advances through both screens.
+
 ## 2.14.0
 
 - Unlock Upgrade, Achievements and Survival after missions 1, 3 and 5. Show the required mission on locked buttons and highlight each new option with a one-time guide.
