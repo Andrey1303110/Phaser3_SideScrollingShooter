@@ -1,6 +1,8 @@
 import { TIMING } from './timing';
 import { SOUND_KEYS, TEXTURE_KEYS } from './identifiers';
 import { FPV_BALANCE, HOMING_BALANCE } from './dlcEnemies';
+export const MENU_UNLOCKS = Object.freeze({ UPGRADE: 1, ACHIEVEMENTS: 3, SURVIVAL: 5 });
+
 export const SCENE_NAMES = {
     BOOT: 'Boot',
     DISCLAIMER: 'Disclaimer',
@@ -224,7 +226,10 @@ export const CAMPAIGN_WEAPON_LEVELS = [
     { first: 12, damage: 1, reload: 1.12, fighterReload: 2.05 },
 ];
 export const FIGHTER_MANEUVER = {
-    climbChancePercent: 28, evadeChancePercent: 30,
+    climbChancePercent: 28,
+    helicopterEvadePercent: [50, 90],
+    fighterEvadePercent: [35, 75],
+    bomberEvadePercent: 5,
     verticalSpeedRatio: 0.34, strategicVerticalSpeed: 40,
     climbClearance: 26, minimumRise: 12, maximumRise: 145, clearAhead: 38,
     abortClearAhead: 24, abortLookAheadSeconds: 0.3, abortVerticalTolerance: 10,

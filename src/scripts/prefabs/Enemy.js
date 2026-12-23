@@ -62,8 +62,9 @@ export class Enemy extends MovableObject {
         }
         const pivots = this.texture.key === ENEMIES.JET.texture ? FIGHTER_PIVOTS : HEAVY_PIVOTS;
         const [x, y, tilt] = pivots[this.frame.name];
-        this.sway = new FlightSway(pivots === FIGHTER_PIVOTS ? 'fighter'
-            : this.frame.name === ENEMIES.MIG31.frame ? 'interceptor' : 'bomber');
+        this._flightProfile = pivots === FIGHTER_PIVOTS ? 'fighter'
+            : this.frame.name === ENEMIES.MIG31.frame ? 'interceptor' : 'bomber';
+        this.sway = new FlightSway(this._flightProfile);
         this._tiltLimit = tilt;
         this.setOrigin(x, y);
         // Keep Arcade's body centered at the original movement coordinates.
@@ -175,10 +176,19 @@ export class Enemy extends MovableObject {
         }
 
         this._nextThreatCheck = time + Phaser.Math.Between(1400, 2400);
-        const evadeChance = this.category === 'helicopter' ? 75 : FIGHTER_MANEUVER.evadeChancePercent;
-        if (Phaser.Math.Between(1, 100) <= evadeChance) {
+        if (Phaser.Math.Between(1, 100) <= this._evadeChancePercent()) {
             this._evade(this._dodgeHeight(), time);
         }
+    }
+
+    _evadeChancePercent() {
+        if (this._flightProfile === 'bomber') return FIGHTER_MANEUVER.bomberEvadePercent;
+        const { index, difficultyLevel = index } = this.scene.info;
+        const helicopter = this.category === 'helicopter';
+        const first = helicopter ? 1 : ENEMIES.JET.entryLevel;
+        const progress = Phaser.Math.Clamp((difficultyLevel - first) / (CAMPAIGN_LEVELS.length - first), 0, 1);
+        const [start, end] = helicopter ? FIGHTER_MANEUVER.helicopterEvadePercent : FIGHTER_MANEUVER.fighterEvadePercent;
+        return Math.round(Phaser.Math.Linear(start, end, progress));
     }
 
     _isThreatenedBy(shot) {

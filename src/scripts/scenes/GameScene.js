@@ -1003,7 +1003,11 @@ export class GameScene extends CommonScene {
             }
         }
         if (this._offerBranch) {
-            this.scene.start(SCENE_NAMES.UPGRADE, { showSkills: true, fromCampaign: true });
+            this.scene.start(SCENE_NAMES.UPGRADE, { showSkills: true, fromCampaign: !this.model.menuTour });
+            return;
+        }
+        if (this.model.menuTour) {
+            this.scene.start(SCENE_NAMES.MAIN_MENU);
             return;
         }
         this.scene.start(this.info?.isUnlim ? SCENE_NAMES.MAIN_MENU : SCENE_NAMES.CAMPAIGN, { voices: !!this.info.isDlc });

@@ -60,7 +60,7 @@ Steer with the left joystick and hold the button on the right to breathe fire. Y
 
 His fire can bring down missiles too. In the campaign, you earn experience for every missile you intercept and every aircraft you bring down. Each time you level up, you get one crystal.
 
-Take it to Upgrade. Spend crystals there to give him more health, defense, faster fireballs, or a shorter reload. After your first victory in Kharkiv, you’ll also get to choose Attack or Defense for the rest of the campaign.
+Keep it out of his mouth. Win your first mission and Upgrade will open in the main menu. Spend crystals there to boost his health or defense, speed up his fireballs, or shorten his reload.
 
 Five helicopters over Pechersk. It’ll be a while before the all-clear. Mr President, Bondarenko’s in position. Shall we open the hangar?
 
@@ -76,6 +76,8 @@ Eleven helicopters over Kharkiv. One’s still over the city when the next one c
 
 Open the skill tree after your first victory here. With Attack, he’ll breathe two fireballs at once. With Defense, he’ll have a shield that can stop one projectile per sortie. You only get to choose your branch once.
 
+Bring him home safely and I’ll put you both up for a patch. Win this mission, then open Achievements in the main menu. Tap your patches to collect crystals. Just keep them out of his mouth.
+
 You’ll see the hangar soon enough. There are fifteen helicopters over Podil and they take aim faster than the ones you met in Pechersk.
 
 Mariupol. For the first time, jets have joined the helicopters above Azovstal. If you’re expecting a jet to hover, it’ll be past you before you know it. Its missiles are faster and hit harder, too.
@@ -84,7 +86,7 @@ They’re holding on. A medic just got through. All I caught was ‘we’re here
 
 Switch it off. Mariupol is waiting for help.
 
-Our partners have sent two F-16s to our squadron. The pair costs fifty crystals in the Upgrades menu. They’ll cover you from mission nine in the campaign, and in Survival as soon as you buy them.
+Our partners sent us two F-16s. You can get the pair for fifty crystals in Upgrade. They’ll cover you from mission nine in the campaign. Win here in Mariupol and you can fly with them in Survival, where the waves never stop.
 
 Let him sleep. After your first win in Vinnytsia, each fireball on the Attack branch can hit up to two targets. On the Defense branch, every four aircraft you bring down will restore a tenth of his maximum health.
 

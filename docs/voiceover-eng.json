@@ -160,7 +160,7 @@
       "scene": 0,
       "index": 7,
       "language": "en",
-      "text": "Take it to Upgrade. Spend crystals there to give him more health, defense, faster fireballs, or a shorter reload. After your first victory in Kharkiv, you’ll also get to choose Attack or Defense for the rest of the campaign."
+      "text": "Keep it out of his mouth. Win your first mission and Upgrade will open in the main menu. Spend crystals there to boost his health or defense, speed up his fireballs, or shorten his reload."
     },
     {
       "scene": 1,
@@ -205,6 +205,12 @@
       "text": "Open the skill tree after your first victory here. With Attack, he’ll breathe two fireballs at once. With Defense, he’ll have a shield that can stop one projectile per sortie. You only get to choose your branch once."
     },
     {
+      "scene": 3,
+      "index": 4,
+      "language": "en",
+      "text": "Bring him home safely and I’ll put you both up for a patch. Win this mission, then open Achievements in the main menu. Tap your patches to collect crystals. Just keep them out of his mouth."
+    },
+    {
       "scene": 4,
       "index": 1,
       "language": "en",
@@ -232,7 +238,7 @@
       "scene": 5,
       "index": 7,
       "language": "en",
-      "text": "Our partners have sent two F-16s to our squadron. The pair costs fifty crystals in the Upgrades menu. They’ll cover you from mission nine in the campaign, and in Survival as soon as you buy them."
+      "text": "Our partners sent us two F-16s. You can get the pair for fifty crystals in Upgrade. They’ll cover you from mission nine in the campaign. Win here in Mariupol and you can fly with them in Survival, where the waves never stop."
     },
     {
       "scene": 6,

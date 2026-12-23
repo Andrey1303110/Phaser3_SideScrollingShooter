@@ -4,7 +4,7 @@ Run `npm run voiceover:export` after editing dialogue JSON files. Run
 `npm run voiceover:check` to check that all exports match the game.
 
 - `voiceover-eng.txt` and `voiceover-ukr.txt`: the complete campaign and DLC,
-  grouped by character (156 lines per language).
+  grouped by character (173 lines per language).
 - `voiceover-dlc-eng.txt` and `voiceover-dlc-ukr.txt`: only the new DLC recordings
   (73 lines per language). Use these to avoid re-recording the main campaign.
 - Matching JSON files map each phrase to its `scene`, zero-based `index`,

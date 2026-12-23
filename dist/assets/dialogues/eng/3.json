@@ -22,5 +22,11 @@
         "voice": "George",
         "language": "en",
         "text": "I’ll decide when we land. Those people at the bus stop look up every time an engine goes over. I’d like them to be able to hear their bus coming."
+    },
+    {
+        "image": "chief_commander",
+        "voice": "Daniel",
+        "language": "en",
+        "text": "Bring him home safely and I’ll put you both up for a patch. Win this mission, then open Achievements in the main menu. Tap your patches to collect crystals. Just keep them out of his mouth."
     }
 ]

@@ -3,7 +3,7 @@ import { createCrystal } from './components/crystal';
 import { TIMING } from '../timing';
 import { ANIMATION_KEYS, FRAME_KEYS, INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS, TEXT_KEYS } from '../identifiers';
 import { screenData, tweenPromise } from '../Utils';
-import { SCENE_NAMES, UNLIMITED_LEVEL, CAMPAIGN_LEVELS } from '../constants';
+import { SCENE_NAMES, UNLIMITED_LEVEL, CAMPAIGN_LEVELS, MENU_UNLOCKS } from '../constants';
 import { CommonScene } from './CommonScene';
 import { UI, createButton, uiText } from '../ui';
 import { syncPreviewFlight } from './components/previewFlight';
@@ -11,9 +11,12 @@ import { DESIGN_WIDTH, VIEW_HEIGHT, onViewportResize } from '../viewport';
 
 const ACTIONS = [
     { text: TEXT_KEYS.CAMPAIGN, scene: SCENE_NAMES.CAMPAIGN, icon: TEXTURE_KEYS.FLAG, primary: true },
-    { text: TEXT_KEYS.UNLIM, scene: SCENE_NAMES.GAME, icon: 'infinity', caption: TEXT_KEYS.SURVIVAL_HINT },
-    { text: TEXT_KEYS.UPGRADE, scene: SCENE_NAMES.UPGRADE, icon: SOUND_KEYS.UPGRADE, caption: TEXT_KEYS.UPGRADE_HINT },
-    { text: TEXT_KEYS.ACHIEVEMENTS, scene: SCENE_NAMES.ACHIEVEMENTS, icon: TEXTURE_KEYS.ACHIEVEMENT_PATCHES, caption: TEXT_KEYS.ACHIEVEMENTS_HINT },
+    { text: TEXT_KEYS.UPGRADE, scene: SCENE_NAMES.UPGRADE, icon: SOUND_KEYS.UPGRADE, caption: TEXT_KEYS.UPGRADE_HINT,
+        after: MENU_UNLOCKS.UPGRADE, guide: 'TOUR_UPGRADE' },
+    { text: TEXT_KEYS.ACHIEVEMENTS, scene: SCENE_NAMES.ACHIEVEMENTS, icon: TEXTURE_KEYS.ACHIEVEMENT_PATCHES, caption: TEXT_KEYS.ACHIEVEMENTS_HINT,
+        after: MENU_UNLOCKS.ACHIEVEMENTS, guide: 'TOUR_ACHIEVEMENTS' },
+    { text: TEXT_KEYS.UNLIM, scene: SCENE_NAMES.GAME, icon: 'infinity', caption: TEXT_KEYS.SURVIVAL_HINT,
+        after: MENU_UNLOCKS.SURVIVAL, guide: 'TOUR_SURVIVAL' },
 ];
 
 export class GameTypeSelect extends CommonScene {
@@ -45,6 +48,8 @@ export class GameTypeSelect extends CommonScene {
     }
 
     _build(animate = true) {
+        const tour = ACTIONS.find(action => action.after === this.model.menuTour);
+        if (tour) animate = false;
         const u = this._unit = screenData.height / VIEW_HEIGHT;
         const referenceWidth = Math.min(screenData.width, DESIGN_WIDTH * 1.22 * u);
         const margin = this._sideMargin = (screenData.width - referenceWidth) / 2 + referenceWidth * 0.055;
@@ -77,6 +82,10 @@ export class GameTypeSelect extends CommonScene {
             }
         });
         this._createFooter(left, footerUnit);
+        if (tour) {
+            this._cardsEntered = true;
+            this._showUnlock(tour, left, actionX, actionWidth, cardHeight);
+        }
         if (animate) {
             this._showCards(this._buttons);
         }
@@ -96,9 +105,49 @@ export class GameTypeSelect extends CommonScene {
             if (!button.active || buttons !== this._buttons) {
                 return;
             }
-            button.hitArea.input.enabled = true;
+            button.hitArea.input.enabled = !button.locked;
         }
         this._cardsEntered = true;
+    }
+
+    _showUnlock(action, left, actionX, width, height) {
+        const u = this._unit;
+        const target = this._buttons[ACTIONS.indexOf(action)];
+        const shade = this.add.rectangle(screenData.left, screenData.top, screenData.width, screenData.height,
+            0x020a0b, 0.92).setOrigin(0).setInteractive();
+        target.setDepth(1);
+        target.hitArea.input.enabled = false;
+        const rim = this.add.graphics().setDepth(2).lineStyle(4 * u, 0xffd18b)
+            .strokeRoundedRect(actionX, target.y, width, height, 20 * u);
+        const pulse = this.tweens.add({ targets: rim, alpha: 0.4, yoyo: true, repeat: -1, duration: 650 });
+        const x = left + width / 2;
+        const y = screenData.top + 350 * u;
+        const panel = this.add.graphics().fillStyle(0x112928).lineStyle(2 * u, 0x45665b)
+            .fillRoundedRect(left, y - 254 * u, width, 540 * u, 26 * u)
+            .strokeRoundedRect(left, y - 254 * u, width, 540 * u, 26 * u);
+        const innerWidth = width * 0.92;
+        const label = (text, offset, size, color, wrap = false) => {
+            const item = this.add.text(x, y + offset * u, text, {
+                ...uiText(size * u, color), fontFamily: 'Arial', align: 'center', fontStyle: wrap ? 'normal' : 'bold',
+                wordWrap: wrap ? { width: innerWidth, useAdvancedWrap: true } : undefined,
+            }).setOrigin(0.5);
+            return item.setScale(Math.min(1, innerWidth / item.width, (wrap ? 190 : 70) * u / item.height));
+        };
+        const heading = label(this._getText('UNLOCKED'), -184, 25, '#f4c580');
+        const title = label(this._getText(action.text), -112, 52, '#fff4dc');
+        const body = label(this._getText(action.guide), 30, 32, '#deede4', true);
+        const next = createButton(this, {
+            x, y: y + 196 * u, width: Math.min(width, 330 * u), height: 84 * u, fontSize: 34 * u,
+            variant: 'primary', text: this._getText('TOUR_DONE'),
+            onPress: () => {
+                this._playClick();
+                pulse.remove();
+                target.setDepth(0);
+                target.hitArea.input.enabled = true;
+                [shade, panel, rim, heading, title, body, next.root].forEach(item => item.destroy());
+                this.model.finishMenuTour();
+            },
+        });
     }
 
     _createHero(x, width) {
@@ -142,6 +191,7 @@ export class GameTypeSelect extends CommonScene {
         const u = this._unit;
         const radius = 20 * u;
         const button = this.add.container(x, y);
+        button.locked = this.model.currentLevelScene <= (action.after ?? 0);
         const background = this.add.graphics();
         const draw = pressed => {
             background.clear();
@@ -156,7 +206,7 @@ export class GameTypeSelect extends CommonScene {
         draw(false);
         const firstUpgrade = action.scene === SCENE_NAMES.UPGRADE && this.model.currentLevelScene === 2
             && this.model.money > 0 && Object.values(this.model.currentUpgradableStats).every(level => level === 1);
-        if (firstUpgrade || (action.scene === SCENE_NAMES.ACHIEVEMENTS && this.model.achievements.hasUnclaimed())) {
+        if (!button.locked && (firstUpgrade || (action.scene === SCENE_NAMES.ACHIEVEMENTS && this.model.achievements.hasUnclaimed()))) {
             const rim = this.add.graphics().lineStyle(2 * u, 0xe9c17c)
                 .strokeRoundedRect(0, 0, width, height, radius);
             button.add([background, rim]);
@@ -169,7 +219,8 @@ export class GameTypeSelect extends CommonScene {
             ...uiText(46 * u, '#f6f1e4'), fontFamily: 'Arial', fontStyle: 'bold',
         });
         title.setScale(this._titleScale);
-        const caption = this.add.text(titleX, 0, this._actionCaption(action), {
+        const hint = button.locked ? this._getText('LOCKED').replace('{level}', action.after) : this._actionCaption(action);
+        const caption = this.add.text(titleX, 0, hint, {
             ...uiText(26 * u, action.primary ? '#d4e8d0' : '#c1d1c9'), fontFamily: 'Arial',
             wordWrap: { width: textWidth, useAdvancedWrap: true },
         });
@@ -178,11 +229,16 @@ export class GameTypeSelect extends CommonScene {
         title.setY((height - title.displayHeight - gap - caption.height * fit) / 2);
         caption.setScale(fit).setY(title.y + title.displayHeight + gap);
         button.add([background, title, caption]);
-        this._drawIcon(button, 'arrow', width - arrowInset + 4.5 * u, height / 2, u);
+        if (button.locked) {
+            title.setAlpha(0.55);
+            caption.setColor('#e4c08e');
+        }
+        this._drawIcon(button, button.locked ? 'lock' : 'arrow', width - arrowInset + 4.5 * u, height / 2, u);
         this._drawIcon(button, action.icon, titleX * 0.53, height / 2, titleX / 67);
         const hitArea = this.add.zone(width / 2, height / 2, width, height)
             .setInteractive({ useHandCursor: true });
-        this._bindPress(hitArea, () => this._gameSelect(button, action.scene), draw);
+        if (button.locked) hitArea.input.enabled = false;
+        else this._bindPress(hitArea, () => this._gameSelect(button, action.scene), draw);
         button.add(hitArea);
         button.hitArea = hitArea;
         button.buttonText = title;
@@ -230,6 +286,13 @@ export class GameTypeSelect extends CommonScene {
                 ctx.fill();
             } else if (icon === SOUND_KEYS.UPGRADE) {
                 ctx.stroke(new Path2D('M-9 -2 L0 -10 L9 -2 M-9 8 L0 0 L9 8'));
+            } else if (icon === 'lock') {
+                ctx.strokeStyle = ctx.fillStyle = '#e4c08e';
+                ctx.lineWidth = 3;
+                ctx.stroke(new Path2D('M-7 -2 V-7 A7 7 0 0 1 7 -7 V-2'));
+                ctx.fillRect(-11, -3, 22, 17);
+                ctx.fillStyle = '#102323';
+                ctx.fillRect(-2, 2, 4, 7);
             } else if (icon === 'arrow') {
                 ctx.strokeStyle = 'rgba(212,225,209,0.8)';
                 ctx.lineWidth = 3;

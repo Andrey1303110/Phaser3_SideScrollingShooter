@@ -198,6 +198,7 @@ export const STORAGE_KEYS = Object.freeze({
     CAMPAIGN_SKILL_BRANCH: "campaignSkillBranch",
     CURRENT_LEVEL_PLAYER: "currentLevelPlayer",
     CURRENT_LEVEL_SCENE: "currentLevelScene",
+    MENU_TOUR: "menuTour",
     FIRE_BUTTON_OPACITY: "fireButtonOpacity",
     GRAPHICS_QUALITY: "graphicsQuality",
     UPGRADE_TAB: "upgradeTab",

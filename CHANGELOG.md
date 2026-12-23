@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.14.0
+
+- Unlock Upgrade, Achievements and Survival after missions 1, 3 and 5. Show the required mission on locked buttons and highlight each new option with a one-time guide.
+- Update English and Ukrainian briefings and voice recordings to introduce each unlock.
+- Scale helicopter evasion from 50% to 90% and fighter and interceptor evasion from 35% to 75%. Heavy bombers now attempt to evade only 5% of incoming threats.
+- Update the Android builds to AndroidX Core and WebKit 1.18.0 and Fragment 1.9.2.
+
 ## 2.13.0
 
 - Keep Scorching Beam and Storm Pulse active for half a second as the dragon moves, hitting targets that enter their range.

@@ -3,7 +3,7 @@ import { daybreak } from './daybreakStore';
 import languageCatalog from '../assets/texts/languages.json';
 import { STORAGE_KEYS, STORAGE_PREFIXES } from './identifiers';
 import { StorageService } from "./StorageService";
-import { CAMPAIGN_LEVELS, DLC_LEVELS, DRAGON_EVOLUTION, F16_SUPPORT, LEVEL_HI_SCORES_SEPARATOR, LEVEL_REQUIRED_SCORE, LEVEL_REQUIRED_SCORE_MULTIPLIER, MOVEMENT_CONTROL_MODES, PLAYER, UPGRADE_MULTIPLIER, WEAPONS } from "./constants";
+import { CAMPAIGN_LEVELS, DLC_LEVELS, DRAGON_EVOLUTION, F16_SUPPORT, LEVEL_HI_SCORES_SEPARATOR, LEVEL_REQUIRED_SCORE, LEVEL_REQUIRED_SCORE_MULTIPLIER, MENU_UNLOCKS, MOVEMENT_CONTROL_MODES, PLAYER, UPGRADE_MULTIPLIER, WEAPONS } from "./constants";
 import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS, DLC_SKILL_MISSION, DLC_SKILL_TIER } from './campaignSkills';
 import { ACHIEVEMENTS, AchievementBook } from './achievements';
 import { VoicesProgress } from './VoicesProgress';
@@ -350,6 +350,7 @@ export class GameModel {
     }
 
     initSceneLevel() {
+        StorageService.remove(STORAGE_KEYS.MENU_TOUR);
         this.currentLevelScene = 1;
         StorageService.set(STORAGE_KEYS.CURRENT_LEVEL_SCENE, this.currentLevelScene);
     }
@@ -373,7 +374,18 @@ export class GameModel {
         return reward;
     }
 
+    get menuTour() {
+        return StorageService.getInteger(STORAGE_KEYS.MENU_TOUR, 0, 1, this.currentLevelScene - 1);
+    }
+
+    finishMenuTour() {
+        StorageService.remove(STORAGE_KEYS.MENU_TOUR);
+    }
+
     increaseSceneLevel() {
+        if (Object.values(MENU_UNLOCKS).includes(this.currentLevelScene)) {
+            StorageService.set(STORAGE_KEYS.MENU_TOUR, this.currentLevelScene);
+        }
         this.currentLevelScene++;
         StorageService.set(STORAGE_KEYS.CURRENT_LEVEL_SCENE, this.currentLevelScene);
         this.achievements.refresh();
