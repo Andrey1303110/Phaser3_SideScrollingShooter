@@ -4,6 +4,8 @@
 // Bridge points trace the wheel contact line. Boats specify their open-water stretch, waterline, and optional hull type.
 export const CITY_LIFE = {
     bg1: { // Kyiv, Pechersk
+        monument: { center: 1532, top: 226, base: 310, width: 70, scaleX: 1.15, scaleY: 1.6 },
+        beacons: [[1504, 181, 8, 0], [1554, 208, 7, 0], [1512, 312, 6, 0.5], [1552, 312, 6, 0.5]],
         windows: [[94, 354], [408, 340], [729, 343], [1100, 350], [1244, 345], [1321, 330], [1573, 333], [1681, 351]],
         bridge: [[1755, 345], [1810, 344], [1868, 344], [1925, 344], [1980, 345]],
         boats: [[120, 1110, 392]],
@@ -55,9 +57,11 @@ export const CITY_LIFE = {
     },
     bg8: { // Lviv
         windows: [[155, 358], [219, 360], [310, 354], [397, 372], [447, 372], [567, 380], [663, 340], [786, 342], [874, 355], [902, 386], [1076, 338], [1220, 383], [1398, 335], [1628, 373], [1693, 370]],
-        tower: { left: 1086, right: 1151, top: 173, ledge: 267, base: 310, lift: 54 },
-        flags: [[1119, 128, 18, 9, 0x335692, 0xe8ae49]],
-        beacons: [[1117, 123, 6]],
+        tower: { left: 1086, right: 1151, top: 173, ledge: 267, base: 310, lift: 26 },
+        tvMast: { x: 263, top: 136, base: 302 },
+        flags: [[1119, 156, 18, 9, 0x335692, 0xe8ae49]],
+        beacons: [[263, 137, 9, 0], [263, 175, 7, 0.15], [263, 221, 7, 0.30], [263, 266, 7, 0.45],
+            [1117, 151, 8, 0], [1092, 191, 7, 0.5], [1144, 191, 7, 0.5], [1093, 244, 6, 0], [1144, 244, 6, 0]],
         birds: true,
     },
     bg9: { // Dnipro

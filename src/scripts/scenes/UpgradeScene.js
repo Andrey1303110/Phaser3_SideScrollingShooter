@@ -11,7 +11,8 @@ import { CAMPAIGN_SKILL_BRANCHES, CAMPAIGN_SKILL_MISSIONS } from '../campaignSki
 import { coverSkillArt } from './components/CampaignSkillPreview';
 import { CampaignSkillTree } from './components/CampaignSkillTree';
 import { TREE_GOLD, TREE_TEXT, workshopStyle } from './components/workshopStyle';
-import { dragonGrowthScale, refreshDragonAppearance } from '../dragonAppearance';
+import { dragonGrowthScale, FINAL_FORM } from '../dragonAppearance';
+import { playDragonEvolution } from './components/dragonEvolution';
 import { onViewportResize } from '../viewport';
 
 const STATS = {
@@ -64,7 +65,8 @@ export class UpgradeScene extends CommonScene {
     _render() {
         this.sounds.wings.stop();
         this.tweens.killAll();
-        this.children.removeAll(true);
+        // Destroy the active reveal so its texture swap completes even during a resize.
+        this.children.getChildren().slice().reverse().forEach(child => child.destroy());
         this.achievementNoticeSlot = null;
         if (this._showSkills) {
             coverSkillArt(this, screenData.left, screenData.top, screenData.width, screenData.height).setTint(0xb4bdab);
@@ -86,6 +88,10 @@ export class UpgradeScene extends CommonScene {
         else {
             this._renderStats(top);
         }
+    }
+
+    get showingEvolution() {
+        return !this._showSkills && this._player?.active && !this._player.visible;
     }
 
     _createHeader(singleRow) {
@@ -292,7 +298,7 @@ export class UpgradeScene extends CommonScene {
         const age = this.model.dragonAge;
         const uk = this.model.lang === 'ukr';
         const next = (age + 1) * DRAGON_EVOLUTION.levelsPerStage;
-        const title = age >= 6 ? this._getText('EVOLUTION_FINAL')
+        const title = age >= FINAL_FORM ? this._getText('EVOLUTION_FINAL')
             : this._getText('EVOLUTION_NEXT').replace('{level}', next);
         const label = (text, y, size, color) => {
             const item = this.add.text(0, y, text, { ...this._style.text(size, color), align: 'center' }).setOrigin(0.5);
@@ -304,7 +310,7 @@ export class UpgradeScene extends CommonScene {
         label(this._getText('EVOLUTION_BONUS').replace('{bonus}', bonus)
             .replace('{step}', DRAGON_EVOLUTION.bonusPercentPerStage)
             .replace('{levels}', DRAGON_EVOLUTION.levelsPerStage), height * 0.23, 16, '#c3d6d2');
-        if (age < 6) {
+        if (age < FINAL_FORM) {
             const preview = this.add.sprite(0, height * 0.46, TEXTURE_KEYS.DRAGON_FORMS, 'age' + (age + 1) + '-1');
             preview.setScale(Math.min(height * 0.36 / preview.height, width / preview.width)).setAlpha(0.72);
             preview.play({ key: this._previewAnim(age + 1), repeat: -1 });
@@ -416,17 +422,25 @@ export class UpgradeScene extends CommonScene {
         if (!button.active || this._cooldown) {
             return;
         }
+        const previousAge = this.model.dragonAge;
         if (!this.model.purchaseUpgrade(key)) {
             return;
         }
         this._showPurchase(button.cost);
-        refreshDragonAppearance(this);
-        this._player.setScale(this._dragonBaseScale * dragonGrowthScale(this.model.dragonAge));
         this._cooldown = true;
         this.sounds.upgrade.play({ volume: 0.10 });
         this._refresh();
-        this._playUpgradeEffect(key);
-        await delayInMSec(this, TIMING.UPGRADE_SCENE.UPGRADE_DELAY_MS);
+        if (this.model.dragonAge > previousAge) {
+            const scale = this._dragonBaseScale * dragonGrowthScale(this.model.dragonAge);
+            const title = this.model.dragonAge > FINAL_FORM ? 'EVOLUTION_POWER' :
+                this.model.dragonAge === FINAL_FORM ? 'EVOLUTION_FINAL' : 'EVOLUTION_UNLOCKED';
+            const bonus = this._getText('EVOLUTION_GAIN').replace('{step}', DRAGON_EVOLUTION.bonusPercentPerStage);
+            await playDragonEvolution(this, this._player, scale, Object.values(UPGRADE_COLORS), this._getText(title), bonus);
+            if (!this.sys.isActive()) return;
+        } else {
+            this._playUpgradeEffect(key);
+            await delayInMSec(this, TIMING.UPGRADE_SCENE.UPGRADE_DELAY_MS);
+        }
         this._cooldown = false;
         if (!this._showSkills) {
             this._refresh();

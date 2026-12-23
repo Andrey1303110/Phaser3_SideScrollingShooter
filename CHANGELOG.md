@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.15.0
+
+- Show a fullscreen dragon evolution animation and the bonus earned when all four stats reach each five-level milestone. Delay achievement notices until the animation ends.
+- Raise the Lviv TV mast and simplify the town hall tower. Add blinking lights to both landmarks.
+- Refine the proportions of Kyiv’s Motherland Monument and add beacons to the sword, shield and pedestal.
+
 ## 2.14.1
 
 - Restore fullscreen on desktop browsers when the player clicks or presses Enter or Space on the title screen.

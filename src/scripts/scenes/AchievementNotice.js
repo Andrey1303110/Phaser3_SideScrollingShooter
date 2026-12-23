@@ -31,6 +31,7 @@ export class AchievementNotice extends Phaser.Scene {
         const battle = this.scene.isActive(SCENE_NAMES.GAME) ? this.scene.get(SCENE_NAMES.GAME) : null;
         const battleSlot = battle?.achievementNoticeSlot;
         const blocked = NOTICE_BLOCKING_SCENES.some(key => this.scene.isActive(key))
+            || (this.scene.isActive(SCENE_NAMES.UPGRADE) && this.scene.get(SCENE_NAMES.UPGRADE).showingEvolution)
             || Boolean(battle && !battleSlot)
             || (inCampaign && this.scene.get(SCENE_NAMES.CAMPAIGN).hasOverlay);
         if (blocked !== this._blocked) {

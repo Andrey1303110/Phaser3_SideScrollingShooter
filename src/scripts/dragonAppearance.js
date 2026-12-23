@@ -1,7 +1,7 @@
 import { TEXTURE_KEYS } from './identifiers';
 
 const ADULT = 4;
-const FINAL_FORM = 6;
+export const FINAL_FORM = 6;
 const BEATS = 12;
 
 export function dragonGrowthScale(age) {

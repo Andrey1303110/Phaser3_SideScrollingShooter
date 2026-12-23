@@ -1,11 +1,50 @@
 import { RENDER_SCALE as density } from '../../viewport';
+
+// Bake the lattice once, keeping the painted antenna tip and the hill beneath it.
+function drawTvMast(ctx, source, { x, top, base }) {
+    ctx.save();
+    ctx.translate(x, base);
+    ctx.clearRect(-8, -49, 16, 47);
+    const height = base - top - 39;
+    const span = y => 3 + 9 * (1 - y / height) ** 2;
+    const beam = (a, b, c, d, width, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(a, -b);
+        ctx.lineTo(c, -d);
+        ctx.stroke();
+    };
+    for (let i = 0; i < 12; i++) {
+        const y = height * i / 12;
+        const end = height * (i + 1) / 12;
+        const w = span(y);
+        const next = span(end);
+        const steel = i % 4 < 2 ? '#793d32' : '#c07b48';
+        beam(-w, y, next, end, 1.2, steel);
+        beam(w, y, -next, end, 1.2, steel);
+        beam(-w, y, -next, end, 2, '#593336');
+        beam(w, y, next, end, 2, steel);
+        beam(w + 1, y, next + 1, end, 0.9, '#ffbd66');
+        beam(-next, end, next, end, 1.4, '#653735');
+    }
+    for (const y of [36, 81, height]) {
+        const w = span(y) + 3;
+        beam(-w, y, w, y, 4, '#623232');
+        beam(-w, y + 2, w, y + 2, 1.3, '#ffbd66');
+    }
+    ctx.drawImage(source, (x - 8) * density, 255 * density, 16 * density, 39 * density,
+        -8, top - base, 16, 39);
+    ctx.restore();
+}
+
 // Lift the moving pieces out of the painted skyline so the sky shows through as they move.
 export class BattleCityParts {
-    constructor(scene, texture, { cranes = [], flags = [], tower, skyCleanupHeight, featherSkyline }) {
+    constructor(scene, texture, { cranes = [], flags = [], tower, tvMast, monument, skyCleanupHeight, featherSkyline }) {
         this.scene = scene;
         this.cranes = [];
         this.texture = texture;
-        if (!cranes.length && !flags.length && !tower && !skyCleanupHeight && !featherSkyline) return;
+        if (!cranes.length && !flags.length && !tower && !tvMast && !monument && !skyCleanupHeight && !featherSkyline) return;
 
         const source = scene.textures.get(texture).getSourceImage();
         this.texture = texture + '-scenery';
@@ -48,6 +87,14 @@ export class BattleCityParts {
             context.putImageData(sky, 0, 0);
         }
         context.scale(density, density);
+        if (tvMast) drawTvMast(context, source, tvMast);
+        if (monument) {
+            const { center, top, base, width, scaleX, scaleY } = monument;
+            const height = base - top;
+            context.clearRect(center - width / 2, top, width, height);
+            context.drawImage(source, (center - width / 2) * density, top * density, width * density, height * density,
+                center - width * scaleX / 2, base - height * scaleY, width * scaleX, height * scaleY);
+        }
         if (tower) {
             const { left, right, top, ledge, base, lift } = tower;
             const width = right - left;

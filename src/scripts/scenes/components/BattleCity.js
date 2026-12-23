@@ -277,10 +277,11 @@ export class BattleCity {
                         (energy + 0.35) * (daylight ? 0.27 : 0.51));
                 }
             }
-            for (const [x, y, radius] of details.beacons ?? []) {
+            for (const [x, y, radius, phase] of details.beacons ?? []) {
                 if (offset + x < -9 || offset + x > visibleWidth + 9) continue;
-                const cycle = (time / 2.7 + x * 0.008 + y * 0.031) % 1;
-                const intensity = Math.max(0, 1 - Math.abs(cycle - 0.20) / 0.145);
+                const cycle = (time / 2.7 + (phase ?? (x * 0.008 + y * 0.031))) % 1;
+                const intensity = phase === undefined ? Math.max(0, 1 - Math.abs(cycle - 0.20) / 0.145)
+                    : 0.12 + 0.88 * Math.min(1, Math.max(0, (0.21 - Math.abs(cycle - 0.22)) / 0.12));
                 const size = radius * 2.7 * scale;
                 if (intensity) this.lights.put('beacon', (offset + x) * scale, city.y + y * scale, size, size, intensity);
             }
