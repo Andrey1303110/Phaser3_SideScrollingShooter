@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.13.0
+
+- Keep Scorching Beam and Storm Pulse active for half a second as the dragon moves, hitting targets that enter their range.
+- Count only the player's kills toward skill charges in Assault missions.
+- Restore 5% of maximum health for every five aircraft destroyed with Life Steal. Update the skill preview and both translations.
+- Shorten the gaps between Survival groups and waves and increase the pace more quickly.
+- Soften the bright edges along the Donetsk skyline.
+
 ## 2.12.0
 
 - Detect Google Play Games on PC and desktop browsers automatically. Use a 16:9 viewport on desktop and preserve phone touch controls.

@@ -26,7 +26,7 @@ import { UI, uiText, createButton } from '../ui';
 import { HealthBar } from '../classes/HealthBar';
 import { screenData } from '../Utils';
 import { bodyInStorm, CAMPAIGN_SKILL_BALANCE as SKILLS, CAMPAIGN_SKILL_MISSIONS, DLC_SKILL_TIER, selectLightningChain } from '../campaignSkills';
-import { playLightning, playSkillPulse } from '../skillEffects';
+import { drawLightning, playLightning, playSkillPulse } from '../skillEffects';
 import { battleBounds, onViewportResize, resizeOverlay } from '../viewport';
 
 const REMAINING_PANEL_HEIGHT = 44;
@@ -166,7 +166,7 @@ export class GameScene extends CommonScene {
             canFire: () => offenseEnabled && !this._roundEnding,
             offenseEnabled,
             hitWithBeam: (band, origin) => this._applyBeamDamage(band, origin),
-            hitWithStorm: (x, y) => this._applyStormDamage(x, y),
+            hitWithStorm: (graphics, progress) => this._applyStormDamage(graphics, progress),
         });
         this._createExperienceHud();
         this._createFPSDebugText();
@@ -561,20 +561,21 @@ export class GameScene extends CommonScene {
     }
 
     _onProjectileHit(projectile, target) {
-        if (this.skills.fireTier >= 2) {
-            playSkillPulse(this, 'impact', target.x, target.y, target.displayWidth * 0.75, SKILLS.beamFadeMs, DEPTH_LAYERS.DEFAULT);
+        const allied = this.info.assault && this._f16Support.fires.contains(projectile);
+        if (!allied && this.skills.fireTier >= 2) {
+            playSkillPulse(this, 'impact', target.x, target.y, target.displayWidth * 0.75, SKILLS.impactFadeMs, DEPTH_LAYERS.DEFAULT);
         }
         if (--projectile.targetsRemaining === 0) {
             projectile.setAlive(false);
         }
-        this._onTargetHit(target);
+        this._onTargetHit(target, !allied);
     }
 
-    _onTargetHit(target) {
-        StorageService.batch(() => this._scoreHit(target));
+    _onTargetHit(target, playerKill = true) {
+        StorageService.batch(() => this._scoreHit(target, playerKill));
     }
 
-    _scoreHit(target) {
+    _scoreHit(target, playerKill) {
         const aircraft = this._enemies.contains(target);
         const texture = target.interceptTexture ?? target.texture.key;
         this.model.achievements.recordHit(texture, aircraft, this.info.isUnlim);
@@ -589,7 +590,7 @@ export class GameScene extends CommonScene {
         this.model.addTotalScore(reward, multiplier);
         this._experienceHud.update(this.model.applyExperienceProgress(), reward * multiplier);
         recordTarget(this.stats, aircraft, target);
-        this.skills.recordKill(target, aircraft);
+        if (playerKill) this.skills.recordKill(target, aircraft);
         if (this.isCampaign) notifyGoal(this);
     }
 
@@ -737,14 +738,15 @@ export class GameScene extends CommonScene {
         this._applySkillHits([...directHits, ...electricHits], electricHits);
     }
 
-    _applyStormDamage(x, y) {
+    _applyStormDamage(graphics, progress) {
+        const { x, y } = this._player;
         const hits = this._skillTargets().filter(({ body }) => bodyInStorm(x, y, body));
         // Use the closest point on the hitbox so the arc stays inside the pulse's radius.
         const points = hits.map(({ body }) => ({
             x: Math.max(body.left, Math.min(x, body.right)), y: Math.max(body.top, Math.min(y, body.bottom)),
         }));
-        playLightning(this, { points: [{ x, y }, ...points], radius: SKILLS.stormRadius,
-            highGraphics: this.model.highGraphics, depth: DEPTH_LAYERS.UI - 0.1 });
+        drawLightning(graphics.clear(), { points: [{ x, y }, ...points], radius: SKILLS.stormRadius,
+            highGraphics: this.model.highGraphics, progress });
         this._applySkillHits(hits, new Set(hits));
     }
 

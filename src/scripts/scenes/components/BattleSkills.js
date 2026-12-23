@@ -63,7 +63,8 @@ export class BattleSkills {
                 loop: true,
                 callback: () => {
                     if (this.canFire() && this.player.active) {
-                        this.hitWithStorm(this.player.x, this.player.y);
+                        this._storm = this.scene.add.graphics().setDepth(DEPTH_LAYERS.UI - 0.1);
+                        this._stormStart = this.scene.time.now;
                     }
                 },
             });
@@ -94,17 +95,30 @@ export class BattleSkills {
         this._shieldTimer?.remove();
         this._beamEnabled = false;
         this._stormTimer?.remove();
+        this._beam?.destroy();
+        this._storm?.destroy();
+        this._beam = this._storm = null;
     }
 
     update() {
         this._shield?.setPosition(this.player.x, this.player.y);
+        if (this._storm) {
+            const progress = (this.scene.time.now - this._stormStart) / SKILLS.activeDurationMs;
+            if (progress >= 1 || !this.player.active) {
+                this._storm.destroy();
+                this._storm = null;
+            } else {
+                this.hitWithStorm(this._storm, progress);
+            }
+        }
+        if (this._beam) this._updateBeam();
         if (!this._skillHud) {
             return;
         }
         const shield = this._shieldTimer ? Math.ceil(this._shieldTimer.getRemaining() / 1000) : -1;
         const storm = this._stormTimer ? Math.ceil(this._stormTimer.getRemaining() / 1000) : -1;
-        if (this._beamEnabled && this._beamKills >= SKILLS.beamKills && this.fireBeam()) {
-            // Beam kills already count toward the next charge. Consume only one per frame.
+        if (!this._beam && this._beamEnabled && this._beamKills >= SKILLS.beamKills && this.fireBeam()) {
+            // Beam kills already count toward the next charge. Wait until this beam ends before firing again.
             this._beamKills -= SKILLS.beamKills;
             if (!this._skillHud.active) return;
         }
@@ -158,32 +172,27 @@ export class BattleSkills {
         if (!this.canFire() || !this.player.active) {
             return false;
         }
-        const { x, y } = dragonMouth(this.player);
-        const width = battleBounds.right - x;
-        if (width <= 0) {
-            return false;
-        }
-        const band = new Phaser.Geom.Rectangle(x, y - SKILLS.beamWidth / 2, width, SKILLS.beamWidth);
-        this._animateBeam();
-        this.hitWithBeam(band, { x, y });
+        if (dragonMouth(this.player).x >= battleBounds.right) return false;
+        this._beam = createSkillBeam(this.scene).setDepth(this.player.depth - 0.1);
+        this._beamStart = this.scene.time.now;
+        this.scene.sound.play(SOUND_KEYS.DRAGON_FIRE_BEAM, { volume: 0.52 });
+        this._updateBeam();
         return true;
     }
 
-    _animateBeam() {
-        const beam = createSkillBeam(this.scene).setDepth(this.player.depth - 0.1);
-        const state = { progress: 0 };
-        const draw = () => {
-            if (!this.player.active) {
-                beam.setVisible(false);
-                return;
-            }
-            const mouth = dragonMouth(this.player);
-            const width = battleBounds.right - mouth.x;
-            poseSkillBeam(beam, mouth.x, mouth.y, width, SKILLS.beamWidth, 1 - state.progress);
-        };
-        draw();
-        this.scene.sound.play(SOUND_KEYS.DRAGON_FIRE_BEAM, { volume: 0.52 });
-        this.scene.tweens.add({ targets: state, progress: 1, duration: SKILLS.beamFadeMs,
-            onUpdate: draw, onComplete: () => beam.destroy() });
+    _updateBeam() {
+        const progress = (this.scene.time.now - this._beamStart) / SKILLS.activeDurationMs;
+        if (progress >= 1 || !this.player.active) {
+            this._beam.destroy();
+            this._beam = null;
+            return;
+        }
+        const { x, y } = dragonMouth(this.player);
+        const width = battleBounds.right - x;
+        this._beam.setVisible(width > 0);
+        if (width <= 0) return;
+        poseSkillBeam(this._beam, x, y, width, SKILLS.beamWidth, Math.min(1, (1 - progress) * 4));
+        const band = new Phaser.Geom.Rectangle(x, y - SKILLS.beamWidth / 2, width, SKILLS.beamWidth);
+        this.hitWithBeam(band, { x, y });
     }
 }

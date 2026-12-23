@@ -1,17 +1,36 @@
 import { RENDER_SCALE as density } from '../../viewport';
 // Lift the moving pieces out of the painted skyline so the sky shows through as they move.
 export class BattleCityParts {
-    constructor(scene, texture, { cranes = [], flags = [], tower, skyCleanupHeight }) {
+    constructor(scene, texture, { cranes = [], flags = [], tower, skyCleanupHeight, featherSkyline }) {
         this.scene = scene;
         this.cranes = [];
         this.texture = texture;
-        if (!cranes.length && !flags.length && !tower && !skyCleanupHeight) return;
+        if (!cranes.length && !flags.length && !tower && !skyCleanupHeight && !featherSkyline) return;
 
         const source = scene.textures.get(texture).getSourceImage();
         this.texture = texture + '-scenery';
         const skyline = scene.textures.createCanvas(this.texture, source.width, source.height);
         const context = skyline.getContext();
         context.drawImage(source, 0, 0);
+        if (featherSkyline) {
+            // Fade the bright matte just inside the roofline, preserving thin spires.
+            const strip = context.getImageData(0, Math.floor(230 * density), source.width, Math.ceil(140 * density));
+            const pixels = strip.data;
+            const original = pixels.slice();
+            const stride = strip.width * 4;
+            const radius = Math.round(2 * density);
+            for (let i = radius * stride + 3; i < pixels.length - radius * stride; i += 4) {
+                if (!original[i]) continue;
+                const x = (i >> 2) % strip.width;
+                if (x < radius || x >= strip.width - radius) continue;
+                for (let d = 1; d <= radius; d++) {
+                    const neighbor = Math.min(original[i - d * stride], original[i + d * stride],
+                        original[i - d * 4], original[i + d * 4]);
+                    pixels[i] = Math.min(pixels[i], original[i] * (1 - (1 - neighbor / 255) * (1 - d / (radius + 1))));
+                }
+            }
+            context.putImageData(strip, 0, Math.floor(230 * density));
+        }
         if (skyCleanupHeight) {
             const height = Math.round(skyCleanupHeight * density);
             const sky = context.getImageData(0, 0, source.width, height);

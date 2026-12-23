@@ -65,7 +65,7 @@ export function renderCampaignSkillPreview(scene, { x, y, width, height, skill, 
         graphics.fillStyle(color, 0.78).fillRect(x, y + height - 2 * unit, width * time, 2 * unit);
     }
     render();
-    scene.tweens.add({ targets: state, time: 1, duration: skill === 'VAMPIRISM' ? 4400 : 2800,
+    scene.tweens.add({ targets: state, time: 1, duration: skill === 'VAMPIRISM' ? 5500 : 2800,
         repeat: -1, repeatDelay: 240, onUpdate: render });
 }
 
@@ -245,7 +245,7 @@ function setupRewardShot(scene, preview, { skill, xpLabel }) {
     const texts = getSceneTexts(scene, 'Skills');
     const note = scene.add.text(px(0.72), py(0.36), '',
         uiText(15 * unit, vampirism ? '#96ffba' : '#ffd58a')).setOrigin(0.5);
-    const hits = vampirism ? 4 : 1;
+    const hits = vampirism ? CAMPAIGN_SKILL_BALANCE.vampirismKills : 1;
 
     function animate(time) {
         const round = Math.min(hits - 1, Math.floor(time * hits));
@@ -276,7 +276,8 @@ function animateRewardFlame(shot, origin, target, time, hit) {
 
 function drawVampirismMeter(fx, { px, py, width, unit }, { paid, hits, completed }) {
     fx.fillStyle(0x102427).fillRoundedRect(px(0.10), py(0.83), width * 0.25, 5 * unit, 2 * unit);
-    fx.fillStyle(GREEN).fillRoundedRect(px(0.10), py(0.83), width * (paid ? 0.18 : 0.155), 5 * unit, 2 * unit);
+    const health = 0.62 + (paid ? CAMPAIGN_SKILL_BALANCE.vampirismHealFraction : 0);
+    fx.fillStyle(GREEN).fillRoundedRect(px(0.10), py(0.83), width * 0.25 * health, 5 * unit, 2 * unit);
     for (let i = 0; i < hits; i++) {
         fx.fillStyle(i < completed ? GREEN : 0x406358).fillCircle(px(0.58 + i * 0.08), py(0.85), 2.5 * unit);
     }
