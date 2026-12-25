@@ -17,11 +17,15 @@ export function prepareHomingMissileTexture(textures) {
         context.save();
         context.translate(x, 0);
         context.scale(RENDER_SCALE, RENDER_SCALE);
-        drawAirframe(context);
-        drawSeeker(context, frame === 'lit');
+        drawHomingMissile(context, frame === 'lit');
         context.restore();
     }
     texture.refresh();
+}
+
+export function drawHomingMissile(context, lit) {
+    drawAirframe(context);
+    drawSeeker(context, lit);
 }
 
 function drawAirframe(context) {

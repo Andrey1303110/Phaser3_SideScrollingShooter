@@ -1,3 +1,4 @@
+import { FPS_LIMITS } from '../frameRate';
 import { StorageService } from '../StorageService';
 import { desktop } from '../platform';
 import languageCatalog from '../../assets/texts/languages.json';
@@ -15,6 +16,7 @@ export class SettingsScene extends CommonScene {
     }
 
     create() {
+        this._fpsWarning = false;
         this._confirmingReset = false;
         this._choosingMovement = false;
         this._changingLanguage = false;
@@ -70,7 +72,11 @@ export class SettingsScene extends CommonScene {
         panel.lineStyle(1, UI.colors.border, 0.48)
             .lineBetween(left + 16, firstRow, left + width - 16, firstRow)
             .lineBetween(left + 16, footerY - 43, left + width - 16, footerY - 43);
-        this._renderGeneralSettings(columnX[0], columnWidth, rowY);
+        const generalRowHeight = rowHeight * 4 / 5;
+        const controlHeight = this._controlHeight;
+        this._controlHeight = generalRowHeight - 9;
+        this._renderGeneralSettings(columnX[0], columnWidth, i => firstRow + (i + 0.5) * generalRowHeight);
+        this._controlHeight = controlHeight;
         this._renderControlSettings(columnX[1], columnWidth, rowY);
         const effects = this.model.lang === 'ukr' ? ['Тряска', 'Вібрація', 'Ефекти шкоди'] : ['Shake', 'Vibration', 'Damage FX'];
         const keys = desktop ? ['shake', 'damageFx'] : ['shake', 'vibration', 'damageFx'];
@@ -86,8 +92,8 @@ export class SettingsScene extends CommonScene {
                 }, active ? 'primary' : 'secondary').setEnabled(supported);
         });
         this._renderFooter(columnX, columnWidth, footerY);
-        if (this._confirmingReset) {
-            this._createResetDialog();
+        if (this._confirmingReset || this._fpsWarning) {
+            this._createMessageDialog();
         }
         else if (this._choosingMovement) {
             this._createMovementDialog();
@@ -95,7 +101,7 @@ export class SettingsScene extends CommonScene {
     }
 
     get _hasDialog() {
-        return this._confirmingReset || this._choosingMovement;
+        return this._fpsWarning || this._confirmingReset || this._choosingMovement;
     }
 
     _renderGeneralSettings(left, width, rowY) {
@@ -106,7 +112,23 @@ export class SettingsScene extends CommonScene {
             this._status = this._getText(TEXT_KEYS.SAVED);
             this._render();
         });
-        this._drawSettingLabel(left, rowY(2), width, TEXT_KEYS.LANGUAGE);
+        const steps = FPS_LIMITS.length - 1;
+        const limitAt = value => FPS_LIMITS[Math.round(value * steps)];
+        this._fpsSlider = this._createSlider(left, rowY(2), width, TEXT_KEYS.FPS_LIMIT,
+            FPS_LIMITS.indexOf(this.model.fpsLimit) / steps, value => {
+                const limit = limitAt(value);
+                if (limit === this.model.fpsLimit) return;
+                this.model.setFpsLimit(limit);
+                if (limit === 0 || limit > 60) {
+                    this._fpsWarning = true;
+                    this._render();
+                }
+            }, {
+                steps,
+                format: value => limitAt(value) || this._getText(TEXT_KEYS.FPS_UNLIMITED),
+                commitOnRelease: true,
+            });
+        this._drawSettingLabel(left, rowY(3), width, TEXT_KEYS.LANGUAGE);
 
         const gap = 4;
         const languages = languageCatalog.languages;
@@ -115,12 +137,12 @@ export class SettingsScene extends CommonScene {
         this._languageButtons = {};
         for (const [index, { id, short }] of languages.entries()) {
             const x = left + width - controlsWidth + (buttonWidth + gap) * index + buttonWidth / 2;
-            this._languageButtons[id] = this._button(x, rowY(2), buttonWidth, short,
+            this._languageButtons[id] = this._button(x, rowY(3), buttonWidth, short,
                 () => this._changeLanguage(id), this.model.lang === id ? 'primary' : 'secondary');
         }
-        this._graphicsSlider = this._createSlider(left, rowY(3), width, TEXT_KEYS.GRAPHICS_QUALITY,
+        this._graphicsSlider = this._createSlider(left, rowY(4), width, TEXT_KEYS.GRAPHICS_QUALITY,
             Number(this.model.highGraphics), value => this.model.setHighGraphics(Boolean(value)),
-            [this._getText(TEXT_KEYS.GRAPHICS_STANDARD), this._getText(TEXT_KEYS.GRAPHICS_HIGH)]);
+            { endpoints: [this._getText(TEXT_KEYS.GRAPHICS_STANDARD), this._getText(TEXT_KEYS.GRAPHICS_HIGH)] });
     }
 
     _renderControlSettings(left, width, rowY) {
@@ -180,7 +202,8 @@ export class SettingsScene extends CommonScene {
         }).setOrigin(1, 0.5);
     }
 
-    _createSlider(x, y, width, textKey, value, onChange, endpoints) {
+    _createSlider(x, y, width, textKey, value, onChange, options = {}) {
+        const { endpoints, steps = endpoints ? 1 : 100, format, commitOnRelease } = options;
         this.add.text(x, y - 25, this._getText(textKey), {
             ...uiText(21), wordWrap: { width: width - 60 },
         });
@@ -202,7 +225,7 @@ export class SettingsScene extends CommonScene {
                     .fillRoundedRect(trackX, trackY - 3, trackWidth * value, 6, 3);
             }
             thumb.x = trackX + trackWidth * value;
-            valueText?.setText(`${Math.round(value * 100)}%`);
+            valueText?.setText(format ? format(value) : `${Math.round(value * 100)}%`);
             labels.forEach((label, index) => label.setColor(index === value ? UI.colors.accent : UI.colors.muted));
         };
         const hitArea = this.add.zone(x + width / 2, y + 1, width, this._controlHeight)
@@ -212,19 +235,25 @@ export class SettingsScene extends CommonScene {
             if (this._changingLanguage || this._hasDialog) {
                 return;
             }
-            const steps = endpoints ? 1 : 100;
             const next = Math.round(Phaser.Math.Clamp((pointer.worldX - trackX) / trackWidth, 0, 1) * steps) / steps;
             if (next === value) {
                 return;
             }
             value = next;
-            onChange(value);
             draw();
+            if (!commitOnRelease) onChange(value);
             this._status = this._getText(TEXT_KEYS.SAVED);
             this._statusText.setText(this._status);
         };
         hitArea.on(INPUT_EVENTS.POINTERDOWN, update);
         hitArea.on(INPUT_EVENTS.DRAG, update);
+        if (commitOnRelease) {
+            const commit = () => {
+                if (!this._hasDialog && !this._changingLanguage) onChange(value);
+            };
+            hitArea.on(INPUT_EVENTS.DRAGEND, commit);
+            hitArea.on(INPUT_EVENTS.POINTERUP, commit);
+        }
         draw();
         return { hitArea, thumb, valueText };
     }
@@ -291,7 +320,7 @@ export class SettingsScene extends CommonScene {
         this._button(x, top + 364, width - 32, this._getText(TEXT_KEYS.CANCEL), close, 'secondary', layer);
     }
 
-    _createResetDialog() {
+    _createMessageDialog() {
         const { x, y } = this._panel;
         const width = Math.min(this._panel.width, 650);
         const layer = this.add.container().setDepth(10);
@@ -299,14 +328,21 @@ export class SettingsScene extends CommonScene {
             .setInteractive();
         const background = this.add.graphics().fillStyle(UI.colors.panel)
             .fillRoundedRect(x - width / 2, y - 148, width, 296, UI.panelRadius);
-        const title = this.add.text(x, y - 109, this._getText(TEXT_KEYS.CONFIRM_TITLE), {
+        const title = this.add.text(x, y - 109, this._getText(this._fpsWarning ? TEXT_KEYS.FPS_LIMIT : TEXT_KEYS.CONFIRM_TITLE), {
             ...uiText(UI.type.title), fontStyle: 'bold',
         }).setOrigin(0.5);
-        const message = this.add.text(x, y - 65, this._getText(TEXT_KEYS.CONFIRM_BODY), {
+        const message = this.add.text(x, y - 65, this._getText(this._fpsWarning ? TEXT_KEYS.FPS_WARNING : TEXT_KEYS.CONFIRM_BODY), {
             ...uiText(24), align: 'center',
             wordWrap: { width: width - 40 },
         }).setOrigin(0.5, 0);
         layer.add([cover, background, title, message]);
+        if (this._fpsWarning) {
+            this._button(x, y + 88, width / 2, 'OK', () => {
+                this._fpsWarning = false;
+                this._render();
+            }, 'primary', layer);
+            return;
+        }
         const buttonWidth = (width - 52) / 2;
         this._cancelButton = this._button(x - (buttonWidth + 12) / 2, y + 88,
             buttonWidth, this._getText(TEXT_KEYS.CANCEL), () => {

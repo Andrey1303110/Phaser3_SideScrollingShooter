@@ -1,7 +1,41 @@
 import { RENDER_SCALE } from '../viewport';
 import { TEXTURE_KEYS } from '../identifiers';
+import { drawHomingMissile } from './homingMissileArt';
 
 const SKINS = {
+    [TEXTURE_KEYS.ROCKET]: {
+        width: 82,
+        body: 'M 1 18 Q 10 11 21 11 H 65 L 78 13 V 23 L 65 25 H 21 Q 10 25 1 18 Z',
+        fins: 'M 57 12 L 70 4 H 77 L 76 14 Z M 57 24 L 70 32 H 77 L 76 22 Z',
+        nozzleInset: 14,
+        bands: [[18, 4], [56, 1.5]],
+        metal: ['#8d9989', '#e1e7d3', '#414f44'],
+        fin: '#74836e',
+        stripe: '#dca748',
+    },
+    [TEXTURE_KEYS.MISSILE]: {
+        width: 109,
+        body: 'M 2 18 Q 5 12 15 11.5 H 91 L 104 13.5 V 22.5 L 91 24.5 H 15 Q 5 24 2 18 Z',
+        fins: 'M 73 13 L 85 2 H 98 L 95 14 Z M 73 23 L 85 34 H 98 L 95 22 Z',
+        noseRudder: [41, 48, 3],
+        nozzleInset: 14,
+        bands: [[15, 4], [54, 2], [89, 4]],
+        metal: ['#95a38a', '#f0f3d7', '#475f52'],
+        fin: '#728965',
+        stripe: '#e0852d',
+    },
+    [TEXTURE_KEYS.MISSILE_2]: {
+        width: 144,
+        body: 'M 1 18 Q 17 10 35 10 H 106 L 139 13 V 23 L 106 26 H 35 Q 17 26 1 18 Z',
+        fins: 'M 51 12 L 93 1 H 108 L 105 13 Z M 51 24 L 93 35 H 108 L 105 23 Z '
+            + 'M 117 14 L 133 4 H 141 L 138 15 Z M 117 22 L 133 32 H 141 L 138 21 Z',
+        noseRudder: [28, 39, 7],
+        nozzleInset: 14,
+        bands: [[27, 5], [46, 2], [107, 6], [116, 2]],
+        metal: ['#96a6bb', '#f2f5ff', '#46536c'],
+        fin: '#697493',
+        stripe: '#8555be',
+    },
     [TEXTURE_KEYS.S300_MISSILE]: {
         width: 112,
         body: 'M 3 18 Q 9 12 32 11 H 91 L 108 14 V 22 L 91 25 H 32 Q 9 24 3 18 Z',
@@ -40,6 +74,38 @@ const SKINS = {
     },
 };
 
+// Rasterize directly from the paths so enlarged cards never sample combat sprites.
+export function missilePreview(textures, key) {
+    const preview = 'info-' + key;
+    if (textures.exists(preview)) return preview;
+    const homing = key === TEXTURE_KEYS.HOMING_MISSILE;
+    const skin = SKINS[key];
+    const width = homing ? 82 : skin.width;
+    const scale = 5;
+    const texture = textures.createCanvas(preview, width * scale, 36 * scale);
+    const context = texture.getContext();
+    context.scale(scale, scale);
+    if (homing) drawHomingMissile(context, true);
+    else drawMissile(context, skin, 0);
+    texture.refresh();
+    return preview;
+}
+
+export function prepareAircraftMissiles(textures) {
+    for (const key of [TEXTURE_KEYS.MISSILE, TEXTURE_KEYS.MISSILE_2]) {
+        if (textures.exists(key)) continue;
+        const skin = SKINS[key];
+        // Preserve the original sprite bounds at both graphics settings.
+        const width = Math.round(skin.width * RENDER_SCALE);
+        const height = Math.round((key === TEXTURE_KEYS.MISSILE ? 36 : 37) * RENDER_SCALE);
+        const texture = textures.createCanvas(key, width, height);
+        const context = texture.getContext();
+        context.scale(width / skin.width, height / 36);
+        drawMissile(context, skin, 0);
+        texture.refresh();
+    }
+}
+
 export function prepareGroundMissileTexture(textures, key) {
     if (textures.exists(key)) {
         return;
@@ -72,6 +138,11 @@ function drawMissile(context, skin, deflection) {
     context.fill(fins);
     context.stroke(fins);
 
+    if (skin.noseRudder) drawRudders(context, skin, deflection);
+    drawBody(context, skin);
+}
+
+function drawRudders(context, skin, deflection) {
     const [hinge, tip, top] = skin.noseRudder;
     const rudders = new Path2D(
         `M ${hinge} 14 L ${tip} ${top + deflection} H ${tip + 3} L ${tip} 14 Z `
@@ -80,7 +151,9 @@ function drawMissile(context, skin, deflection) {
     context.fillStyle = skin.metal[0];
     context.fill(rudders);
     context.stroke(rudders);
+}
 
+function drawBody(context, skin) {
     const body = new Path2D(skin.body);
     const metal = context.createLinearGradient(0, 10, 0, 26);
     metal.addColorStop(0, skin.metal[0]);
@@ -98,9 +171,10 @@ function drawMissile(context, skin, deflection) {
     }
     context.fillStyle = 'rgba(27, 41, 49, 0.6)';
     context.fillRect(21, 11, 1.5, 14);
-    context.fillRect(64, 19, 14, 2.5);
+    const panel = Math.min(64, skin.width - 44);
+    context.fillRect(panel, 19, 14, 2.5);
     context.fillStyle = 'rgba(255, 255, 255, 0.52)';
-    context.fillRect(64, 18, 14, 1);
+    context.fillRect(panel, 18, 14, 1);
     context.restore();
 
     const bottom = skin.nozzleInset;

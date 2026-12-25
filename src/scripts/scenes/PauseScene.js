@@ -1,3 +1,5 @@
+import { PauseMotion } from './components/PauseMotion';
+import { createCrystal } from './components/crystal';
 import { TIMING } from '../timing';
 import { LIFECYCLE_EVENTS, TEXTURE_KEYS, TEXT_KEYS, UI_ACTIONS } from '../identifiers';
 import { SCENE_NAMES } from '../constants';
@@ -14,114 +16,144 @@ export class PauseScene extends CommonScene {
 
     preload() {}
 
-    async create({ sounds = [] } = {}) {
+    create({ sounds = [] } = {}) {
+        this._battle = this.scene.get(SCENE_NAMES.GAME);
+        this._battle.pauseMotion?.destroy();
+        this._battle.pauseMotion = new PauseMotion(this._battle);
+        this._info = { ...this._battle.info };
+        this._transitioning = true;
+        this._resumeBattle = false;
+        this.reveal = 0;
         this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, () => {
             for (const { sound, volume } of sounds) {
-                if (sound.manager) {
-                    sound.setVolume(volume);
-                    if (this._resumeBattle && sound.isPaused) {
-                        sound.resume();
-                    }
-                }
+                if (!sound.manager) continue;
+                sound.setVolume(volume);
+                if (this._resumeBattle && sound.isPaused) sound.resume();
             }
+            if (!this._resumeBattle) this._battle.pauseMotion?.destroy();
         });
         for (const { sound, volume } of sounds) {
             const fade = { volume };
-            this.tweens.add({ targets: fade, volume: 0, duration: 200,
+            this.tweens.add({ targets: fade, volume: 0, duration: 240,
                 onUpdate: () => {
                     if (sound.manager) sound.setVolume(fade.volume);
                 },
                 onComplete: () => {
-                    if (sound.manager && sound.isPlaying) {
-                        sound.setVolume(0);
-                        sound.pause();
-                    }
+                    if (sound.manager && sound.isPlaying) sound.pause();
                 } });
         }
-        this._info = { ...this.scene.get(SCENE_NAMES.GAME).info };
-        this._transitioning = true;
-        this._exiting = false;
-        this._resumeBattle = false;
         this._createMenu();
-        this._panel.setAlpha(0).setScale(0.96);
-        const resize = () => {
-            if (this._exiting) {
-                return;
-            }
-            this.tweens.killTweensOf(this._panel);
+        this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, () => {
             this.children.removeAll(true);
             this._createMenu();
-            this._transitioning = false;
-        };
-        this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, resize));
-        await tweenPromise(this, {
-            targets: this._panel, alpha: 1, scale: 1, duration: TIMING.PAUSE_SCENE.CREATE_DURATION_MS, ease: 'Cubic.Out',
+        }));
+        this.tweens.add({
+            targets: this, reveal: 1, duration: TIMING.PAUSE_SCENE.CREATE_DURATION_MS, ease: 'Cubic.Out',
+            onComplete: () => { this._transitioning = false; },
         });
-        this._transitioning = false;
+    }
+
+    update(time, delta) {
+        this._battle.pauseMotion?.advance(time, delta);
+        this._applyReveal();
+    }
+
+    _applyReveal() {
+        const t = this.reveal;
+        this._shade.setAlpha(0.47 * t);
+        this._bars.setScale(1, t);
+        this._bottom.setScale(1, t);
+        this._panel.setAlpha(t).setScale(this._fit * (0.91 + 0.09 * t))
+            .setY(screenData.height / 2 + 42 * (1 - t));
     }
 
     _createMenu() {
-        const width = Math.min(744, screenData.width - 32);
-        const campaign = !this._info.isUnlim && !this._info.isDlc;
-        const height = Math.min(campaign ? 466 : 376, screenData.height - 24);
-        this._blackBG = this.add.rectangle((screenData.left + screenData.right) / 2,
-            (screenData.top + screenData.bottom) / 2, screenData.width, screenData.height,
-            0x101c21, 0.65).setInteractive();
-        this._panel = this.add.container((screenData.left + screenData.right) / 2,
-            (screenData.top + screenData.bottom) / 2);
+        const { width, height } = screenData;
+        const campaign = this._battle.isCampaign;
+        const w = campaign ? 780 : 680;
+        const h = campaign ? 492 : 340;
+        const left = -w / 2;
+        const top = -h / 2;
+        this._fit = Math.min(1, (width - 32) / w, (height - 64) / h);
+        this._shade = this.add.rectangle(width / 2, height / 2, width, height, 0x071216).setInteractive();
+        this._bars = this.add.rectangle(0, 0, width, 36, 0x050b0d).setOrigin(0);
+        this._bottom = this.add.rectangle(0, height, width, 36, 0x050b0d).setOrigin(0, 1);
+        this._panel = this.add.container(width / 2, height / 2);
+        const g = this.add.graphics();
+        this._panel.add(g);
+        g.fillStyle(0x03090b, 0.38).fillRoundedRect(left - 4, top + 6, w + 8, h + 5, 22)
+            .fillStyle(0x102629, 0.98).fillRoundedRect(left, top, w, h, 18)
+            .lineStyle(2, 0x74948a).strokeRoundedRect(left, top, w, h, 18);
+        const titleY = top + 48;
+        for (const side of [-1, 1]) {
+            g.lineStyle(2, 0xcfae73, 0.65).lineBetween(side * 125, titleY, side * (w / 2 - 32), titleY)
+                .fillStyle(0xf2ce89).fillCircle(side * 125, titleY, 4);
+        }
+        this._label(0, titleY, this._getText(TEXT_KEYS.TITLE), 42, UI.colors.text, 216);
+        if (campaign) {
+            this._goals(g, top + 92);
+        } else {
+            this._label(0, top + 105, this._getPauseContext(), 24, UI.colors.accent, w - 48);
+        }
+        const y = h / 2 - 150;
+        const secondary = (w - 60) / 2;
+        const play = this._createButton(0, y, w - 48, 80, this._getText(TEXT_KEYS.RESUME), UI_ACTIONS.PLAY, true);
+        const x = -play.label.displayWidth / 2 - 20;
+        play.label.setX(16);
+        play.root.add(this.add.graphics().fillStyle(0xffefd1).fillTriangle(x - 7, -12, x + 12, 0, x - 7, 12));
+        this._createButton(-(secondary + 12) / 2, h / 2 - 60, secondary, 72,
+            this._getText(TEXT_KEYS.RESTART), UI_ACTIONS.RESTART);
+        this._createButton((secondary + 12) / 2, h / 2 - 60, secondary, 72,
+            this._getText(this._info.isUnlim ? TEXT_KEYS.TO_MENU : TEXT_KEYS.TO_CAMPAIGN), TEXTURE_KEYS.RETURN);
+        this._applyReveal();
+    }
 
-        const background = this.add.graphics();
-        background.fillStyle(0x071014, 0.2).fillRoundedRect(-width / 2 + 4,
-            -height / 2 + 6, width, height, UI.panelRadius);
-        background.fillStyle(UI.colors.panel).lineStyle(1.5, UI.colors.border)
-            .fillRoundedRect(-width / 2, -height / 2, width, height, UI.panelRadius)
-            .strokeRoundedRect(-width / 2, -height / 2, width, height, UI.panelRadius);
-        this._panel.add(background);
+    _label(x, y, text, size, color, width, origin = 0.5, wrap = false) {
+        const label = this.add.text(x, y, text, {
+            ...uiText(size, color), ...(wrap && { wordWrap: { width } }),
+        }).setOrigin(origin, 0.5);
+        label.setScale(Math.min(1, width / label.width, wrap ? 54 / label.height : 1));
+        this._panel.add(label);
+        return label;
+    }
 
-        const title = this.add.text(0, -height / 2 + 22, this._getText(TEXT_KEYS.TITLE), {
-            ...uiText(34),
-        }).setOrigin(0.5, 0);
-        const subtitle = this.add.text(0, -height / 2 + 68, this._getPauseContext(), {
-            ...uiText(21, UI.colors.muted), align: 'center', wordWrap: { width: width - 32 },
-        }).setOrigin(0.5, 0);
-        subtitle.setScale(Math.min(1, (campaign ? 130 : 46) / subtitle.height));
-        this._panel.add([title, subtitle]);
-
-        const buttonWidth = width - 32;
-        const secondaryWidth = (buttonWidth - 12) / 2;
-        this._buttons = [
-            this._createButton(0, -height / 2 + (campaign ? 253 : 163), buttonWidth, 88,
-                this._getText(TEXT_KEYS.RESUME), UI_ACTIONS.PLAY, true),
-            this._createButton(-(secondaryWidth + 12) / 2, height / 2 - 64,
-                secondaryWidth, 88, this._getText(TEXT_KEYS.RESTART), UI_ACTIONS.RESTART),
-            this._createButton((secondaryWidth + 12) / 2, height / 2 - 64,
-                secondaryWidth, 88, this._getText(this._info.isUnlim ? TEXT_KEYS.TO_MENU : TEXT_KEYS.TO_CAMPAIGN), TEXTURE_KEYS.RETURN),
-        ];
+    _goals(g, y) {
+        const { player, stats } = this._battle;
+        const mask = this.model.missionMask(this._info.index);
+        const goals = missionGoals(this._info.index, this.model.lang, {
+            ...stats, hp: player.currentHealth / player.maxHealth,
+        });
+        this._label(0, y + 8, this._getText('BONUS'), 27, '#ffda94', 700);
+        this._label(0, y + 40, this._getText('BONUS_RULE'), 21, '#c6dad6', 718);
+        goals.forEach((goal, i) => {
+            const cy = y + 98 + i * 70;
+            const collected = mask & goal.bit;
+            g.fillStyle(0x203c3e).fillRoundedRect(-366, cy - 31, 732, 62, 9);
+            const gem = createCrystal(this, -335, cy, 42);
+            this._panel.add(gem);
+            if (collected) gem.stop().setAlpha(0.55);
+            this._label(-300, cy, goal.text, 22, UI.colors.text, 478, 0, true);
+            g.fillStyle(0x0b2023).fillRoundedRect(190, cy - 21, 162, 42, 8);
+            this._label(271, cy, collected ? this._getText('COLLECTED') : goal.progress,
+                21, collected ? UI.colors.accent : goal.done ? '#91e5ac' : '#d2e4e2', 150);
+        });
     }
 
     _getPauseContext() {
-        if (this._info.isUnlim) {
-            return this._getText(TEXT_KEYS.SURVIVAL);
-        }
-        if (this._info.isDlc) {
-            const voices = getSceneTexts(this, 'Voices');
-            const city = voices.MISSIONS[this._info.index - 1].city;
-            return this._getText('DLC_CONTEXT').replace('{operation}', voices.TITLE)
-                .replace('{episode}', this._info.index).replace('{city}', city);
-        }
-        const battle = this.scene.get(SCENE_NAMES.GAME);
-        const stats = { ...battle.stats, hp: battle.player.currentHealth / battle.player.maxHealth };
-        const rows = missionGoals(this._info.index, this.model.lang, stats);
-        return rows.map(goal => goal.text + '   ' + goal.progress).join('\n');
+        if (this._info.isUnlim) return this._getText(TEXT_KEYS.SURVIVAL);
+        const voices = getSceneTexts(this, 'Voices');
+        const city = voices.MISSIONS[this._info.index - 1].city;
+        return this._getText('DLC_CONTEXT').replace('{operation}', voices.TITLE)
+            .replace('{episode}', this._info.index).replace('{city}', city);
     }
 
     _createButton(x, y, width, height, text, command, primary = false) {
-        return { ...createButton(this, {
+        return createButton(this, {
             x, y, width, height, text, fontSize: 29, parent: this._panel,
             variant: primary ? 'primary' : 'secondary',
             canPress: () => !this._transitioning,
             onPress: () => this._close(command),
-        }), command };
+        });
     }
 
     resumeBattle() {
@@ -133,10 +165,9 @@ export class PauseScene extends CommonScene {
             return;
         }
         this._transitioning = true;
-        this._exiting = true;
         this._playClick();
         await tweenPromise(this, {
-            targets: this._panel, alpha: 0, scale: 0.96, duration: TIMING.PAUSE_SCENE.CLOSE_DURATION_MS, ease: 'Cubic.In',
+            targets: this, reveal: 0, duration: TIMING.PAUSE_SCENE.CLOSE_DURATION_MS, ease: 'Cubic.In',
         });
         this._handleScreen(command);
     }
@@ -145,16 +176,17 @@ export class PauseScene extends CommonScene {
         switch (command) {
             case UI_ACTIONS.PLAY:
                 this._resumeBattle = true;
+                this._battle.pauseMotion.resume();
                 this.scene.resume(SCENE_NAMES.GAME);
                 this.scene.stop();
             break;
             case UI_ACTIONS.RESTART:
-                this.scene.get(SCENE_NAMES.GAME).saveSurvivalResult();
+                this._battle.saveSurvivalResult();
                 this.scene.start(SCENE_NAMES.GAME, { ...this._info });
             break;
             case TEXTURE_KEYS.RETURN:
                 const destination = this._info.isUnlim ? SCENE_NAMES.MAIN_MENU : SCENE_NAMES.CAMPAIGN;
-                this.scene.get(SCENE_NAMES.GAME).saveSurvivalResult();
+                this._battle.saveSurvivalResult();
                 this.scene.stop(SCENE_NAMES.GAME);
                 this.scene.start(destination, { voices: this._info.isDlc ? this._info.index : undefined });
             break;

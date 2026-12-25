@@ -1,3 +1,5 @@
+import { installFrameLimit } from './frameRate';
+import { GameModel } from './GameModel';
 import * as Phaser from 'phaser';
 import { desktop } from './platform';
 import initialTexts from '../assets/texts/initial_texts.json';
@@ -34,6 +36,7 @@ const config = {
 	},
     callbacks: {
         preBoot: instance => {
+            installFrameLimit(instance.loop, GameModel.getInstance());
             instance.scale.on(Phaser.Scale.Events.RESIZE, gameSize => {
                 screenData.width = gameSize.width / RENDER_SCALE;
                 screenData.right = gameSize.width / RENDER_SCALE;

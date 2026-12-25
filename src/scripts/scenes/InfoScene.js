@@ -1,15 +1,18 @@
-import { prepareGroundMissileTexture } from '../prefabs/groundMissileArt';
+import { missilePreview } from '../prefabs/groundMissileArt';
+import { prepareBattleArt } from '../battleArt';
+import { AircraftEngines } from '../prefabs/AircraftEngines';
+import { HelicopterRotors } from '../prefabs/HelicopterRotors';
+import { FlightSway } from '../prefabs/FlightSway';
 import { desktop } from '../platform';
 import { RENDER_SCALE, onViewportResize } from '../viewport';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, TEXT_KEYS } from '../identifiers';
 import { CommonScene } from './CommonScene';
-import { CAMPAIGN_LEVELS, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
+import { CAMPAIGN_LEVELS, ENEMIES, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
 import { screenData } from '../Utils';
 import { UI, uiText, createButton, createBackArrow } from '../ui';
 import { INFO_CATALOGS } from './components/infoCatalog';
-import { prepareHomingMissileTexture } from '../prefabs/homingMissileArt';
 
-const SECTIONS = [TEXT_KEYS.ABOUT, TEXT_KEYS.CONTROLS, TEXT_KEYS.MODES, TEXT_KEYS.UPGRADES, 'ENEMIES', 'MISSILES'];
+const SECTIONS = [TEXT_KEYS.ABOUT, TEXT_KEYS.CONTROLS, TEXT_KEYS.MODES, TEXT_KEYS.UPGRADES, 'ENEMIES', 'MISSILES', 'ALLIES'];
 const COLORS = { ink: UI.colors.text, muted: UI.colors.muted };
 
 export class InfoScene extends CommonScene {
@@ -24,7 +27,7 @@ export class InfoScene extends CommonScene {
     }
 
     create() {
-        prepareHomingMissileTexture(this.textures);
+        prepareBattleArt(this.textures);
         this._createBg();
         this._selectedSection = 0;
         this._createLayout();
@@ -141,9 +144,10 @@ export class InfoScene extends CommonScene {
             .replace('{percent}', UPGRADE_MULTIPLIER * 100);
         this._body.setText(body);
         this._cards.removeAll(true);
+        this._flights = [];
         this._contentHeight = this._body.y + this._body.height;
         if (INFO_CATALOGS[key]) {
-            this._createCards(INFO_CATALOGS[key]);
+            this._createCards(key);
         }
         this._maxScroll = Math.max(0, this._contentHeight - this._view.height);
         this._scrollTo(0);
@@ -153,14 +157,18 @@ export class InfoScene extends CommonScene {
         });
     }
 
-    _createCards(entries) {
+    _createCards(section) {
+        const entries = INFO_CATALOGS[section];
         const width = this._view.width - 12;
         const artWidth = Math.min(205, width * 0.34);
         const textX = artWidth + 24;
         const wordWrap = { width: width - textX - 14 };
         let y = this._contentHeight + 14;
-        for (const { id, texture, frame, damage } of entries) {
-            if (frame === 'straight') prepareGroundMissileTexture(this.textures, texture);
+        for (const { id, texture, frame, damage, rotors, widthRatio = 1, offset = 0 } of entries) {
+            const missile = section === 'MISSILES';
+            const enemy = section === 'ENEMIES' && id !== 'FPV';
+            const helicopter = enemy && texture === ENEMIES.HELICOPTER.texture;
+            const jet = enemy && !helicopter && id !== 'TU95';
             const { name, description } = this._getText(id);
             const title = this.add.text(textX, y + 12, name, { ...uiText(25), wordWrap });
             const details = damage === undefined ? description
@@ -171,12 +179,41 @@ export class InfoScene extends CommonScene {
             const height = Math.max(94, body.y + body.height + 12 - y);
             const card = this.add.graphics().fillStyle(UI.colors.border, 0.23)
                 .fillRoundedRect(0, y, width, height, 12);
-            const art = this.add.image(12 + artWidth / 2, y + height / 2, texture, frame);
-            art.setScale(Math.min(artWidth / art.width, 76 / art.height));
-            this._cards.add([card, art, title, body]);
+            const key = missile ? missilePreview(this.textures, texture) : texture;
+            const center = 0.5 - offset - (jet ? 0.07 : 0);
+            const art = this.add.image(12 + artWidth * center, y + height / 2, key, frame);
+            const ratio = jet ? 0.82 : helicopter ? 0.88 : widthRatio;
+            const scale = Math.min(artWidth * ratio / art.width, 76 / art.height);
+            art.setScale(id === 'FPV' ? scale / 2 : scale);
+            this._cards.add(card);
+            if (jet) this._cards.add(new AircraftEngines(this, art));
+            this._cards.add([art, title, body]);
+            if (id === 'TU95') this._cards.add(new AircraftEngines(this, art));
+            if (helicopter) {
+                art.rotorConfig = ENEMIES[id]?.rotors;
+                this._cards.add(new HelicopterRotors(this, art));
+            }
+            if (rotors) this._cards.add(rotors(this, art));
+            const profile = helicopter || id === 'BLACK_HAWK' ? 'helicopter'
+                : id === 'MI2' ? 'escort'
+                : id === 'MIG31' || missile ? 'interceptor'
+                : texture === ENEMIES.STRATEGIC_JET.texture ? 'bomber' : 'fighter';
+            const sway = new FlightSway(profile);
+            const tempo = id === 'FPV' ? 1.5 : 0.85 + (this._flights.length * 7 % 13) / 40;
+            const strength = missile ? 0.25 : 0.55;
+            const pitch = section === 'ALLIES' ? -strength : strength;
+            this._flights.push({ art, sway, tempo, baseY: art.y, strength, pitch });
             y += height + 10;
         }
         this._contentHeight = y;
+    }
+
+    update(time, delta) {
+        for (const { art, sway, tempo, baseY, strength, pitch } of this._flights) {
+            sway.update(delta * tempo);
+            art.y = baseY + sway.offset * strength;
+            art.angle = sway.pitchDegrees * pitch;
+        }
     }
 
     _scrollTo(offset) {

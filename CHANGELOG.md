@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.16.0
+
+- Redesign the pause menu with bonus crystal objectives, progress and collected rewards. Slow the background action, zoom in on the dragon and ease back into combat on resume.
+- Add a saved frame rate limit with 30, 60, 90, 120 FPS and unlimited options.
+- Expand the field guide with allied aircraft, animated aircraft previews, updated missile artwork and revised descriptions in both languages.
+- Set S-500 missile damage to 75 and highlight completed dragon evolution requirements on the upgrade screen.
+- Sync the Android launcher icon with the Google Play artwork during builds.
+
 ## 2.15.1
 
 - Enable R8 and Android resource shrinking. Verify that the app bundle includes the R8 mapping for Google Play crash reports.

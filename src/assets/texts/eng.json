@@ -144,6 +144,9 @@
         "TITLE": "Settings",
         "BACK": "Back",
         "SOUND": "Sound",
+        "FPS_LIMIT": "FPS limit",
+        "FPS_UNLIMITED": "Unlimited",
+        "FPS_WARNING": "Above 60 FPS, older or less powerful devices may experience audio glitches and rendering issues.",
         "FPS": "FPS counter",
         "GRAPHICS_QUALITY": "Graphics quality · restart on exit",
         "GRAPHICS_STANDARD": "720p",
@@ -168,6 +171,9 @@
         "RESET_DONE": "Progress reset"
     },
     "Pause": {
+        "BONUS": "Bonus crystals",
+        "BONUS_RULE": "Win to earn one crystal for each goal you complete for the first time",
+        "COLLECTED": "Collected",
         "DLC_CONTEXT": "{operation} · Episode {episode} · {city}",
         "TITLE": "Paused",
         "RESUME": "Continue",
@@ -182,6 +188,21 @@
         "TITLE": "About the game",
         "BACK": "Back to menu",
         "ENEMIES_TAB": "Enemies",
+        "ALLIES_TAB": "Allies",
+        "ALLIES_TITLE": "Allied aircraft",
+        "ALLIES_BODY": "Who needs your protection and who covers you in combat.",
+        "MI2": {
+            "name": "Mi-2",
+            "description": "This helicopter carries a VIP and follows the dragon. Change altitude gradually so it can keep up, and intercept missiles headed its way."
+        },
+        "F16": {
+            "name": "F-16 Fighting Falcon",
+            "description": "A pair of fighters covers the dragon. The pilots intercept incoming missiles and attack enemy jets and helicopters."
+        },
+        "BLACK_HAWK": {
+            "name": "UH-60 Black Hawk",
+            "description": "On assault missions, two helicopters take up positions above and below the dragon. They fire missiles alongside the F-16s as each wave approaches."
+        },
         "ENEMIES_TITLE": "Enemy aircraft",
         "ENEMIES_BODY": "Aircraft and drones from the base game and Operation Daybreak.",
         "MISSILES_TAB": "Missiles",
@@ -190,99 +211,99 @@
         "MISSILE_DAMAGE": "{damage} HP damage",
         "KA27": {
             "name": "Ka-27",
-            "description": "Naval helicopter. It pauses to aim before firing a straight-flying rocket."
+            "description": "This naval helicopter hovers to aim. Change altitude as soon as the rocket leaves the rail."
         },
         "KA50": {
             "name": "Ka-50 Black Shark",
-            "description": "Single-seat attack helicopter with coaxial rotors. It fires straight-flying rockets."
+            "description": "Two rotors spin in opposite directions. When the Black Shark stops moving, it has you in its sights."
         },
         "MI8": {
             "name": "Mi-8",
-            "description": "Transport helicopter with a rounded cabin. In the game it carries straight-flying rockets."
+            "description": "Look for the rounded cockpit of this transport helicopter. Its unguided rockets fly straight."
         },
         "MI24": {
             "name": "Mi-24",
-            "description": "Attack helicopter with a tandem cockpit. It lines up its shot before firing."
+            "description": "This gunship has two cockpits in tandem. Strike while the crew lines up a shot."
         },
         "SU27": {
             "name": "Su-27",
-            "description": "Twin-tail fighter. Its missile drops briefly after launch, then speeds forward."
+            "description": "Watch the underside of this twin-tail fighter. Its missile drops below the fuselage before accelerating."
         },
         "MIG29": {
             "name": "MiG-29",
-            "description": "Fighter with a compact silhouette. It fires the standard jet missile."
+            "description": "This compact fighter closes in fast. Leave room to dodge above or below it."
         },
         "SU25": {
             "name": "Su-25",
-            "description": "Ground-attack aircraft with a blunt nose. It fires the standard jet missile."
+            "description": "Recognizable by its short, rounded nose, this attack jet carries the same missiles as the Su-27."
         },
         "SU34": {
             "name": "Su-34",
-            "description": "Fighter-bomber with a wide, flattened nose. It fires the standard jet missile."
+            "description": "A wide, flat nose marks this fighter-bomber. Its missile dips before picking up speed."
         },
         "MIG31": {
             "name": "MiG-31",
-            "description": "Daybreak’s strategic aircraft. This interceptor has a long tandem cockpit and launches heavy missiles."
+            "description": "The long canopy gives this interceptor away. It fires the same heavy missiles as the bombers."
         },
         "TU95": {
             "name": "Tu-95",
-            "description": "Propeller-driven strategic bomber. It launches heavy missiles."
+            "description": "Four propellers make this bomber easy to spot. Its heavy missiles move much faster than it does."
         },
         "TU160": {
             "name": "Tu-160",
-            "description": "Strategic bomber with a long white fuselage. It launches heavy missiles."
+            "description": "This large white bomber stands out at a distance. Attack early while you still have room to dodge its heavy missiles."
         },
         "TU22": {
             "name": "Tu-22M",
-            "description": "Long-range bomber with swept wings. It launches heavy missiles."
+            "description": "A long-range bomber with swept wings. At close range, its heavy missiles leave little time to dodge."
         },
         "FPV": {
             "name": "FPV drone",
-            "description": "A small drone that tracks the dragon, pauses briefly, then lunges in a straight line."
+            "description": "The drone closes in, pauses, then lunges at you. Change altitude sharply as it starts its dash."
         },
         "KA52": {
             "name": "Ka-52 Alligator",
-            "description": "Coaxial attack helicopter. It fires a homing missile after aiming."
+            "description": "The Alligator hovers to aim. Keep moving after launch because its missile follows your turns."
         },
         "MI28": {
             "name": "Mi-28N Night Hunter",
-            "description": "Attack helicopter with a radar dome above the rotor. It flies more slowly than the Ka-52 and fires homing missiles."
+            "description": "Look for the radar dome above the rotor. The Night Hunter takes longer to aim than the Ka-52 and also fires homing missiles."
         },
         "SU47": {
             "name": "Su-47 Berkut",
-            "description": "Experimental jet with forward-swept wings. It launches two standard missiles in quick succession."
+            "description": "Look for forward-swept wings and a pair of missiles. As soon as you dodge the first, watch for the second."
         },
         "SU57": {
             "name": "Su-57",
-            "description": "Fighter with an angular silhouette. Its two-missile volleys come more frequently than the Su-47’s."
+            "description": "Faster than the Su-47, this fighter also fires pairs of missiles more often. Expect little time between volleys."
         },
         "ROCKET": {
             "name": "Helicopter rocket",
-            "description": "The Ka-27, Ka-50, Mi-8 and Mi-24 aim this rocket before launch. It then follows a fixed path."
+            "description": "Once it leaves the helicopter, this rocket flies straight. Change altitude to slip past it."
         },
         "S300_MISSILE": {
             "name": "S-300",
-            "description": "A red reticle flashes on the dragon for each launch."
+            "description": "Launched from the ground. Each red targeting reticle on the dragon warns of a separate incoming missile."
         },
         "S400_MISSILE": {
             "name": "S-400",
-            "description": "First appears over Ufa in DLC mission 3. Cross the zone without firing."
+            "description": "First seen over Ufa in the third mission of Operation Daybreak. Keep moving as it adjusts its course after launch."
         },
         "S500_MISSILE": {
             "name": "S-500",
-            "description": "First appears over Tula in mission 7. In mission 12 the dragon faces more frequent salvos."
+            "description": "The fastest air defense missile makes its debut over Tula in mission 7 of Operation Daybreak. Watch for more frequent volleys in mission 12."
         },
         "HOMING_MISSILE": {
             "name": "Homing missile",
-            "description": "Launched by the Ka-52 and Mi-28N. It follows the dragon briefly, then flies straight."
+            "description": "Fired by the Ka-52 and Mi-28N, this missile tracks you for about three seconds, then flies straight."
         },
         "MISSILE": {
             "name": "Standard jet missile",
-            "description": "Drops briefly after launch. The Su-47 and Su-57 fire two of these per volley."
+            "description": "It drops below the jet before accelerating. If a Su-47 or Su-57 fired it, expect a second missile close behind."
         },
         "MISSILE_2": {
             "name": "Heavy missile",
-            "description": "Launched by the MiG-31 and Tupolev bombers."
+            "description": "Look for a violet trail. This missile accelerates faster than a standard fighter missile, so dodge early."
         },
         "FOOTER": "Swipe to change section",
         "ABOUT_TAB": "The game",

@@ -300,33 +300,46 @@ export class UpgradeScene extends CommonScene {
         const next = (age + 1) * DRAGON_EVOLUTION.levelsPerStage;
         const title = age >= FINAL_FORM ? this._getText('EVOLUTION_FINAL')
             : this._getText('EVOLUTION_NEXT').replace('{level}', next);
-        const label = (text, y, size, color) => {
+        const label = (text, y, size, color, maxHeight = height * 0.15) => {
             const item = this.add.text(0, y, text, { ...this._style.text(size, color), align: 'center' }).setOrigin(0.5);
-            item.setScale(Math.min(1, width / item.width, height * 0.15 / item.height));
+            item.setScale(Math.min(1, width / item.width, maxHeight / item.height));
             root.add(item);
         };
         label(title, height * 0.08, 18, UI.colors.accent);
         const bonus = Math.round((this.model.dragonEvolutionMultiplier - 1) * 100);
         label(this._getText('EVOLUTION_BONUS').replace('{bonus}', bonus)
             .replace('{step}', DRAGON_EVOLUTION.bonusPercentPerStage)
-            .replace('{levels}', DRAGON_EVOLUTION.levelsPerStage), height * 0.23, 16, '#c3d6d2');
+            .replace('{levels}', DRAGON_EVOLUTION.levelsPerStage)
+            .replace(' · ', '\n'), height * 0.28, 20, '#c3d6d2', height * 0.23);
         if (age < FINAL_FORM) {
-            const preview = this.add.sprite(0, height * 0.46, TEXTURE_KEYS.DRAGON_FORMS, 'age' + (age + 1) + '-1');
-            preview.setScale(Math.min(height * 0.36 / preview.height, width / preview.width)).setAlpha(0.72);
+            const preview = this.add.sprite(0, height * 0.535, TEXTURE_KEYS.DRAGON_FORMS, 'age' + (age + 1) + '-1');
+            preview.setScale(Math.min(height * 0.25 / preview.height, width / preview.width)).setAlpha(0.72);
             preview.play({ key: this._previewAnim(age + 1), repeat: -1 });
             root.add(preview);
             const names = uk ? ['Здоров’я', 'Перезаряджання', 'Швидкість', 'Захист']
                 : ['Health', 'Reload', 'Speed', 'Defense'];
-            const deficits = Object.keys(STATS).map((key, i) => {
+            const requirements = Object.keys(STATS).map((key, i) => {
                 const missing = next - this.model.currentUpgradableStats[key];
-                return names[i] + (missing > 0 ? ' +' + missing : ' ✓');
+                const text = missing > 0 ? names[i] + ' +' + missing : names[i];
+                return this.add.text(0, 0, text, this._style.text(17, missing > 0 ? '#c3d6d2' : '#82ed9c'))
+                    .setOrigin(0, 0.5);
             });
-            label(deficits.slice(0, 2).join('   ·   '), height * 0.75, 17, '#c3d6d2');
-            label(deficits.slice(2).join('   ·   '), height * 0.91, 17, '#c3d6d2');
+            for (let i = 0; i < requirements.length; i += 2) {
+                const dot = this.add.text(0, 0, '   ·   ', this._style.text(17, '#91aaa5')).setOrigin(0, 0.5);
+                const row = [requirements[i], dot, requirements[i + 1]];
+                const rowWidth = row.reduce((sum, item) => sum + item.width, 0);
+                const scale = Math.min(1, width / rowWidth, height * 0.15 / Math.max(...row.map(item => item.height)));
+                let x = -rowWidth * scale / 2;
+                for (const item of row) {
+                    item.setScale(scale).setPosition(x, height * (i === 0 ? 0.75 : 0.91));
+                    root.add(item);
+                    x += item.displayWidth;
+                }
+            }
         } else {
             const summary = this._getSkillSummary();
             if (!summary) return;
-            const skills = this.add.text(0, height * 0.59, summary, {
+            const skills = this.add.text(0, height * 0.66, summary, {
                 ...this._style.text(18, '#d4e6df'), align: 'center', lineSpacing: 4,
                 wordWrap: { width },
             }).setOrigin(0.5);

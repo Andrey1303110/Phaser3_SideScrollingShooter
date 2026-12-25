@@ -124,8 +124,10 @@ export const TIMING = Object.freeze({
         GAME_SELECT_DURATION_MS: 140,
     }),
     PAUSE_SCENE: Object.freeze({
-        CREATE_DURATION_MS: 160,
-        CLOSE_DURATION_MS: 100,
+        CREATE_DURATION_MS: 470,
+        CLOSE_DURATION_MS: 320,
+        SLOW_DURATION_MS: 3200,
+        ACCELERATION_MS: 850,
     }),
     PRELOAD_SCENE: Object.freeze({
         ON_LOAD_COMPLETE_DURATION_MS: 400,

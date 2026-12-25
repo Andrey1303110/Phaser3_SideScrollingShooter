@@ -1,6 +1,14 @@
 import { AIR_DEFENSE, ENEMIES, WEAPONS } from '../../constants';
+import { TEXTURE_KEYS } from '../../identifiers';
+import { addEscortRotors } from './BattleEscort';
+import { addBlackHawkRotors } from './AssaultWing';
 
 export const INFO_CATALOGS = {
+    ALLIES: [
+        { id: 'MI2', texture: TEXTURE_KEYS.VIP_HELICOPTER, rotors: addEscortRotors, widthRatio: 0.66, offset: 0.09 },
+        { id: 'F16', texture: TEXTURE_KEYS.ALLIED_F16 },
+        { id: 'BLACK_HAWK', texture: TEXTURE_KEYS.BLACK_HAWK, rotors: addBlackHawkRotors, widthRatio: 0.8, offset: 0.04 },
+    ],
     ENEMIES: [
         ...['KA27', 'KA50', 'MI8', 'MI24'].map((id, index) => ({
             id, texture: ENEMIES.HELICOPTER.texture, frame: String(index + 1),
@@ -11,17 +19,17 @@ export const INFO_CATALOGS = {
         ...['TU95', 'TU160', 'TU22'].map((id, index) => ({
             id, texture: ENEMIES.STRATEGIC_JET.texture, frame: ENEMIES.STRATEGIC_JET.frames[index],
         })),
-        ...['FPV', 'KA52', 'MI28', 'SU47', 'SU57', 'MIG31'].map(id => ({
+        { id: 'FPV', texture: ENEMIES.FPV.texture, frame: ENEMIES.FPV.frame, damage: ENEMIES.FPV.contactDamage },
+        ...['KA52', 'MI28', 'SU47', 'SU57', 'MIG31'].map(id => ({
             id, texture: ENEMIES[id].texture, frame: ENEMIES[id].frame,
-            damage: ENEMIES[id].contactDamage,
         })),
     ],
     MISSILES: ['ROCKET', 'HOMING_MISSILE', 'MISSILE', 'MISSILE_2'].map(id => ({
         id,
         texture: WEAPONS[id].texture,
-        frame: id === 'HOMING_MISSILE' ? 'lit' : undefined,
         damage: WEAPONS[id].damage,
     })).concat([AIR_DEFENSE.campaign, AIR_DEFENSE.dlc, AIR_DEFENSE.s500].map(({ weapon }) => ({
-        id: weapon.texture.toUpperCase(), texture: weapon.texture, frame: 'straight',
+        id: weapon.texture.toUpperCase(), texture: weapon.texture,
+        damage: weapon.damage,
     }))),
 };

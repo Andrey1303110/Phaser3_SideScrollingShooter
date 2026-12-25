@@ -1,3 +1,4 @@
+import { FPS_LIMITS } from './frameRate';
 import { countRewards } from './missionRewards';
 import { daybreak } from './daybreakStore';
 import languageCatalog from '../assets/texts/languages.json';
@@ -116,6 +117,8 @@ export class GameModel {
             this.lang = '';
         }
         this.soundEnabled = StorageService.get(STORAGE_KEYS.SOUND_ENABLED, true, value => value !== 'false');
+        const limit = StorageService.getInteger(STORAGE_KEYS.FPS_LIMIT, 60);
+        this.fpsLimit = FPS_LIMITS.includes(limit) ? limit : 60;
         this.showFPS = StorageService.get(STORAGE_KEYS.SHOW_FPS, false, value => value === 'true');
         this.highGraphics = StorageService.get(STORAGE_KEYS.GRAPHICS_QUALITY, 'high') !== 'standard';
         this.autoFireEnabled = StorageService.get(STORAGE_KEYS.AUTO_FIRE_ENABLED, false, value => value === 'true');
@@ -410,6 +413,11 @@ export class GameModel {
     setSoundEnabled(enabled) {
         this.soundEnabled = enabled;
         StorageService.set(STORAGE_KEYS.SOUND_ENABLED, enabled);
+    }
+
+    setFpsLimit(limit) {
+        this.fpsLimit = limit;
+        StorageService.set(STORAGE_KEYS.FPS_LIMIT, limit);
     }
 
     setShowFPS(enabled) {

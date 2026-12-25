@@ -1,4 +1,5 @@
 import { SPRITES, RENDER_SCALE } from '../viewport';
+import { prepareAircraftMissiles } from '../prefabs/groundMissileArt';
 import { TIMING } from '../timing';
 import { CACHE_KEYS, LIFECYCLE_EVENTS, PLUGIN_KEYS, SOUND_KEYS, TEXTURE_KEYS, resourceKey } from '../identifiers';
 import { ATLAS_FILES, AUDIO_FILES, IMAGE_FILES, PARALLAX_IMAGE_FILES, SCENE_NAMES } from '../constants';
@@ -83,6 +84,7 @@ export class PreloadScene extends CommonScene {
         for (const index of [4, 8, 12, 14]) this.load.image(resourceKey.background(index), SPRITES + 'bg' + index + '.png');
 
         ATLAS_FILES.forEach(name => this.load.atlas(name, SPRITES + `${name}.png`, SPRITES + `${name}.json`));
+        prepareAircraftMissiles(this.textures);
         IMAGE_FILES.filter(name => !this.textures.exists(name)).forEach(name => this.load.image(name, SPRITES + `${name}.png`));
         PARALLAX_IMAGE_FILES.filter(name => !this.textures.exists(name)).forEach(name => this.load.image(name, SPRITES + `${name}.png`));
         this.cache.audio.remove(SOUND_KEYS.BATTLE_CALL);

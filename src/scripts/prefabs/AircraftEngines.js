@@ -85,8 +85,10 @@ export class AircraftEngines extends Phaser.GameObjects.Container {
         });
         const effects = this.scene.effects;
         const emitter = this.emitter;
-        effects.track(emitter);
-        emitter.once('destroy', () => effects.release(emitter));
+        if (effects) {
+            effects.track(emitter);
+            emitter.once('destroy', () => effects.release(emitter));
+        }
         this.add(emitter);
     }
 
