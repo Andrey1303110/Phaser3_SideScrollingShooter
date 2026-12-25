@@ -1,8 +1,9 @@
+import { StorageService } from './StorageService';
 import { installFrameLimit } from './frameRate';
 import { GameModel } from './GameModel';
 import * as Phaser from 'phaser';
 import { desktop } from './platform';
-import initialTexts from '../assets/texts/initial_texts.json';
+import { startupText } from './startupLanguage';
 import languageCatalog from '../assets/texts/languages.json';
 import { BootScene } from './scenes/BootScene';
 import { GameScene } from './scenes/GameScene';
@@ -52,6 +53,16 @@ const config = {
                 return;
             }
             instance.events.once(STARTUP_VIEWPORT_READY, () => {
+                instance.events.on(Phaser.Core.Events.POST_STEP, () => {
+                    if (desktop || suspended || portrait.matches) return;
+                    const battle = instance.scene.getScene(SCENE_NAMES.GAME);
+                    if (battle?.sys.isActive() || battle?.sys.isPaused()) return;
+                    const bounds = gameHost.getBoundingClientRect();
+                    if (bounds.height && bounds.width >= bounds.height) {
+                        const width = renderWidth(bounds.width, bounds.height);
+                        if (instance.scale.gameSize.width !== width) instance.scale.setGameSize(width, renderHeight);
+                    }
+                });
                 const { width, height } = gameHost.getBoundingClientRect();
                 if (height > 0 && width >= height) {
                     instance.scale.setGameSize(renderWidth(width, height), renderHeight);
@@ -83,7 +94,7 @@ const config = {
     scene: [BootScene, DisclaimerScene, SetLanguageScene, PreloadScene, GameTypeSelect, CampaignScene, GameScene, CreditsScene, PauseScene, UpgradeScene, InfoScene, SettingsScene, AchievementsScene, AchievementNotice],
 };
 
-document.title = initialTexts.PageTitle;
+document.title = startupText('PageTitle');
 
 const rotateDeviceText = document.getElementById('rotate-device-text');
 languageCatalog.languages.forEach((language, index) => {
@@ -106,6 +117,14 @@ let windowBlurred = false;
 let androidPaused = false;
 let pausedSounds = [];
 
+window.addEventListener('android-safe-area', event => {
+    for (const side of ['left', 'right', 'top', 'bottom']) {
+        document.documentElement.style.setProperty('--safe-' + side, Math.max(0, event.detail[side] || 0) + 'px');
+    }
+    const battle = game?.scene.getScene(SCENE_NAMES.GAME);
+    if (battle?.sys.isActive() || battle?.sys.isPaused()) battle.controls && battle._layoutBattle();
+});
+
 window.addEventListener('android-lifecycle', event => {
     androidPaused = event.detail;
     updatePageLifecycle();
@@ -120,14 +139,33 @@ function handleBattlePause(event) {
         if (!suspended) pause.resumeBattle();
     } else if (battle?.sys.isActive() || battle?.sys.isPaused()) {
         event.preventDefault();
-        if (!suspended && battle.sys.isActive()) battle.openPause();
+        if (!suspended && battle.sys.isActive()) {
+            if (battle._roundEnding && event.type === 'android-back') battle._leaveResult();
+            else if (!battle._roundEnding) battle.openPause();
+        }
+    } else if (event.type === 'android-back') {
+        const scene = game.scene.getScenes(true).find(item => item.sys.settings.key !== SCENE_NAMES.ACHIEVEMENT_NOTICE);
+        const key = scene?.sys.settings.key;
+        if ([SCENE_NAMES.SETTINGS, SCENE_NAMES.INFO, SCENE_NAMES.ACHIEVEMENTS, SCENE_NAMES.UPGRADE, SCENE_NAMES.CAMPAIGN, SCENE_NAMES.CREDITS].includes(key)) {
+            event.preventDefault();
+            if (scene._hasDialog) {
+                scene._confirmingReset = scene._choosingMovement = scene._fpsWarning = false;
+                scene._render();
+            } else if (scene._modal?.active) {
+                scene._closeModal();
+            } else if (scene._dialogBoxController?.showing) {
+                scene._dialogBoxController.cancel();
+            } else if (key === SCENE_NAMES.CREDITS) {
+                scene.scene.start(SCENE_NAMES.MAIN_MENU);
+            } else scene._onReturnButtonClick();
+        }
     }
 }
 window.addEventListener('android-back', handleBattlePause);
 if (desktop) {
     window.addEventListener('keydown', event => {
         if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
-        if (event.code === 'Escape' || event.code === 'KeyP') handleBattlePause(event);
+        if (['Escape', 'KeyP'].includes(event.code)) handleBattlePause(event);
     });
 }
 
@@ -142,7 +180,7 @@ function releaseHeldInput() {
 function resumeAudioContext() {
     const sound = game?.sound;
     const context = sound?.context;
-    if (!suspended && !sound?.locked && context && (context.state === 'suspended' || context.state === 'interrupted')) {
+    if (!suspended && !sound?.locked && context && ['suspended', 'interrupted'].includes(context.state)) {
         context.resume().catch(() => {});
     }
 }
@@ -194,10 +232,36 @@ function updatePageLifecycle() {
     pausedSounds = [];
     game.input.enabled = true;
     game.resume();
+    if (!desktop) {
+        const battle = game.scene.getScene(SCENE_NAMES.GAME);
+        if (battle?.sys.isActive() && !battle._roundEnding) battle.openPause();
+    }
 }
 
 const fonts = languageCatalog.languages.map(({ id }) => document.fonts.load(`16px ${getFontName(id)}`));
-Promise.allSettled(fonts).then(() => {
+function showStartupMessage(message) {
+    const panel = document.createElement('div');
+    panel.className = 'asset-load-report';
+    panel.textContent = message;
+    document.body.appendChild(panel);
+}
+
+async function startWithSaveAccess() {
+    StorageService.load();
+    if (StorageService.unsupportedSave) {
+        showStartupMessage(startupText('UnsupportedSave'));
+        return;
+    }
+    if (StorageService.needsRecovery) {
+        if (!window.confirm(startupText('DamagedSave'))) {
+            showStartupMessage(startupText('Restart'));
+            return;
+        }
+        StorageService.startNewSave();
+    }
+    if (StorageService.recoveryMessage) window.alert(startupText(StorageService.recoveryMessage));
+    await Promise.allSettled(fonts);
+
     portrait.addEventListener('change', updatePageLifecycle);
     const hostResize = new ResizeObserver(() => {
         updatePageLifecycle();
@@ -245,4 +309,17 @@ Promise.allSettled(fonts).then(() => {
     });
     window.addEventListener('pointerup', resumeAudioContext, true);
     updatePageLifecycle();
-});
+}
+
+if (navigator.locks && !location.href.startsWith('file:///android_asset/')) {
+    navigator.locks.request('imd.save.writer', { ifAvailable: true }, async lock => {
+        if (!lock) {
+            showStartupMessage(startupText('OtherTab'));
+            return;
+        }
+        await startWithSaveAccess();
+        await new Promise(() => {});
+    });
+} else {
+    startWithSaveAccess();
+}

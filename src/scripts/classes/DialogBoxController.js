@@ -60,7 +60,13 @@ export class DialogBoxController {
     /**
      * @param {number|string} level Dialogue identifier from dialogueCatalog.json.
      */
+    cancel() {
+        this._cancelled = true;
+        this._activeDialog?._resolveSkip();
+    }
+
     async flowShow(level) {
+        this._cancelled = false;
         const script = this._scene.cache.json.get(resourceKey.dialogues(level));
         if (!script?.length) {
             return false;
@@ -81,7 +87,9 @@ export class DialogBoxController {
         await this._toggleShowingBg(true);
         try {
             for (const [position, [sceneId, index, dialogData]] of lines.entries()) {
+                if (this._cancelled) break;
                 const dialogBox = new DialogBox(this._scene, dialogData, this._speakers[dialogData.image]);
+                this._activeDialog = dialogBox;
                 try {
                     const finished = await this._playLine(dialogBox, sceneId, index, dialogData);
                     const exit = dialogBox.showExit();
@@ -91,6 +99,7 @@ export class DialogBoxController {
                         await exit;
                     }
                 } finally {
+                    this._activeDialog = null;
                     if (dialogBox.scene) {
                         dialogBox.destroy();
                     }
@@ -99,7 +108,7 @@ export class DialogBoxController {
         } finally {
             await this._toggleShowingBg(false);
         }
-        return true;
+        return !this._cancelled;
     }
 
     async _toggleShowingBg(value) {
@@ -125,6 +134,7 @@ export class DialogBoxController {
 
     async _playLine(dialogBox, levelIndex, index, { image, text }) {
         await dialogBox.showEnter();
+        if (this._cancelled) return false;
         const language = this._scene.model.lang;
         const soundName = resourceKey.voice(levelIndex, index, language);
         const sound = this._scene.sounds[soundName];

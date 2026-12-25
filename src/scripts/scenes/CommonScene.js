@@ -1,4 +1,5 @@
 import { SPRITES, configureCamera, onViewportResize, screenData } from '../viewport';
+import { startupText } from '../startupLanguage';
 import { StorageService } from '../StorageService';
 import { LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
 import { SCENE_NAMES } from '../constants';
@@ -27,8 +28,7 @@ export class CommonScene extends Phaser.Scene {
             const checkSave = () => {
                 StorageService.flush();
                 if (StorageService.dirty && !this._warning?.active) {
-                    const warning = this.model.lang === 'ukr' ? 'Прогрес зберігається лише до закриття гри'
-                        : 'Progress is saved only until you close the game';
+                    const warning = startupText('UnsavedProgress');
                     this._warning = this.add.text(screenData.width / 2, screenData.top + 2, warning,
                         { fontSize: 18, backgroundColor: '#6f2420', padding: { x: 10, y: 4 } })
                         .setOrigin(0.5, 0).setDepth(99999);

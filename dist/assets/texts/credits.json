@@ -1,0 +1,45 @@
+{
+    "title": "INVADERS MUST DIE!",
+    "heading": "END CREDITS",
+    "thanks": "THANK YOU FOR PLAYING",
+    "copyright": "© Andrii Pastushenko",
+    "rights": "All rights reserved.",
+    "entries": [
+        [
+            "Original Concept",
+            "Andrii Pastushenko"
+        ],
+        [
+            "Game Design & Direction",
+            "Andrii Pastushenko"
+        ],
+        [
+            "Programming",
+            "Andrii Pastushenko"
+        ],
+        [
+            "Quality Assurance",
+            "Kateryna Pastushenko\nOlena Pastushenko"
+        ],
+        [
+            "Voiceover",
+            "ElevenLabs"
+        ],
+        [
+            "Visual Design",
+            "ChatGPT"
+        ],
+        [
+            "Game Engine",
+            "Phaser 3"
+        ],
+        [
+            "Web & Mobile Technology",
+            "Webpack\nCapacitor"
+        ],
+        [
+            "Special Thanks",
+            "Everyone who played and shared feedback"
+        ]
+    ]
+}

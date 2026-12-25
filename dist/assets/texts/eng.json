@@ -1,13 +1,37 @@
 {
     "DialogueSpeakers": {
-        "falcon": ["Falcon", "F-16 flight lead"],
-        "breeze": ["Breeze", "F-16 wingman"],
-        "president": ["Nazar Haivoron", "Head of State"],
-        "chief_commander": ["Ostap Vernyhora", "Commander-in-Chief of the Armed Forces of Ukraine"],
-        "commander": ["Andrii Bondarenko", "Squadron Commander"],
-        "skobeeva": ["Olha Skobtsova", "TV Presenter"],
-        "daryna": ["Daryna Solovii", "Communications Operator"],
-        "marta": ["Marta Vilkhova", "Engineering Team"]
+        "falcon": [
+            "Falcon",
+            "F-16 flight lead"
+        ],
+        "breeze": [
+            "Breeze",
+            "F-16 wingman"
+        ],
+        "president": [
+            "Nazar Haivoron",
+            "Head of State"
+        ],
+        "chief_commander": [
+            "Ostap Vernyhora",
+            "Commander-in-Chief of the Armed Forces of Ukraine"
+        ],
+        "commander": [
+            "Andrii Bondarenko",
+            "Squadron Commander"
+        ],
+        "skobeeva": [
+            "Olha Skobtsova",
+            "TV Presenter"
+        ],
+        "daryna": [
+            "Daryna Solovii",
+            "Communications Operator"
+        ],
+        "marta": [
+            "Marta Vilkhova",
+            "Engineering Team"
+        ]
     },
     "Developer": {
         "title": "Developer tools",
@@ -58,7 +82,8 @@
             "dlc": "DLC",
             "endless": "Survival",
             "workshop": "Workshop",
-            "intercepts": "Intercepts"
+            "intercepts": "Intercepts",
+            "airDefense": "Air defense"
         },
         "conditions": {
             "chooseBranch": "Choose the {branch} branch",
@@ -69,12 +94,13 @@
             "mission": "Clear mission {n} · {city}",
             "voicesMission": "Clear DLC mission {n}",
             "aircraft": "Shoot down {n} aircraft in Survival",
-            "branch": "Unlock all three abilities in one branch",
+            "branch": "Unlock three base abilities in one branch",
             "oneSkill": "Raise one stat to level {n}",
             "allSkills": "Raise all four stats to level {n}",
             "rocket": "Intercept {n} helicopter rockets",
             "missile": "Intercept {n} fighter missiles",
-            "missile_2": "Intercept {n} strategic aircraft missiles"
+            "missile_2": "Intercept {n} strategic aircraft missiles",
+            "airDefense": "Intercept {n} air defense missiles"
         },
         "finale": "Complete all 15 campaign missions",
         "voicesFinale": "Complete all 15 DLC missions",
@@ -135,7 +161,13 @@
             "missile_2_20": "Violet Hour",
             "missile_2_50": "Purple Raincheck",
             "missile_2_100": "Strategy Shredder",
-            "missile_2_500": "Grand Plan, Meet Dragon"
+            "missile_2_500": "Grand Plan, Meet Dragon",
+            "airDefense_10": "First Barrier",
+            "airDefense_25": "Sky Shield",
+            "airDefense_50": "Untouchable",
+            "airDefense_100": "Air Defense Hunter",
+            "airDefense_200": "Sky Master",
+            "airDefense_350": "Battery Nightmare"
         },
         "claim": "Claim reward",
         "claimed": "Reward claimed"
@@ -153,7 +185,20 @@
         "GRAPHICS_HIGH": "1080p",
         "AUTO_FIRE": "Auto-fire",
         "MOVEMENT_CONTROL": "Movement controls",
-        "PC_BINDINGS": [["Move", "WASD or arrow keys"], ["Fire", "Space or left mouse button"], ["Pause / resume", "Esc or P"]],
+        "PC_BINDINGS": [
+            [
+                "Move",
+                "WASD or arrow keys"
+            ],
+            [
+                "Fire",
+                "Space or left mouse button"
+            ],
+            [
+                "Pause / resume",
+                "Esc or P"
+            ]
+        ],
         "MOVEMENT_FIXED": "Fixed joystick",
         "MOVEMENT_FLOATING": "Floating joystick",
         "MOVEMENT_ARROWS": "Arrows",
@@ -168,7 +213,14 @@
         "CONFIRM_TITLE": "Reset all progress?",
         "CONFIRM_BODY": "Missions, experience, crystals, upgrades, achievements and records will be reset. This cannot be undone. Your settings will stay.",
         "CANCEL": "Cancel",
-        "RESET_DONE": "Progress reset"
+        "RESET_DONE": "Progress reset",
+        "NOT_SAVED": "Not saved",
+        "EFFECTS": {
+            "shake": "Shake",
+            "vibration": "Vibration",
+            "damageFx": "Damage FX"
+        },
+        "OK": "OK"
     },
     "Pause": {
         "BONUS": "Bonus crystals",
@@ -315,10 +367,14 @@
         "CONTROLS_BODY": "In Settings, choose a fixed joystick, floating joystick, or arrows. The floating joystick appears where you touch the left half of the screen. Drag from that spot to move. Hold the right button to fire while moving.\n\nEnable auto-fire to shoot after every reload. You can adjust the opacity of the movement controls and fire button separately. Play in landscape orientation.\n\nTap the pause icon to pause, resume, restart or leave a level. In dialogue, the arrow button skips the current line.",
         "MODES_TAB": "Modes",
         "MODES_TITLE": "Campaign or endless survival",
-        "MODES_BODY": "Campaign: survive waves across {levels} locations. Completing a mission unlocks the next one; completed missions can be replayed.\n\nSurvival: an endless stream of enemies. Stay alive and beat your high score. Purchased upgrades and the skills unlocked in your chosen campaign branch carry over. Once Operation Daybreak unlocks, survival includes maps and enemies from both campaigns.\n\nFire destroys aircraft and intercepts missiles. Missiles drain health; colliding with an aircraft is fatal. A new attempt starts at full health.",
+        "MODES_BODY": "Campaign: survive waves across {levels} locations. Completing a mission unlocks the next one; completed missions can be replayed.\n\nSurvival: an endless stream of enemies. Stay alive and beat your high score. Purchased upgrades and the skills unlocked in your chosen campaign branch carry over. Once Operation Daybreak unlocks, survival includes maps and enemies from both campaigns.\n\nFire destroys aircraft and intercepts missiles. Missiles drain health; collisions deal heavy damage depending on the aircraft, your health and defense. A new attempt starts at full health.",
         "UPGRADES_TAB": "Progress",
         "UPGRADES_TITLE": "Turn points into upgrades",
-        "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In the campaign, points also grant experience: each new player level gives one crystal. Earn three more per campaign mission by winning and completing two mission objectives. Check both goals on pause. Each requires a win and can be completed on a separate attempt. Each reward can be earned once.\n\nSpend crystals in Upgrades to increase health, fireball speed or dragon defense, or to shorten reload time. Each upgrade changes its stat by {percent}%. The dragon starts by taking 100% of incoming damage. The first defense upgrade lowers that to 98%. Your dragon matures as you upgrade all four stats and takes its final form after 29 upgrades to each stat.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save."
+        "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In every game mode, points also grant experience: each new player level gives one crystal. Earn three more per campaign mission by winning and completing two mission objectives. Check both goals on pause. Each requires a win and can be completed on a separate attempt. Each reward can be earned once.\n\nSpend crystals in Upgrades to increase health, fireball speed or dragon defense, or to shorten reload time. Each upgrade changes its stat by {percent}%. The dragon starts by taking 100% of incoming damage. The first defense upgrade lowers that to 98%. Your dragon matures as you upgrade all four stats and takes its final form after 29 upgrades to each stat.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save.",
+        "PC_FOOTER": "Use arrow keys to change section",
+        "DAMAGE_NOTE": "Actual damage depends on mission conditions and shield.",
+        "BASE_DAMAGE": "Base damage: {base} HP · With your defense: {adjusted} HP",
+        "COLLISION_DAMAGE": "Collision · {damage}"
     },
     "Campaign": {
         "TOTAL_CASUALTIES_DRONES": "Drones:",
@@ -369,7 +425,8 @@
         "LEVEL_14_NAME": "Luhansk",
         "LEVEL_15_NAME": "Sevastopol Balaklava",
         "INTRO_BRIEFING": "Introduction",
-        "BEST_KILLS": "Best: {count}/{total} aircraft downed"
+        "BEST_KILLS": "Best: {count}/{total} aircraft downed",
+        "UPGRADE_BUTTON": "Upgrades"
     },
     "GameScene": {
         "RESULT_SCORE_LABEL": "Score",
@@ -419,10 +476,18 @@
         "TITLE": "Upgrades",
         "HEALTH_TITLE": "Health",
         "RELOAD_TITLE": "Reload time (milliseconds)",
-        "VELOCITY_TITLE": "Speed (m/s)",
+        "VELOCITY_TITLE": "Fireball speed (m/s)",
         "DEFENSE_TITLE": "Damage taken",
         "LEVEL_TEXT": "Level",
-        "BOTTOM_DESCRIPTION": "Each upgrade improves its stat by {percent}%"
+        "BOTTOM_DESCRIPTION": "Each upgrade improves its stat by {percent}%",
+        "F16_AVAILABILITY": "Campaign {first}–{last} · Survival 5+",
+        "F16_BUY_FROM": "Buy from mission {purchase}",
+        "EVOLUTION_STATS": [
+            "Health",
+            "Reload",
+            "Speed",
+            "Defense"
+        ]
     },
     "Skills": {
         "HEAL_PREVIEW": "+5%",
@@ -566,5 +631,16 @@
         "EPISODE_TITLE": "{city} · {title}",
         "COMPLETE": "Operation complete · raid disrupted",
         "REPLAY_FINALE": "Homecoming"
+    },
+    "Tutorial": {
+        "move": "Move with the left controls",
+        "fire": "Tap the fire button",
+        "firstEnemy": "Destroy the first helicopter",
+        "goals": "Keep 50% health and down all 5 helicopters",
+        "desktopMove": "Move with WASD or the arrow keys",
+        "desktopFire": "Fire with Space or the left mouse button",
+        "autoFire": "Auto-fire is on. Aim and dodge.",
+        "floatingMove": "Touch the left side and drag",
+        "skip": "Skip"
     }
 }

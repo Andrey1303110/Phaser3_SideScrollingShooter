@@ -1,0 +1,38 @@
+{
+    "eng": {
+        "hp": "Keep ≥{n}% health",
+        "HELICOPTER": "Destroy {n} helicopters",
+        "JET": "Destroy {n} fighters",
+        "STRATEGIC_JET": "Destroy {n} strategic jets",
+        "intercepts": "Intercept {n} missiles",
+        "perfect": "Take no damage",
+        "kills": "Down {n} of {total}",
+        "survive": "Survive 2 missile hits or take no damage",
+        "avoid": "Avoid collisions",
+        "all": "Down all {total} aircraft",
+        "contact": "Survive a collision or take no damage",
+        "limit": "Take at most {n} missile hits",
+        "allJets": "Down every fighter",
+        "ground": "Intercept 5 ground-launched missiles",
+        "percent": "Down ≥95% of aircraft",
+        "final": "Intercept 50 missiles and keep ≥50% health"
+    },
+    "ukr": {
+        "hp": "Зберегти ≥{n}% здоров’я",
+        "HELICOPTER": "Знищити гелікоптери · {n}",
+        "JET": "Знищити винищувачі · {n}",
+        "STRATEGIC_JET": "Знищити стратегічні літаки · {n}",
+        "intercepts": "Перехопити ракети · {n}",
+        "perfect": "Не зазнати шкоди",
+        "kills": "Збити {n} з {total}",
+        "survive": "Витримати 2 влучання ракет або не зазнати шкоди",
+        "avoid": "Уникнути зіткнень",
+        "all": "Збити всю авіацію · {total}",
+        "contact": "Пережити зіткнення або не зазнати шкоди",
+        "limit": "Влучання ракет · не більше {n}",
+        "allJets": "Збити всі винищувачі",
+        "ground": "Перехопити 5 ракет із землі",
+        "percent": "Збити ≥95% авіації",
+        "final": "Перехопити 50 ракет і зберегти ≥50% здоров’я"
+    }
+}

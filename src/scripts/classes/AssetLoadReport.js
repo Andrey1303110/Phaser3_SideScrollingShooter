@@ -1,22 +1,6 @@
+import { startupLanguage, startupText } from '../startupLanguage';
 import { RENDER_SCALE, restartStandard } from '../viewport';
 import { getFontName } from '../Utils';
-
-const WORDS = {
-    eng: {
-        title: 'Some game files could not be loaded',
-        required: 'Retry loading before continuing.',
-        optional: 'Continue without the unavailable files or retry loading.',
-        retry: 'Retry',
-        proceed: 'Continue',
-    },
-    ukr: {
-        title: 'Не вдалося завантажити файли гри',
-        required: 'Повтори завантаження, щоб продовжити.',
-        optional: 'Можна продовжити без відсутніх матеріалів або повторити завантаження.',
-        retry: 'Повторити',
-        proceed: 'Продовжити',
-    },
-};
 
 export class AssetLoadReport {
     constructor(scene) {
@@ -51,8 +35,8 @@ export class AssetLoadReport {
             return false;
         }
 
-        const language = WORDS[this.scene.model.lang] ? this.scene.model.lang : 'ukr';
-        const words = WORDS[language];
+        const language = startupLanguage();
+        const words = startupText('AssetLoad');
         const canContinue = proceed && [...paths].every(isOptional);
         const template = document.getElementById('asset-load-report');
         const dialog = this.dialog = template.content.firstElementChild.cloneNode(true);

@@ -1,25 +1,13 @@
+import credits from '../../assets/texts/credits.json';
 import { configureCamera, onViewportResize, screenData } from '../viewport';
 import { SCENE_NAMES } from '../constants';
 import { LANGUAGES } from '../identifiers';
 import { uiText } from '../ui';
 
-const CREATOR = 'Andrii Pastushenko';
 const GOLD = '#ecc786';
 const IVORY = '#f3eee4';
 const SCROLL_SPEED = 52;
 const FINAL_CARD_HOLD_MS = 2600;
-
-const CREDITS = [
-    ['Original Concept', CREATOR],
-    ['Game Design & Direction', CREATOR],
-    ['Programming', CREATOR],
-    ['Quality Assurance', 'Kateryna Pastushenko\nOlena Pastushenko'],
-    ['Voiceover', 'ElevenLabs'],
-    ['Visual Design', 'ChatGPT'],
-    ['Game Engine', 'Phaser 3'],
-    ['Web & Mobile Technology', 'Webpack\nCapacitor'],
-    ['Special Thanks', 'Everyone who played and shared feedback'],
-];
 
 export class CreditsScene extends Phaser.Scene {
     constructor() {
@@ -44,12 +32,12 @@ export class CreditsScene extends Phaser.Scene {
             nextY += line.height;
         };
 
-        addLine('INVADERS MUST DIE!', 56, IVORY, 2);
+        addLine(credits.title, 56, IVORY, 2);
         nextY += 14;
-        addLine('END CREDITS', 20, GOLD, 5);
+        addLine(credits.heading, 20, GOLD, 5);
         nextY += 78;
 
-        for (const [role, name] of CREDITS) {
+        for (const [role, name] of credits.entries) {
             addLine(role.toUpperCase(), 18, GOLD, 3);
             nextY += 9;
             addLine(name, 29, IVORY);
@@ -58,11 +46,11 @@ export class CreditsScene extends Phaser.Scene {
 
         nextY += 40;
         const finalCardTop = nextY;
-        addLine('THANK YOU FOR PLAYING', 33, GOLD, 2);
+        addLine(credits.thanks, 33, GOLD, 2);
         nextY += 24;
-        addLine(`© ${CREATOR}`, 23, IVORY);
+        addLine(credits.copyright, 23, IVORY);
         nextY += 8;
-        addLine('All rights reserved.', 21, IVORY);
+        addLine(credits.rights, 21, IVORY);
         const finalCardCenter = (finalCardTop + nextY) / 2;
 
         const rollWidth = Math.max(...roll.list.map(line => line.width));

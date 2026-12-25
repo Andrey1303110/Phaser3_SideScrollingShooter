@@ -64,7 +64,7 @@ export class BattleSkills {
                 callback: () => {
                     if (this.canFire() && this.player.active) {
                         this._storm = this.scene.add.graphics().setDepth(DEPTH_LAYERS.UI - 0.1);
-                        this._stormStart = this.scene.time.now;
+                        this._stormElapsed = 0;
                     }
                 },
             });
@@ -100,10 +100,10 @@ export class BattleSkills {
         this._beam = this._storm = null;
     }
 
-    update() {
+    update(delta = 0) {
         this._shield?.setPosition(this.player.x, this.player.y);
         if (this._storm) {
-            const progress = (this.scene.time.now - this._stormStart) / SKILLS.activeDurationMs;
+            const progress = (this._stormElapsed += delta) / SKILLS.activeDurationMs;
             if (progress >= 1 || !this.player.active) {
                 this._storm.destroy();
                 this._storm = null;
@@ -111,7 +111,7 @@ export class BattleSkills {
                 this.hitWithStorm(this._storm, progress);
             }
         }
-        if (this._beam) this._updateBeam();
+        if (this._beam) this._updateBeam(delta);
         if (!this._skillHud) {
             return;
         }
@@ -174,14 +174,14 @@ export class BattleSkills {
         }
         if (dragonMouth(this.player).x >= battleBounds.right) return false;
         this._beam = createSkillBeam(this.scene).setDepth(this.player.depth - 0.1);
-        this._beamStart = this.scene.time.now;
+        this._beamElapsed = 0;
         this.scene.sound.play(SOUND_KEYS.DRAGON_FIRE_BEAM, { volume: 0.52 });
         this._updateBeam();
         return true;
     }
 
-    _updateBeam() {
-        const progress = (this.scene.time.now - this._beamStart) / SKILLS.activeDurationMs;
+    _updateBeam(delta = 0) {
+        const progress = (this._beamElapsed += delta) / SKILLS.activeDurationMs;
         if (progress >= 1 || !this.player.active) {
             this._beam.destroy();
             this._beam = null;

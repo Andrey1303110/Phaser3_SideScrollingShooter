@@ -1,3 +1,4 @@
+import { SOUND_KEYS } from '../../identifiers';
 import { DEPTH_LAYERS, SCENE_NAMES } from '../../constants';
 import { TIMING } from '../../timing';
 import { getSceneTexts } from '../../Utils';
@@ -9,17 +10,17 @@ export function rewardRows(scene, parent, index, x, y, width, added = 0, stats) 
     const { model } = scene;
     const words = getSceneTexts(scene, SCENE_NAMES.GAME);
     const mask = model.missionMask(index);
-    const rows = [words.RESULT_WIN_GOAL];
+    const rows = [words.RESULT_WIN_GOAL + (stats ? (scene._resultWon ? ' · ✓' : ' · ×') : '')];
     for (const goal of missionGoals(index, model.lang, stats)) {
         const progress = goal.actual === undefined
             ? goal.progress : words.RESULT_GOAL_ACTUAL.replace('{n}', goal.actual);
-        rows.push(stats && !['✓', '×'].includes(progress) ? goal.text + '   ·   ' + progress : goal.text);
+        rows.push(stats && progress !== undefined ? goal.text + '   ·   ' + progress : goal.text);
     }
     let offset = 0;
     rows.forEach((text, i) => {
         const bit = 1 << i;
         const earned = mask & bit;
-        const prefix = added & bit ? '+1  ' : '';
+        const prefix = added & bit ? '+1  ' : stats && earned ? '✓  ' : '';
         const label = scene.add.text(x + 36, y + offset, prefix + text, {
             ...uiText(21, earned ? '#ffe6ac' : '#c2cfce'), wordWrap: { width: width - 42 },
         });
@@ -32,11 +33,14 @@ export function rewardRows(scene, parent, index, x, y, width, added = 0, stats) 
             label.setAlpha(0);
             const delay = TIMING.MISSION_RESULT.REWARDS_START_MS + TIMING.MISSION_RESULT.REWARDS_STAGGER_MS * i;
             scene.tweens.add({
-                targets: [gem, label], alpha: { to: target => target === gem && !earned ? 0.5 : 1 },
+                targets: label, alpha: 1,
                 duration: TIMING.MISSION_RESULT.REWARD_FADE_MS, delay, ease: 'Sine.Out',
             });
+            scene.tweens.add({ targets: gem, alpha: earned ? 1 : 0.5, delay,
+                duration: TIMING.MISSION_RESULT.REWARD_FADE_MS });
             if (added & bit) scene.tweens.add({ targets: gem, scale: { from: 0, to: gem.scale },
-                duration: TIMING.MISSION_RESULT.CRYSTAL_POP_MS, delay, ease: 'Back.Out' });
+                duration: TIMING.MISSION_RESULT.CRYSTAL_POP_MS, delay, ease: 'Back.Out',
+                onStart: () => { if (model.soundEnabled) scene.sound.play(SOUND_KEYS.UPGRADE, { volume: 0.18 }); } });
         }
         parent.add([gem, label]);
         offset += h + 4;
@@ -61,19 +65,19 @@ export function resultSummary(scene) {
     const metric = percent ? words.RESULT_HEALTH_LABEL : words.RESULT_SCORE_LABEL;
     const record = info.isUnlim ? model.unlimHiScores : info.isDlc
         ? model.voices.bestScore(info.index) : model.getLevelHiScore(info.index);
-    const suffix = percent ? '%' : '';
+    const format = value => percent ? (value > 0 && value < 1 ? '<1%' : Math.floor(value) + '%') : String(value);
     const best = record > stats.previous ? words.RESULT_NEW_BEST_LABEL : words.RESULT_BEST_LABEL;
-    line(0, metric + '  ' + (percent && !won ? '—' : score + suffix) + '     ' + best + '  ' + record + suffix, '#ffdc96', 29);
+    line(0, metric + '  ' + (percent && !won ? '—' : format(score)) + '     ' + best + '  ' + (percent && !record ? '—' : format(record)), '#ffdc96', 29);
     const levels = model.currentLevelPlayer - stats.level;
     const xp = model.campaignExperience - stats.xp;
     const gems = model.money - stats.balance;
     const missionGems = countRewards(stats.added);
     const amount = '+' + gems + (levels && missionGems ? ' ' + words.RESULT_MISSION_GEMS.replace('{n}', missionGems) : '');
-    line(43, '+' + xp + ' XP   ·   ' + words.RESULT_CRYSTALS_LABEL + ' ' + amount
+    line(43, '+' + xp + ' ' + words.EXPERIENCE_UNIT + '   ·   ' + words.RESULT_CRYSTALS_LABEL + ' ' + amount
         + (levels ? '   ·   ' + words.RESULT_LEVEL_LABEL + ' ' + model.currentLevelPlayer : ''), '#a3efc9');
     if (!percent) line(81, words.RESULT_DOWNED_LABEL + ' ' + stats.kills
         + (info.isUnlim || info.escort ? '' : '/' + info.enemies) + '   ·   ' + words.RESULT_HP_LABEL + ' '
-        + Math.floor(stats.hp * 100) + '%', '#d4e4ea');
+        + (stats.hp > 0 && stats.hp < 0.01 ? '<1%' : Math.floor(stats.hp * 100) + '%'), '#d4e4ea');
     if (scene.isCampaign) rewardRows(scene, root, info.index, -290, 110, 580, stats.added, stats);
     return root;
 }

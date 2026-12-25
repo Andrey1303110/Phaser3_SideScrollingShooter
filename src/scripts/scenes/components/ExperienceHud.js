@@ -1,3 +1,4 @@
+import { safeInsets } from '../../viewport';
 import { DEPTH_LAYERS } from '../../constants';
 import { LIFECYCLE_EVENTS } from '../../identifiers';
 import { screenData } from '../../Utils';
@@ -71,7 +72,7 @@ export class ExperienceHud {
         this.trackLeft = -half + 62;
         this.trackWidth = half - 14 - this.trackLeft;
         this.badgeX = -half + 31;
-        this.root.setPosition(screenData.width / 2, screenData.top + 9)
+        this.root.setPosition(screenData.width / 2, screenData.top + 9 + safeInsets(this.scene).top)
             .setScale(Math.min(1.28, (screenData.width - 220) / WIDTH));
         this.title.setPosition(this.trackLeft, 15);
         this.counter.setPosition(half - 14, 15);

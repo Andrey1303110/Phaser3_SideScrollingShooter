@@ -1,8 +1,9 @@
+import { startupLanguage, startupText } from '../startupLanguage';
 import { bindContinueKeys, requestGameFullscreen } from './components/startupInput';
 import { desktop } from '../platform';
 import { SPRITES, onViewportResize, resizeOverlay } from '../viewport';
 import { TIMING } from '../timing';
-import { CACHE_KEYS, INPUT_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
+import { INPUT_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
 import { screenData, tweenPromise } from '../Utils';
 import { SCENE_NAMES } from '../constants';
 import { uiText } from '../ui';
@@ -41,14 +42,13 @@ export class BootScene extends CommonScene {
 
         this.load.audio(SOUND_KEYS.CLICK, `./assets/sounds/click.mp3`);
 
-        this.load.json(CACHE_KEYS.INITIAL_TEXTS, `./assets/texts/initial_texts.json`);
     }
 
     _createLogoAnimation() {
         const logo = this.add.image(0, 0, TEXTURE_KEYS.BOOT_SCENE_BG).setAlpha(0);
-        const { PageTitle } = this.cache.json.get(CACHE_KEYS.INITIAL_TEXTS);
-        const title = this.add.text(0, 0, PageTitle, {
-            ...uiText(78, '#fff1d5', 'eng'),
+        const titleText = startupText('PageTitle');
+        const title = this.add.text(0, 0, titleText, {
+            ...uiText(78, '#fff1d5', startupLanguage()),
             stroke: '#26140e',
             strokeThickness: 8,
             shadow: { offsetY: 5, color: '#190d0b', blur: 10, stroke: true, fill: true },
@@ -74,10 +74,10 @@ export class BootScene extends CommonScene {
 
     async _createPressLabel() {
         const textStyle = {
-            ...uiText(44, undefined, 'eng'), align: 'center', wordWrap: { width: screenData.width * 0.85 },
+            ...uiText(44, undefined, startupLanguage()), align: 'center', wordWrap: { width: screenData.width * 0.85 },
         };
         
-        const text = this.scene.scene.cache.json.get(CACHE_KEYS.INITIAL_TEXTS)[desktop ? 'DesktopPress' : 'Press'];
+        const text = startupText(desktop ? 'DesktopPress' : 'Press');
         const label = this.add.text(0, 0, text, textStyle).setOrigin(0.5, 1).setAlpha(0);
         const clickArea = this.add.rectangle();
         const layout = () => {

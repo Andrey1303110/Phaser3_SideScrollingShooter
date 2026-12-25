@@ -1,3 +1,5 @@
+import languageCatalog from '../../assets/texts/languages.json';
+import { safeInsets } from '../viewport';
 import { AssaultWing } from './components/AssaultWing';
 import { AssaultCamera } from './components/AssaultCamera';
 import { BattleEffects } from './components/BattleEffects';
@@ -73,7 +75,6 @@ export class GameScene extends CommonScene {
         this._experienceHud = null;
         this._roundEnding = false;
         this.debugFPSText = null;
-        this._offerBranch = false;
     }
 
     preload() {
@@ -169,8 +170,8 @@ export class GameScene extends CommonScene {
             hitWithStorm: (graphics, progress) => this._applyStormDamage(graphics, progress),
         });
         this._createExperienceHud();
-        this._createFPSDebugText();
-        this._layoutBottomHud();
+        if (this.model.showFPS) this._createFPSDebugText();
+        this._layoutBattle();
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, onViewportResize(this, () => this._layoutBattle()));
 
         if (!this._escort && !this._airDefenseRun) {
@@ -194,7 +195,7 @@ export class GameScene extends CommonScene {
         this._player.shooting();
         this._updateHealthBarPosition();
         this._updateGroundMissileTargetMarks(delta);
-        this.skills.update();
+        this.skills.update(delta);
         this._f16Support?.update(time, delta);
         if (this._escort) {
             const seconds = this._escort.secondsLeft;
@@ -241,10 +242,12 @@ export class GameScene extends CommonScene {
         this._airDefenseRun?.layout();
         this.controls.layout();
         this.tutorial?.layout();
-        this._pauseButton.root.setPosition(screenData.left + 55, screenData.top + 55);
-        this.scoreText.setX(right - 20);
+        const inset = safeInsets(this);
+        this._pauseButton.root.setPosition(screenData.left + 55 + inset.left, screenData.top + 55 + inset.top);
+        this.scoreText.setPosition(right - 20 - inset.right, screenData.top + 16 + inset.top);
         this._layoutRemaining();
         this._layoutBottomHud();
+        this._experienceHud?.layout();
         this.debugFPSText?.setX(width / 2);
         if (this._blackBG) {
             resizeOverlay(this._blackBG);
@@ -305,16 +308,13 @@ export class GameScene extends CommonScene {
         if (record) {
             const centerWidth = width - 2 * (JOYSTICK_RADIUS * 2 + JOYSTICK_GAP + 10);
             const scale = Math.min(1, centerWidth / record.width);
-            record.setScale(scale).setPosition(width / 2, bottom - 12 - record.height * scale);
+            record.setScale(scale).setPosition(width / 2, bottom - 12 - safeInsets(this).bottom - record.height * scale);
         }
         const panelTop = record?.y ?? this._remainingLabel.y - REMAINING_PANEL_HEIGHT / 2;
         this.skills.layout(panelTop - 8);
     }
 
     _createFPSDebugText() {
-        if (!this.model.showFPS) {
-            return;
-        }
         this.debugFPSText = this.add.text(screenData.width / 2, screenData.top + 73, '', {
             ...uiText(UI.type.caption), backgroundColor: '#203a38',
             padding: { x: 8, y: 4 },
@@ -548,6 +548,10 @@ export class GameScene extends CommonScene {
                 });
             }
             this._onPlayerHit(source, target);
+            if (aircraft && source.active && !this._roundEnding) {
+                this.skills.recordKill(target, true);
+                if (this.isCampaign) notifyGoal(this);
+            }
         } else {
             this._onProjectileHit(source, target);
         }
@@ -561,7 +565,7 @@ export class GameScene extends CommonScene {
     }
 
     _onProjectileHit(projectile, target) {
-        const allied = this.info.assault && this._f16Support.fires.contains(projectile);
+        const allied = Boolean(this._f16Support?.fires.contains(projectile));
         if (!allied && this.skills.fireTier >= 2) {
             playSkillPulse(this, 'impact', target.x, target.y, target.displayWidth * 0.75, SKILLS.impactFadeMs, DEPTH_LAYERS.DEFAULT);
         }
@@ -578,7 +582,7 @@ export class GameScene extends CommonScene {
     _scoreHit(target, playerKill) {
         const aircraft = this._enemies.contains(target);
         const texture = target.interceptTexture ?? target.texture.key;
-        this.model.achievements.recordHit(texture, aircraft, this.info.isUnlim);
+        this.model.achievements.recordHit(target.groundFlight ? 'airDefense' : texture, aircraft, this.info.isUnlim);
         const difficultyLevel = this.info.difficultyLevel ?? this._currentLevelScene;
         const reward = Number((target.reward * Math.pow(LEVEL_SCORE_MULTIPLIER, difficultyLevel - 1)).toFixed(0));
         this._currentScore += reward;
@@ -597,7 +601,9 @@ export class GameScene extends CommonScene {
     _recordMissionHit(target, aircraft, texture) {
         if (aircraft) {
             this._aircraftShotDown++;
-            if (!this.info.isDlc) {
+            if (this.info.isDlc) {
+                this.model.voices.recordKills(this.info.index, this._aircraftShotDown);
+            } else {
                 this.model.recordMissionKills(this._currentLevelScene, this._aircraftShotDown);
             }
         }
@@ -652,7 +658,7 @@ export class GameScene extends CommonScene {
             return;
         }
         const x = screenData.width / 2;
-        const y = screenData.bottom - 37;
+        const y = screenData.bottom - 37 - safeInsets(this).bottom;
         const width = this._remainingLabel.width + 34;
         this._remainingLabel.setPosition(x, y);
         paintHudFrame(this._remainingFrame.clear(), x - width / 2, y - REMAINING_PANEL_HEIGHT / 2,
@@ -670,6 +676,8 @@ export class GameScene extends CommonScene {
 
     _onPlayerHit(source, target, damageMultiplier = 1) {
         const aircraft = this._enemies.contains(target);
+        if (aircraft) this.stats.collisions++;
+        else this.stats.hits++;
         if (this.skills.blockHit()) {
             if (aircraft && this.isCampaign) notifyGoal(this);
             damageFeedback(this, 0);
@@ -681,15 +689,13 @@ export class GameScene extends CommonScene {
         const damage = damageMultiplier * (this.info.assault ? ASSAULT.damageScale : 1) * (run
             ? Phaser.Math.Clamp(baseDamage, maxHealth * run.minDamageFraction, maxHealth * run.maxDamageFraction) : baseDamage);
         this.stats.damage += damage;
-        if (aircraft) this.stats.collisions++;
-        else this.stats.hits++;
         this._player.currentHealth -= damage;
         if (this.isCampaign && this.player.currentHealth > 0) notifyGoal(this);
         if (this._player.currentHealth > 0) {
             this.sound.play(SOUND_KEYS.DRAGON_HURT, { volume: 0.54 });
         }
 
-        damageFeedback(this, damage / maxHealth);
+        damageFeedback(this, damage / maxHealth, aircraft);
         this._healthBar.updateHealthBar();
 
         if (this._player.currentHealth <= 0) {
@@ -948,17 +954,17 @@ export class GameScene extends CommonScene {
         }
         label.text = this._getText(TEXT_KEYS.FINAL_TEXT_WIN);
 
+        this.model.achievements.recordVictory(this._player.currentHealth, this._player.maxHealth);
         if (this.info.isDlc) {
             if (this._escort) {
                 label.text = this._getText('ESCORT_WIN');
             } else if (this._airDefenseRun) {
                 label.text = this._getText('AIR_DEFENSE_WIN');
-                this._currentScore = Math.ceil(this.player.currentHealth / this.player.maxHealth * 100);
+                this._currentScore = Phaser.Math.Clamp(this.player.currentHealth / this.player.maxHealth * 100, 0, 100);
             }
             this.stats.added = this.model.finishVoices(this.info.index, this._currentScore, this._aircraftShotDown);
             return;
         }
-        this.model.achievements.recordVictory(this._player.currentHealth, this._player.maxHealth);
         if (this.model.getLevelHiScore(this._currentLevelScene) < this._currentScore) {
             const hiScores = this.model.hiScores.split(LEVEL_HI_SCORES_SEPARATOR);
             hiScores[this._currentLevelScene - 1] = this._currentScore;
@@ -967,7 +973,7 @@ export class GameScene extends CommonScene {
 
         if (this.model.currentLevelScene <= this._currentLevelScene) {
             this.model.increaseSceneLevel();
-            this._offerBranch = this._currentLevelScene === CAMPAIGN_SKILL_MISSIONS[0] && this.model.canChooseCampaignSkillBranch;
+            if (this._currentLevelScene === CAMPAIGN_SKILL_MISSIONS[0] && this.model.canChooseCampaignSkillBranch) StorageService.set('branchOffer', true);
         }
     }
 
@@ -1002,7 +1008,8 @@ export class GameScene extends CommonScene {
                 return;
             }
         }
-        if (this._offerBranch) {
+        if (StorageService.get('branchOffer') === 'true' && this.model.canChooseCampaignSkillBranch) {
+            StorageService.remove('branchOffer');
             this.scene.start(SCENE_NAMES.UPGRADE, { showSkills: true, fromCampaign: !this.model.menuTour });
             return;
         }
@@ -1068,7 +1075,7 @@ export class GameScene extends CommonScene {
         this._experienceHud = new ExperienceHud(this, {
             progress: StorageService.batch(() => this.model.applyExperienceProgress()),
             multiplier: this.skills.experienceMultiplier,
-            locale: this.model.lang === 'ukr' ? 'uk' : 'en',
+            locale: languageCatalog.languages.find(language => language.id === this.model.lang)?.locale,
             words: this._translationTexts,
             onLevelUp: () => this.sounds.level_up.play({ volume: 0.5 }),
         });

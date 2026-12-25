@@ -1,8 +1,46 @@
 {
-    "Disclaimer": "INVADERS MUST DIE is a fictional game set in an alternate reality of the 21st century. All characters, organizations, locations, and events depicted in the game are works of fiction or adaptations thereof.\n\nThe story and content of the game are in no way intended to justify or glorify Russian military aggression against Ukraine, its ideology, actions, or supporters. The game does not justify or support war crimes, terror, occupation, violations of sovereignty, or human rights abuses.\n\nAny similarities to real people, organizations, or events may be coincidental or artistically reinterpreted.",
-    "DisclaimerPress": "I HAVE READ AND UNDERSTOOD THE DISCLAIMER",
-    "PageTitle": "INVADERS MUST DIE!",
-    "DesktopPress": "CLICK OR PRESS ENTER OR SPACE TO CONTINUE",
-    "Press": "PRESS ANYWHERE TO CONTINUE",
-    "SelectLanguage": "SELECT YOUR LANGUAGE"
+    "eng": {
+        "Disclaimer": "INVADERS MUST DIE is a fictional game set in an alternate reality of the 21st century. All characters, organizations, locations, and events depicted in the game are works of fiction or adaptations thereof.\n\nThe story and content of the game are in no way intended to justify or glorify Russian military aggression against Ukraine, its ideology, actions, or supporters. The game does not justify or support war crimes, terror, occupation, violations of sovereignty, or human rights abuses.\n\nAny similarities to real people, organizations, or events may be coincidental or artistically reinterpreted.",
+        "DisclaimerPress": "I HAVE READ AND UNDERSTOOD THE DISCLAIMER",
+        "PageTitle": "INVADERS MUST DIE!",
+        "DesktopPress": "CLICK OR PRESS ENTER OR SPACE TO CONTINUE",
+        "Press": "PRESS ANYWHERE TO CONTINUE",
+        "SelectLanguage": "SELECT YOUR LANGUAGE",
+        "BackupRestored": "Backup save restored.",
+        "PartialRecovery": "Recovered available progress. Some data may have been lost.",
+        "UnsupportedSave": "This save requires a newer version of the game.",
+        "DamagedSave": "Save data is damaged. Start a new game? Cancel to retry after restarting.",
+        "Restart": "Restart the game",
+        "OtherTab": "Game is open in another tab",
+        "UnsavedProgress": "Progress is saved only until you close the game",
+        "AssetLoad": {
+            "title": "Some game files could not be loaded",
+            "required": "Retry loading before continuing.",
+            "optional": "Continue without the unavailable files or retry loading.",
+            "retry": "Retry",
+            "proceed": "Continue"
+        }
+    },
+    "ukr": {
+        "Disclaimer": "INVADERS MUST DIE — вигадана гра в альтернативній реальності XXI століття. Усі персонажі, організації, місця та події є вигаданими або художньо переосмисленими.\n\nІсторія та зміст гри не виправдовують і не прославляють російську військову агресію проти України, її ідеологію, дії чи прихильників. Гра не виправдовує воєнні злочини, терор, окупацію, порушення суверенітету чи прав людини.\n\nБудь-які подібності до реальних людей, організацій чи подій можуть бути випадковими або художньо переосмисленими.",
+        "DisclaimerPress": "Я ПРОЧИТАВ І ЗРОЗУМІВ ПОПЕРЕДЖЕННЯ",
+        "PageTitle": "INVADERS MUST DIE!",
+        "DesktopPress": "НАТИСНИ АБО ВИКОРИСТАЙ ENTER ЧИ ПРОБІЛ",
+        "Press": "ТОРКНИСЬ ЕКРАНА, ЩОБ ПРОДОВЖИТИ",
+        "SelectLanguage": "ОБЕРИ МОВУ",
+        "BackupRestored": "Резервну копію відновлено.",
+        "PartialRecovery": "Відновлено доступну частину прогресу. Частину даних могло бути втрачено.",
+        "UnsupportedSave": "Збереження потребує новішої версії гри.",
+        "DamagedSave": "Збереження пошкоджено. Почати нову гру? Скасування дозволить повторити спробу після перезапуску.",
+        "Restart": "Перезапусти гру",
+        "OtherTab": "Гра вже відкрита в іншій вкладці",
+        "UnsavedProgress": "Прогрес зберігається лише до закриття гри",
+        "AssetLoad": {
+            "title": "Не вдалося завантажити файли гри",
+            "required": "Повтори завантаження, щоб продовжити.",
+            "optional": "Можна продовжити без відсутніх матеріалів або повторити завантаження.",
+            "retry": "Повторити",
+            "proceed": "Продовжити"
+        }
+    }
 }

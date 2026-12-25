@@ -80,7 +80,8 @@ export class VoicesProgress {
     }
 
     bestScore(mission) {
-        return StorageService.getInteger(recordKey(mission, 'score'), 0);
+        const value = StorageService.get(recordKey(mission, 'score'), 0, Number);
+        return Math.max(0, value);
     }
 
     bestKills(mission, total) {
@@ -94,9 +95,13 @@ export class VoicesProgress {
         this.selectMap(true);
     }
 
+    recordKills(mission, kills) {
+        if (kills > this.bestKills(mission)) StorageService.set(recordKey(mission, 'kills'), kills);
+    }
+
     finish(mission, score, kills) {
         StorageService.set(recordKey(mission, 'score'), Math.max(score, this.bestScore(mission)));
-        StorageService.set(recordKey(mission, 'kills'), Math.max(kills, this.bestKills(mission)));
+        this.recordKills(mission, kills);
         if (mission === this.mission) {
             this.mission++;
             StorageService.set(MISSION, this.mission);

@@ -5,14 +5,17 @@
             "name": "УКРАЇНСЬКА",
             "short": "УКР",
             "voiceHeading": "Мова озвучення",
-            "rotate": "Поверни пристрій горизонтально"
+            "rotate": "Поверни пристрій горизонтально",
+            "locale": "uk"
         },
         {
             "id": "eng",
             "name": "English",
             "short": "ENG",
             "voiceHeading": "VOICE LANGUAGE",
-            "rotate": "Rotate your device"
+            "rotate": "Rotate your device",
+            "locale": "en"
         }
-    ]
+    ],
+    "defaultLanguage": "eng"
 }

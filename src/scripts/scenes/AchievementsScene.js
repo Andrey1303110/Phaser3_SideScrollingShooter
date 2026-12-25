@@ -70,7 +70,7 @@ export class AchievementsScene extends CommonScene {
         const { root: back } = this._backButton;
         const words = this._translationTexts;
         const book = this.model.achievements;
-        const visible = ACHIEVEMENTS.filter(entry => book.visible(entry.group));
+        const visible = ACHIEVEMENTS.filter(entry => book.visibleEntry(entry));
         this._bookTitle = this.add.text(Math.max(back.x + 52, boardLeft), back.y, words.title,
             { ...uiText(26), fontStyle: 'bold' }).setOrigin(0, 0.5);
         this._bookTitle.setScale(Math.min(1, boardWidth * 0.38 / this._bookTitle.width));
@@ -117,7 +117,7 @@ export class AchievementsScene extends CommonScene {
     _drawBookPage(boardLeft, boardWidth) {
         const { top, bottom } = screenData;
         const gap = 8;
-        const entries = ACHIEVEMENTS.filter(entry => entry.group === this.group);
+        const entries = ACHIEVEMENTS.filter(entry => entry.group === this.group && this.model.achievements.visibleEntry(entry));
         const gridTop = top + 173;
         const gridHeight = bottom - 90 - gridTop;
         const columns = boardWidth >= 650 ? 2 : 1;

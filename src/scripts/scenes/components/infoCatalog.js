@@ -11,17 +11,17 @@ export const INFO_CATALOGS = {
     ],
     ENEMIES: [
         ...['KA27', 'KA50', 'MI8', 'MI24'].map((id, index) => ({
-            id, texture: ENEMIES.HELICOPTER.texture, frame: String(index + 1),
+            id, damage: ENEMIES.HELICOPTER.contactDamage, texture: ENEMIES.HELICOPTER.texture, frame: String(index + 1),
         })),
         ...['SU27', 'MIG29', 'SU25', 'SU34'].map((id, index) => ({
-            id, texture: ENEMIES.JET.texture, frame: String(index + 1),
+            id, damage: ENEMIES.JET.contactDamage, texture: ENEMIES.JET.texture, frame: String(index + 1),
         })),
         ...['TU95', 'TU160', 'TU22'].map((id, index) => ({
-            id, texture: ENEMIES.STRATEGIC_JET.texture, frame: ENEMIES.STRATEGIC_JET.frames[index],
+            id, damage: ENEMIES.STRATEGIC_JET.contactDamage, texture: ENEMIES.STRATEGIC_JET.texture, frame: ENEMIES.STRATEGIC_JET.frames[index],
         })),
         { id: 'FPV', texture: ENEMIES.FPV.texture, frame: ENEMIES.FPV.frame, damage: ENEMIES.FPV.contactDamage },
         ...['KA52', 'MI28', 'SU47', 'SU57', 'MIG31'].map(id => ({
-            id, texture: ENEMIES[id].texture, frame: ENEMIES[id].frame,
+            id, damage: ENEMIES[id].contactDamage, texture: ENEMIES[id].texture, frame: ENEMIES[id].frame,
         })),
     ],
     MISSILES: ['ROCKET', 'HOMING_MISSILE', 'MISSILE', 'MISSILE_2'].map(id => ({

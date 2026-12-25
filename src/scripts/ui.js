@@ -1,3 +1,4 @@
+import { safeInsets } from './viewport';
 import { RENDER_SCALE } from './viewport';
 import { INPUT_EVENTS, TEXTURE_KEYS } from './identifiers';
 import { getFontName, screenData } from './Utils';
@@ -127,9 +128,10 @@ function fitButtonLabel(label, { width, height, fontSize, minFontSize, textInset
 
 export function createBackArrow(scene, { parent, canPress, x, y, size } = {}) {
     const { backArrow } = getUiLayout('shared', scene.model?.lang);
-    const width = size ?? backArrow.size;
+    const width = size ?? Math.max(backArrow.size, 64);
+    const inset = safeInsets(scene);
     const button = createButton(scene, {
-        x: x ?? screenData.left + backArrow.x, y: y ?? screenData.top + backArrow.y,
+        x: Math.max(x ?? screenData.left + backArrow.x, inset.left + width / 2 + 4), y: Math.max(y ?? screenData.top + backArrow.y, inset.top + width / 2 + 4),
         width, height: width, text: '', round: true, parent, canPress,
         onPress: () => scene._onReturnButtonClick(),
     });

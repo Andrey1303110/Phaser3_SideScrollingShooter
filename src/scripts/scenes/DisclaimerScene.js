@@ -1,7 +1,8 @@
+import { startupLanguage, startupText } from '../startupLanguage';
 import { RENDER_SCALE, resizeOverlay, onViewportResize, STARTUP_VIEWPORT_READY } from '../viewport';
 import { TIMING } from '../timing';
 import { bindContinueKeys, requestGameFullscreen } from './components/startupInput';
-import { CACHE_KEYS, INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS } from '../identifiers';
+import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS } from '../identifiers';
 import { screenData, tweenPromise } from '../Utils';
 import { SCENE_NAMES } from '../constants';
 import { uiText } from '../ui';
@@ -54,9 +55,9 @@ export class DisclaimerScene extends CommonScene {
     }
 
     _createTextLabel() {
-        const text = this.scene.scene.cache.json.get(CACHE_KEYS.INITIAL_TEXTS)['Disclaimer'];
+        const text = startupText('Disclaimer');
         this._textLabel = this.add.text(0, 0, text, {
-            ...uiText(18, '#f3eddd', 'eng'),
+            ...uiText(18, '#f3eddd', startupLanguage()),
             align: 'center',
         }).setOrigin(0.5).setAlpha(0);
         this._maskShape = this.add.graphics().setVisible(false);
@@ -82,11 +83,11 @@ export class DisclaimerScene extends CommonScene {
 
     _createPressLabel() {
         const textStyle = {
-            ...uiText(32, '#ffcf87', 'eng'),
+            ...uiText(32, '#ffcf87', startupLanguage()),
             align: 'center',
         };
         
-        const text = this.scene.scene.cache.json.get(CACHE_KEYS.INITIAL_TEXTS)['DisclaimerPress'];
+        const text = startupText('DisclaimerPress');
         this._pressLabel = this.add.text(screenData.width * 0.5, screenData.bottom - screenData.width * 0.03, text, textStyle).setOrigin(0.5, 1).setAlpha(0);
         this._layoutText();
     }

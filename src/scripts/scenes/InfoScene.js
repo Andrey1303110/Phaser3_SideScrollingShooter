@@ -120,7 +120,7 @@ export class InfoScene extends CommonScene {
         this._pageLabel = this.add.text(left + width / 2, footerY - 13, '', {
             ...uiText(), fontSize: 16, color: COLORS.ink,
         }).setOrigin(0.5);
-        this.add.text(left + width / 2, footerY + 13, this._getText(TEXT_KEYS.FOOTER), {
+        this.add.text(left + width / 2, footerY + 13, desktop ? this._getText('PC_FOOTER') : this._getText(TEXT_KEYS.FOOTER), {
             ...uiText(), fontSize: UI.type.caption, color: COLORS.muted, align: 'center',
             wordWrap: { width: width - padding * 2 - 152 },
         }).setOrigin(0.5);
@@ -143,7 +143,7 @@ export class InfoScene extends CommonScene {
         const body = this._getText(desktop && key === TEXT_KEYS.CONTROLS ? 'PC_CONTROLS_BODY' : `${key}_BODY`)
             .replace('{levels}', CAMPAIGN_LEVELS.length)
             .replace('{percent}', UPGRADE_MULTIPLIER * 100);
-        this._body.setText(body);
+        this._body.setText(['MISSILES', 'ENEMIES'].includes(key) ? body + '\n' + this._getText('DAMAGE_NOTE') : body);
         this._cards.removeAll(true);
         this._flights = [];
         this._contentHeight = this._body.y + this._body.height;
@@ -172,8 +172,16 @@ export class InfoScene extends CommonScene {
             const jet = enemy && !helicopter && id !== 'TU95';
             const { name, description } = this._getText(id);
             const title = this.add.text(textX, y + 12, name, { ...uiText(25), wordWrap });
-            const details = damage === undefined ? description
-                : this._getText('MISSILE_DAMAGE').replace('{damage}', damage) + '\n' + description;
+            let details = description;
+            if (damage !== undefined) {
+                const adjusted = Number((damage * this.model.player.defense).toFixed(2));
+                let damageText = this._getText('BASE_DAMAGE')
+                    .replace('{base}', damage).replace('{adjusted}', adjusted);
+                if (section === 'ENEMIES') {
+                    damageText = this._getText('COLLISION_DAMAGE').replace('{damage}', damageText);
+                }
+                details = damageText + '\n' + description;
+            }
             const body = this.add.text(textX, title.y + title.height + 5, details, {
                 ...uiText(20, COLORS.ink), wordWrap, lineSpacing: 4,
             });

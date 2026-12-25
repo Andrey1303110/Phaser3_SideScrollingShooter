@@ -20,7 +20,7 @@ export class SettingsScene extends CommonScene {
         this._confirmingReset = false;
         this._choosingMovement = false;
         this._changingLanguage = false;
-        this._status = '';
+        this._status = StorageService.dirty ? this._getText('NOT_SAVED') : '';
         this._render();
         this.events.once(LIFECYCLE_EVENTS.SHUTDOWN, onViewportResize(this, () => this._render()));
     }
@@ -78,18 +78,17 @@ export class SettingsScene extends CommonScene {
         this._renderGeneralSettings(columnX[0], columnWidth, i => firstRow + (i + 0.5) * generalRowHeight);
         this._controlHeight = controlHeight;
         this._renderControlSettings(columnX[1], columnWidth, rowY);
-        const effects = this.model.lang === 'ukr' ? ['Тряска', 'Вібрація', 'Ефекти шкоди'] : ['Shake', 'Vibration', 'Damage FX'];
-        const keys = desktop ? ['shake', 'damageFx'] : ['shake', 'vibration', 'damageFx'];
+        const effects = this._getText('EFFECTS');
+        const keys = desktop || typeof navigator.vibrate !== 'function' ? ['shake', 'damageFx'] : ['shake', 'vibration', 'damageFx'];
         const slot = (width - 44) / keys.length;
         keys.forEach((key, i) => {
-            const supported = key !== 'vibration' || typeof navigator.vibrate === 'function';
-            const active = supported && this.model[key];
+            const active = this.model[key];
             this._button(left + 16 + slot * (i + 0.5), rowY(4), slot - 6,
-                effects[key === 'damageFx' ? 2 : i] + ' · ' + (supported ? this._getText(active ? TEXT_KEYS.ON : TEXT_KEYS.OFF) : '—'), () => {
+                effects[key] + ' · ' + this._getText(active ? TEXT_KEYS.ON : TEXT_KEYS.OFF), () => {
                     this.model[key] = !active;
                     StorageService.set(key, !active);
                     this._render();
-                }, active ? 'primary' : 'secondary').setEnabled(supported);
+                }, active ? 'primary' : 'secondary');
         });
         this._renderFooter(columnX, columnWidth, footerY);
         if (this._confirmingReset || this._fpsWarning) {
@@ -109,7 +108,7 @@ export class SettingsScene extends CommonScene {
             () => this._toggleSound());
         this._fpsButton = this._toggleRow(left, rowY(1), width, TEXT_KEYS.FPS, this.model.showFPS, () => {
             this.model.setShowFPS(!this.model.showFPS);
-            this._status = this._getText(TEXT_KEYS.SAVED);
+            this._status = this._saveStatus();
             this._render();
         });
         const steps = FPS_LIMITS.length - 1;
@@ -148,7 +147,7 @@ export class SettingsScene extends CommonScene {
     _renderControlSettings(left, width, rowY) {
         this._autoFireButton = this._toggleRow(left, rowY(0), width, TEXT_KEYS.AUTO_FIRE, this.model.autoFireEnabled, () => {
             this.model.setAutoFireEnabled(!this.model.autoFireEnabled);
-            this._status = this._getText(TEXT_KEYS.SAVED);
+            this._status = this._saveStatus();
             this._render();
         });
         if (desktop) {
@@ -170,10 +169,14 @@ export class SettingsScene extends CommonScene {
             }, 'primary');
         this._opacitySliders = {
             joystick: this._createSlider(left, rowY(2), width,
-                TEXT_KEYS.JOYSTICK_OPACITY, this.model.joystickOpacity, value => this.model.setJoystickOpacity(value)),
+                TEXT_KEYS.JOYSTICK_OPACITY, this.model.joystickOpacity, value => this.model.setJoystickOpacity(value), { minimum: 0.1 }),
             fire: this._createSlider(left, rowY(3), width,
-                TEXT_KEYS.FIRE_BUTTON_OPACITY, this.model.fireButtonOpacity, value => this.model.setFireButtonOpacity(value)),
+                TEXT_KEYS.FIRE_BUTTON_OPACITY, this.model.fireButtonOpacity, value => this.model.setFireButtonOpacity(value), { minimum: 0.1, disabled: this.model.autoFireEnabled }),
         };
+    }
+
+    _saveStatus() {
+        return StorageService.dirty ? this._getText('NOT_SAVED') : this._getText(TEXT_KEYS.SAVED);
     }
 
     _toggleRow(x, y, width, label, active, onPress) {
@@ -203,10 +206,11 @@ export class SettingsScene extends CommonScene {
     }
 
     _createSlider(x, y, width, textKey, value, onChange, options = {}) {
-        const { endpoints, steps = endpoints ? 1 : 100, format, commitOnRelease } = options;
-        this.add.text(x, y - 25, this._getText(textKey), {
-            ...uiText(21), wordWrap: { width: width - 60 },
+        const { endpoints, steps = endpoints ? 1 : 100, format, commitOnRelease, minimum = 0, disabled = false } = options;
+        const title = this.add.text(x, y - 25, this._getText(textKey), {
+            ...uiText(21), wordWrap: { width: endpoints ? width : width - 60 },
         });
+        if (endpoints) title.setScale(Math.min(1, 30 / title.height));
         const valueText = endpoints ? null : this.add.text(x + width, y - 25, '', uiText(21, UI.colors.accent))
             .setOrigin(1, 0);
         const trackY = y + 16;
@@ -220,11 +224,11 @@ export class SettingsScene extends CommonScene {
         const draw = () => {
             track.clear().fillStyle(0x102827)
                 .fillRoundedRect(trackX, trackY - 3, trackWidth, 6, 3);
-            if (value > 0) {
+            if (value > minimum) {
                 track.fillStyle(0x78b796)
-                    .fillRoundedRect(trackX, trackY - 3, trackWidth * value, 6, 3);
+                    .fillRoundedRect(trackX, trackY - 3, trackWidth * (value - minimum) / (1 - minimum), 6, 3);
             }
-            thumb.x = trackX + trackWidth * value;
+            thumb.x = trackX + trackWidth * (value - minimum) / (1 - minimum);
             valueText?.setText(format ? format(value) : `${Math.round(value * 100)}%`);
             labels.forEach((label, index) => label.setColor(index === value ? UI.colors.accent : UI.colors.muted));
         };
@@ -235,26 +239,33 @@ export class SettingsScene extends CommonScene {
             if (this._changingLanguage || this._hasDialog) {
                 return;
             }
-            const next = Math.round(Phaser.Math.Clamp((pointer.worldX - trackX) / trackWidth, 0, 1) * steps) / steps;
+            const next = Math.round((minimum + Phaser.Math.Clamp((pointer.worldX - trackX) / trackWidth, 0, 1) * (1 - minimum)) * steps) / steps;
             if (next === value) {
                 return;
             }
             value = next;
             draw();
             if (!commitOnRelease) onChange(value);
-            this._status = this._getText(TEXT_KEYS.SAVED);
+            this._status = this._saveStatus();
             this._statusText.setText(this._status);
         };
         hitArea.on(INPUT_EVENTS.POINTERDOWN, update);
         hitArea.on(INPUT_EVENTS.DRAG, update);
         if (commitOnRelease) {
             const commit = () => {
-                if (!this._hasDialog && !this._changingLanguage) onChange(value);
+                if (!this._hasDialog && !this._changingLanguage) {
+                    onChange(value);
+                    this._statusText?.setText(this._saveStatus());
+                }
             };
             hitArea.on(INPUT_EVENTS.DRAGEND, commit);
             hitArea.on(INPUT_EVENTS.POINTERUP, commit);
         }
         draw();
+        if (disabled) {
+            hitArea.disableInteractive();
+            [title, track, thumb, valueText, ...labels].filter(Boolean).forEach(item => item.setAlpha(0.4));
+        }
         return { hitArea, thumb, valueText };
     }
 
@@ -273,7 +284,7 @@ export class SettingsScene extends CommonScene {
     _toggleSound() {
         this.model.setSoundEnabled(!this.model.soundEnabled);
         this.sound.mute = !this.model.soundEnabled;
-        this._status = this._getText(TEXT_KEYS.SAVED);
+        this._status = this._saveStatus();
         this._render();
     }
 
@@ -312,7 +323,7 @@ export class SettingsScene extends CommonScene {
             this._button(x, top + 96 + index * 85, width - 32, selected ? '✓ ' + label : label, () => {
                 if (!selected) {
                     this.model.setMovementControl(mode);
-                    this._status = this._getText(TEXT_KEYS.SAVED);
+                    this._status = this._saveStatus();
                 }
                 close();
             }, selected ? 'primary' : 'secondary', layer);
@@ -337,7 +348,7 @@ export class SettingsScene extends CommonScene {
         }).setOrigin(0.5, 0);
         layer.add([cover, background, title, message]);
         if (this._fpsWarning) {
-            this._button(x, y + 88, width / 2, 'OK', () => {
+            this._button(x, y + 88, width / 2, this._getText('OK'), () => {
                 this._fpsWarning = false;
                 this._render();
             }, 'primary', layer);
@@ -354,7 +365,7 @@ export class SettingsScene extends CommonScene {
                 this.model.resetProgress();
                 refreshDragonAppearance(this);
                 this._confirmingReset = false;
-                this._status = this._getText(TEXT_KEYS.RESET_DONE);
+                this._status = (StorageService.dirty ? this._getText('NOT_SAVED') : this._getText(TEXT_KEYS.RESET_DONE));
                 this._render();
             }, 'danger', layer);
     }

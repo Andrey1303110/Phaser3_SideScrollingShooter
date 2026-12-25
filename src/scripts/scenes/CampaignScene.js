@@ -353,7 +353,7 @@ export class CampaignScene extends CommonScene {
             const width = Math.min(230, this._panel.x - right - 24);
             if (width >= 110) {
                 const hint = this._button(this._ui, (right + this._panel.x) / 2, y + 36, width, 72,
-                    this.model.lang === 'ukr' ? 'Апгрейд' : 'Upgrades',
+                    this._getText('UPGRADE_BUTTON'),
                     () => this.scene.start(SCENE_NAMES.UPGRADE, { fromCampaign: true, showSkills: false }),
                     { primary: true });
                 this.tweens.add({ targets: hint.root, scale: 1.05, duration: 550, yoyo: true, repeat: 2 });
@@ -549,7 +549,7 @@ export class CampaignScene extends CommonScene {
             if (available) {
                 const best = this.model.voices.bestScore(number);
                 if (best) {
-                    addLine(this._voices.AIR_DEFENSE_RECORD.replace('{health}', best), '#f0d7a7');
+                    addLine(this._voices.AIR_DEFENSE_RECORD.replace('{health}', best < 1 ? '<1' : Math.floor(best)), '#f0d7a7');
                 }
             }
             return { details, contentHeight: row };

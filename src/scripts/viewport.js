@@ -64,3 +64,12 @@ export function resizeOverlay(overlay) {
     const { width, height } = screenData;
     overlay.setPosition(width / 2, height / 2).setSize(width, height);
 }
+
+// Convert browser / Android safe insets from CSS pixels into game coordinates.
+export function safeInsets(scene) {
+    const style = getComputedStyle(document.documentElement);
+    const rect = scene.game.canvas.getBoundingClientRect();
+    const scale = rect.height / VIEW_HEIGHT || 1;
+    const read = side => Math.max(0, parseFloat(style.getPropertyValue('--safe-' + side)) || 0) / scale;
+    return { left: read('left'), right: read('right'), top: read('top'), bottom: read('bottom') };
+}

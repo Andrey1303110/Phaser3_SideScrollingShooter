@@ -18,6 +18,7 @@ export class BattleF16Support {
         this.fires = new Fires(scene);
         this.aircraft = scene.physics.add.group();
         this.track = [];
+        this.elapsed = 0;
         this.wing = sides.map(side => this._spawn(scene, side));
     }
 
@@ -84,13 +85,15 @@ export class BattleF16Support {
         pilot.hits++;
         if (pilot.hits >= F16_SUPPORT.hits) return true;
         this._drawHealth(pilot);
-        const time = jet.scene.time.now;
+        const time = this.elapsed;
         pilot.smoke ??= new EscortDamageSmoke(jet.scene, pilot.exhaust, time, { manual: true });
         pilot.smoke.setDamage(pilot.hits, time);
         return false;
     }
 
     update(time, delta) {
+        this.elapsed += delta;
+        time = this.elapsed;
         this.track.push({ time, x: this.player.x, y: this.player.y });
         const oldest = time - FLIGHT.formationDelayMs - FLIGHT.wingmanDelayMs;
         while (this.track.length > 2 && this.track[1].time <= oldest) this.track.shift();

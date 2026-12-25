@@ -253,7 +253,6 @@ export const FLIGHT_STATES = Object.freeze({
 });
 
 export const CACHE_KEYS = Object.freeze({
-    INITIAL_TEXTS: "initial_texts",
     TEXTS: "texts",
 });
 

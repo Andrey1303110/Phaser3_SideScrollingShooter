@@ -181,8 +181,10 @@ export class UpgradeScene extends CommonScene {
         const title = this.add.text(textX, y + height * 0.27, this._getText('F16_TITLE'),
             this._style.text(UI.type.body)).setOrigin(0, 0.5);
         title.setScale(Math.min(1, textWidth / title.width));
-        const description = this._getText(owned ? 'F16_OWNED_DESCRIPTION' : unlocked ? 'F16_DESCRIPTION' : 'F16_LOCKED')
-            .replace('{purchase}', F16_SUPPORT.purchaseMission).replace('{first}', F16_SUPPORT.firstMission);
+        const availability = this._getText('F16_AVAILABILITY')
+            .replace('{first}', F16_SUPPORT.firstMission).replace('{last}', F16_SUPPORT.lastMission);
+        const description = unlocked || owned ? availability
+            : this._getText('F16_BUY_FROM').replace('{purchase}', F16_SUPPORT.purchaseMission) + '\n' + availability;
         const detail = this.add.text(textX, y + height * 0.67, description, {
             ...this._style.text(UI.type.caption, UI.colors.muted), wordWrap: { width: textWidth },
         }).setOrigin(0, 0.5);
@@ -191,7 +193,6 @@ export class UpgradeScene extends CommonScene {
         const button = createButton(this, {
             x, y: y + height / 2, width: buttonWidth, height: buttonHeight,
             variant: 'primary', fontSize: 21 * this._interfaceScale,
-            wrap: owned && this.model.lang === 'eng' ? false : undefined,
             text: owned ? this._getText('F16_OWNED') : String(F16_SUPPORT.price),
             onPress: () => {
                 if (this.model.buyF16Support()) {
@@ -296,7 +297,6 @@ export class UpgradeScene extends CommonScene {
         root.removeAll(true);
         const { width, height } = this._previewSpace;
         const age = this.model.dragonAge;
-        const uk = this.model.lang === 'ukr';
         const next = (age + 1) * DRAGON_EVOLUTION.levelsPerStage;
         const title = age >= FINAL_FORM ? this._getText('EVOLUTION_FINAL')
             : this._getText('EVOLUTION_NEXT').replace('{level}', next);
@@ -316,8 +316,7 @@ export class UpgradeScene extends CommonScene {
             preview.setScale(Math.min(height * 0.25 / preview.height, width / preview.width)).setAlpha(0.72);
             preview.play({ key: this._previewAnim(age + 1), repeat: -1 });
             root.add(preview);
-            const names = uk ? ['Здоров’я', 'Перезаряджання', 'Швидкість', 'Захист']
-                : ['Health', 'Reload', 'Speed', 'Defense'];
+            const names = this._getText('EVOLUTION_STATS');
             const requirements = Object.keys(STATS).map((key, i) => {
                 const missing = next - this.model.currentUpgradableStats[key];
                 const text = missing > 0 ? names[i] + ' +' + missing : names[i];

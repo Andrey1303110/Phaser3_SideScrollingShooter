@@ -2,6 +2,17 @@ import { LEVEL_BACKGROUNDS } from '../../constants';
 import { TEXTURE_KEYS, resourceKey } from '../../identifiers';
 
 export function drawAchievementArt(scene, parent, entry, x, y, size) {
+    if (entry.metric === 'airDefense') {
+        const badge = scene.add.graphics().setPosition(x, y).setScale(size / 100);
+        badge.fillStyle(0x163842).fillCircle(0, 0, 46).lineStyle(4, 0xf9c675).strokeCircle(0, 0, 44);
+        badge.lineStyle(2, 0x8ccac6).strokeCircle(0, 0, 31).lineBetween(-38, 0, 38, 0).lineBetween(0, -38, 0, 38);
+        badge.fillStyle(0xe3ede4).fillTriangle(0, -32, -7, -8, 7, -8).fillRect(-5, -9, 10, 30);
+        badge.fillStyle(0xf9c675).fillTriangle(-5, 20, 5, 20, 0, 32);
+        const rank = [10, 25, 50, 100, 200, 350].indexOf(entry.goal) + 1;
+        for (let i = 0; i < rank; i++) badge.fillCircle(-25 + i * 10, 35, 3);
+        parent.add(badge);
+        return;
+    }
     if (entry.metric === 'ram') {
         const badge = scene.add.graphics().setPosition(x, y).setScale(size / 100);
         badge.fillStyle(0x163842).fillCircle(0, 0, 46).lineStyle(4, 0xf9c675).strokeCircle(0, 0, 44);

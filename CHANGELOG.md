@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.17.0
+
+- Improve mobile controls with eight-direction arrow movement, persistent touch firing, minimum control opacity and clearer tutorials.
+- Resume interrupted battles through the pause menu, synchronize skill timers with battle speed, and support Android back navigation, safe-area insets and differentiated vibration.
+- Fix mission reward animation, collision and shield statistics, player-only skill charging, records and campaign skill selection.
+- Add six air-defense interception achievements worth 42 crystals, and exclude unchosen branch achievements from completion counts.
+- Set the experience curve to 1,000 initial XP and a 1.25 growth multiplier. Recalculate existing levels without reducing progress.
+- Recover local saves from a backup, handle damaged records, prevent concurrent browser writes and report save failures.
+- Improve mobile text layout, damage information and startup localization. Keep player-facing text in localization files and simplify save parsing and control-flow logic.
+- Add regression checks for progression, achievements, rewards and save recovery.
+
 ## 2.16.1
 
 - Add the missing animated three-blade tail rotor to the Mi-24 in combat and the field guide.

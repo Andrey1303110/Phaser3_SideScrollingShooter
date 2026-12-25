@@ -1,3 +1,4 @@
+import { StorageService } from '../StorageService';
 import { PauseMotion } from './components/PauseMotion';
 import { createCrystal } from './components/crystal';
 import { TIMING } from '../timing';
@@ -188,7 +189,10 @@ export class PauseScene extends CommonScene {
                 const destination = this._info.isUnlim ? SCENE_NAMES.MAIN_MENU : SCENE_NAMES.CAMPAIGN;
                 this._battle.saveSurvivalResult();
                 this.scene.stop(SCENE_NAMES.GAME);
-                this.scene.start(destination, { voices: this._info.isDlc ? this._info.index : undefined });
+                if (StorageService.get('branchOffer') === 'true' && this.model.canChooseCampaignSkillBranch) {
+                    StorageService.remove('branchOffer');
+                    this.scene.start(SCENE_NAMES.UPGRADE, { showSkills: true, fromCampaign: true });
+                } else this.scene.start(destination, { voices: this._info.isDlc ? this._info.index : undefined });
             break;
         }
     }

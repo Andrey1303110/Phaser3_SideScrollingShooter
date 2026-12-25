@@ -93,9 +93,9 @@ export const AIRCRAFT_COLLISION = { visibleWidthFraction: 2 / 3, dragonRearInset
 export const JOYSTICK_RADIUS = 90;
 export const MOVEMENT_CONTROL_MODES = Object.freeze(['fixed', 'floating', 'arrows']);
 export const JOYSTICK_GAP = 35;
-export const LEVEL_REQUIRED_SCORE = 850 * 0.85;
+export const LEVEL_REQUIRED_SCORE = 1000;
 export const LEVEL_SCORE_MULTIPLIER = 1.25;
-export const LEVEL_REQUIRED_SCORE_MULTIPLIER = 1.275;
+export const LEVEL_REQUIRED_SCORE_MULTIPLIER = 1.25;
 
 export const PLAYER = {
     maxHealth: 100,

@@ -20,10 +20,10 @@ const UPGRADABLE_STATS = {
 const CASUALTIES_PREFIX = STORAGE_PREFIXES.CASUALTIES_;
 const CASUALTY_TYPES = ['drone', 'jet', 'helicopter', 'rocket', 'missile'];
 const clampOpacity = value => {
-    return Math.max(0, Math.min(1, value));
+    return Math.max(0.1, Math.min(1, value));
 };
-const MAX_PLAYER_LEVEL = Math.ceil(Math.log(2 * Number.MAX_SAFE_INTEGER / LEVEL_REQUIRED_SCORE)
-    / Math.log(LEVEL_REQUIRED_SCORE_MULTIPLIER));
+const MAX_PLAYER_LEVEL = Math.floor(Math.log(1 + Number.MAX_SAFE_INTEGER * (LEVEL_REQUIRED_SCORE_MULTIPLIER - 1) / LEVEL_REQUIRED_SCORE)
+    / Math.log(LEVEL_REQUIRED_SCORE_MULTIPLIER)) + 1;
 
 export class GameModel {
     static _instance = null;
@@ -56,6 +56,11 @@ export class GameModel {
             this.applyExperienceProgress();
             StorageService.set('tutorial', this.currentLevelScene > 1);
             StorageService.set('migrated2', true);
+        }
+        if (!StorageService.get('experienceCurve125')) {
+            this.applyExperienceProgress();
+            this.achievements.pending.length = 0;
+            StorageService.set('experienceCurve125', true);
         }
     }
 
@@ -90,12 +95,7 @@ export class GameModel {
 
     _loadWallet() {
         // Older saves store just the balance. New wallets keep claims and funds in one write.
-        let wallet;
-        try {
-            wallet = JSON.parse(StorageService.get(STORAGE_KEYS.MONEY, '0'));
-        } catch {
-            wallet = 0;
-        }
+        const wallet = StorageService.getJson(STORAGE_KEYS.MONEY, 0);
         const balance = typeof wallet === 'number' ? wallet : wallet?.balance;
         this.money = Number.isSafeInteger(balance) && balance >= 0 ? balance : 0;
         this._hasF16Support = wallet?.f16Support === true;
@@ -191,7 +191,7 @@ export class GameModel {
     }
 
     get campaignExperience() {
-        return this.totalScore + this._campaignExperienceBonus;
+        return Math.min(Number.MAX_SAFE_INTEGER, this.totalScore + this._campaignExperienceBonus);
     }
 
     unlockDeveloperMissions() {
@@ -230,7 +230,7 @@ export class GameModel {
         let level = this.currentLevelPlayer;
         let start = this._getRequiredScoreOnLevel(level - 1);
         let required = this._experienceForLevel(level);
-        while (experience - start >= required) {
+        while (level < MAX_PLAYER_LEVEL && experience - start >= required) {
             start += required;
             this.increasePlayerLevel();
             this.increaseMoney();
@@ -459,11 +459,15 @@ export class GameModel {
     }
 
     resetProgress() {
-        StorageService.batch(() => this._reset());
+        StorageService.batch(() => {
+            this._reset();
+            StorageService.resetBackup();
+        });
     }
 
     _reset() {
         StorageService.remove('tutorial');
+        StorageService.remove('branchOffer');
         StorageService.remove(LEGACY_DEFENSE_LEVEL);
         for (const { index } of CAMPAIGN_LEVELS) {
             StorageService.remove('rewards.' + index);
@@ -545,7 +549,7 @@ export class GameModel {
     }
 
     _abilityMultiplier(key) {
-        const decreases = key === 'reload' || key === 'defense';
+        const decreases = ['reload', 'defense'].includes(key);
         return 1 + (decreases ? -UPGRADE_MULTIPLIER : UPGRADE_MULTIPLIER);
     }
 

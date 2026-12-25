@@ -33,6 +33,7 @@ export const ACHIEVEMENTS = [
     ...series('intercepts', TEXTURE_KEYS.ROCKET, interceptions, [1, 2, 3, 4, 6, 8], interceptionFrames(16)),
     ...series('intercepts', TEXTURE_KEYS.MISSILE, interceptions, [1, 2, 4, 5, 7, 9], interceptionFrames(20)),
     ...series('intercepts', TEXTURE_KEYS.MISSILE_2, interceptions, [2, 3, 5, 6, 8, 10], interceptionFrames(24)),
+    ...series('airDefense', 'airDefense', [10, 25, 50, 100, 200, 350], [2, 3, 5, 7, 10, 15], interceptionFrames(24)),
 ];
 
 const count = value => {
@@ -43,12 +44,7 @@ export class AchievementBook {
     constructor(model) {
         this.model = model;
         this.pending = [];
-        let saved;
-        try {
-            saved = JSON.parse(StorageService.get(STORAGE_KEYS.ACHIEVEMENTS, 'null'));
-        } catch {
-            // A damaged medal record can still be rebuilt from campaign and upgrade data.
-        }
+        const saved = StorageService.getJson(STORAGE_KEYS.ACHIEVEMENTS);
         this.unlocked = new Set(ACHIEVEMENTS.filter(a => Array.isArray(saved?.unlocked)
             && saved.unlocked.includes(a.id)).map(a => a.id));
         this.counts = {
@@ -59,11 +55,16 @@ export class AchievementBook {
             rocket: count(saved?.rocket ?? model.casualties.rocket),
             missile: count(saved?.missile),
             missile_2: count(saved?.missile_2),
+            airDefense: count(saved?.airDefense),
         };
     }
 
     visible(group) {
         return group !== 'dlc' || (this.model.canFlyVoices(1) && (this.model.voices.mapRevealed || this.model.voices.mission > 1));
+    }
+
+    visibleEntry(entry) {
+        return this.visible(entry.group) && (!entry.branch || !this.model.campaignSkillBranch || entry.branch === this.model.campaignSkillBranch);
     }
 
     recordRam() {
@@ -72,8 +73,8 @@ export class AchievementBook {
     }
 
     hasUnclaimed(group) {
-        return ACHIEVEMENTS.some(({ id, group: category }) => (!group || group === category)
-            && this.visible(category) && this.unlocked.has(id) && !this.model.claimedAchievements.has(id));
+        return ACHIEVEMENTS.some(entry => (!group || group === entry.group)
+            && this.visibleEntry(entry) && this.unlocked.has(entry.id) && !this.model.claimedAchievements.has(entry.id));
     }
 
     progress({ id, metric, goal, branch }) {

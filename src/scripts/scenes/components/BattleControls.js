@@ -1,3 +1,4 @@
+import { safeInsets } from '../../viewport';
 import { DEPTH_LAYERS, JOYSTICK_GAP, JOYSTICK_RADIUS } from '../../constants';
 import { INPUT_EVENTS, PLUGIN_KEYS, TEXTURE_KEYS } from '../../identifiers';
 import { screenData } from '../../Utils';
@@ -33,17 +34,18 @@ export class BattleControls {
             return;
         }
         const edge = JOYSTICK_RADIUS + JOYSTICK_GAP;
-        const y = screenData.bottom - edge;
+        const inset = safeInsets(this.scene);
+        const y = screenData.bottom - edge - inset.bottom;
         const mode = scene.model.movementControl;
         if (mode === 'fixed') {
-            this._createJoystick(screenData.left + edge, y);
+            this._createJoystick(screenData.left + edge + inset.left, y);
         }
         else {
             this.touchMovement = new TouchMovement(scene, mode, canFire);
-            this.touchMovement.layout(screenData.left + edge, y);
+            this.touchMovement.layout(screenData.left + edge + inset.left, y);
         }
         if (fireEnabled && !scene.model.autoFireEnabled) {
-            this._createFireButton(screenData.right - edge, y, canFire, onFire);
+            this._createFireButton(screenData.right - edge - inset.right, y, canFire, onFire);
         }
     }
 
@@ -53,10 +55,11 @@ export class BattleControls {
 
     layout() {
         const edge = JOYSTICK_RADIUS + JOYSTICK_GAP;
-        const y = screenData.bottom - edge;
-        this.joystick?.setPosition(screenData.left + edge, y);
-        this.touchMovement?.layout(screenData.left + edge, y);
-        const x = screenData.right - edge;
+        const inset = safeInsets(this.scene);
+        const y = screenData.bottom - edge - inset.bottom;
+        this.joystick?.setPosition(screenData.left + edge + inset.left, y);
+        this.touchMovement?.layout(screenData.left + edge + inset.left, y);
+        const x = screenData.right - edge - inset.right;
         this.ring?.setPosition(x, y);
         this.icon?.setPosition(x, y);
         this.fireTarget?.setPosition(x, y);
@@ -124,7 +127,14 @@ export class BattleControls {
                 this.releaseFire();
             }
         };
-        this.fireTarget.on(INPUT_EVENTS.POINTERUP, release).on(INPUT_EVENTS.POINTEROUT, release);
+        scene.input.on('pointerup', release);
+        scene.input.on('pointerupoutside', release);
+        scene.input.on('gameout', this.releaseFire, this);
+        scene.events.once('shutdown', () => {
+            scene.input.off('pointerup', release);
+            scene.input.off('pointerupoutside', release);
+            scene.input.off('gameout', this.releaseFire, this);
+        });
     }
 
     releaseFire() {

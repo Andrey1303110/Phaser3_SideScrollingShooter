@@ -1,3 +1,4 @@
+import goalTexts from '../assets/texts/mission_goals.json';
 import { CAMPAIGN_LEVELS, ENEMIES } from './constants';
 
 // Each row corresponds to reward bits 2 and 4. Bit 1 is always victory.
@@ -55,7 +56,7 @@ export function recordTarget(stats, aircraft, target) {
 }
 
 function evaluate([key, n], total, s) {
-    const hp = Math.floor(s.hp * 100) + '%';
+    const hp = s.hp > 0 && s.hp < 0.01 ? '<1%' : Math.floor(s.hp * 100) + '%';
     const count = (value, target) => ({ done: value >= target, progress: value + '/' + target, stable: true });
     switch (key) {
         case 'hp': return { done: s.hp >= n / 100, progress: hp };
@@ -78,25 +79,8 @@ function evaluate([key, n], total, s) {
 export function missionGoals(index, lang, stats) {
     const total = CAMPAIGN_LEVELS[index - 1].enemies;
     return goals[index - 1].map(([key, n], i) => {
-        const labels = {
-            hp: ['Keep ≥' + n + '% health', 'Зберегти ≥' + n + '% здоров’я'],
-            HELICOPTER: ['Destroy ' + n + ' helicopters', 'Знищити гелікоптери · ' + n],
-            JET: ['Destroy ' + n + ' fighters', 'Знищити винищувачі · ' + n],
-            STRATEGIC_JET: ['Destroy ' + n + ' strategic jets', 'Знищити стратегічні літаки · ' + n],
-            intercepts: ['Intercept ' + n + ' missiles', 'Перехопити ракети · ' + n],
-            perfect: ['Take no damage', 'Не зазнати шкоди'],
-            kills: ['Down ' + n + ' of ' + total, 'Збити ' + n + ' з ' + total],
-            survive: ['Survive 2 missile hits or take no damage', 'Витримати 2 влучання ракет або не зазнати шкоди'],
-            avoid: ['Avoid collisions', 'Уникнути зіткнень'],
-            all: ['Down all ' + total + ' aircraft', 'Збити всю авіацію · ' + total],
-            contact: ['Survive a collision or take no damage', 'Пережити зіткнення або не зазнати шкоди'],
-            limit: ['Take at most ' + n + ' missile hits', 'Влучання ракет · не більше ' + n],
-            allJets: ['Down every fighter', 'Збити всі винищувачі'],
-            ground: ['Intercept 5 ground-launched missiles', 'Перехопити 5 ракет із землі'],
-            percent: ['Down ≥95% of aircraft', 'Збити ≥95% авіації'],
-            final: ['Intercept 50 missiles and keep ≥50% health', 'Перехопити 50 ракет і зберегти ≥50% здоров’я'],
-        };
-        return { bit: 2 << i, text: labels[key][Number(lang === 'ukr')],
+        const text = (goalTexts[lang] ?? goalTexts.eng)[key].replace('{n}', n).replace('{total}', total);
+        return { bit: 2 << i, text,
             ...(stats && evaluate([key, n], total, stats)) };
     });
 }

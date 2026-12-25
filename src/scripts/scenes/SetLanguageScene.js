@@ -1,3 +1,4 @@
+import { startupLanguage } from '../startupLanguage';
 import { SPRITES, DESIGN_WIDTH, onViewportResize } from '../viewport';
 import languageCatalog from '../../assets/texts/languages.json';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
@@ -48,15 +49,21 @@ export class SetLanguageScene extends CommonScene {
             return item;
         };
         root.add(this.add.rectangle(x, cy - 154 * u, 56 * u, 3 * u, 0xe2ba7e).setOrigin(0, 0.5));
-        label(x, cy - 123 * u, languageCatalog.languages[1].voiceHeading, 19, '#f1d197', languageCatalog.languages[1].id, true).setLetterSpacing(3 * u);
-        label(x, cy - 75 * u, languageCatalog.languages[0].voiceHeading, 46, '#fff3dc', languageCatalog.languages[0].id, true);
-        languageCatalog.languages.forEach(({ id: key, name: title }, i) => {
-            const y = cy + (6 + 88 * i) * u;
-            const panel = this.add.rectangle(x, y, w, 72 * u, 0x152e30, 0.96).setOrigin(0, 0.5)
+        const { languages, defaultLanguage } = languageCatalog;
+        const selected = languages.find(language => language.id === startupLanguage());
+        const fallback = languages.find(language => language.id === defaultLanguage);
+        const secondary = languages.find(language => language.id !== selected.id) ?? fallback;
+        label(x, cy - 123 * u, secondary.voiceHeading, 19, '#f1d197', secondary.id, true).setLetterSpacing(3 * u);
+        label(x, cy - 75 * u, selected.voiceHeading, 46, '#fff3dc', selected.id, true);
+        const rowHeight = Math.min(88 * u, (bottom - cy - 20) / languages.length);
+        const panelHeight = rowHeight * 72 / 88;
+        languages.forEach(({ id: key, name: title }, i) => {
+            const y = cy + rowHeight * (i + 0.07);
+            const panel = this.add.rectangle(x, y, w, panelHeight, 0x152e30, 0.96).setOrigin(0, 0.5)
                 .setStrokeStyle(u, 0x698079).setInteractive({ useHandCursor: true });
             const flag = this.add.image(x + 43 * u, y, key).setDisplaySize(42 * u, 28 * u);
             root.add([panel, flag]);
-            label(x + 86 * u, y, title, 26, '#f6ecd6', key, true);
+            label(x + 86 * u, y, title, Math.min(26, panelHeight / (u * 2)), '#f6ecd6', key, true);
             label(x + w - 38 * u, y, '›', 32, '#e2ba7e', key);
             panel.on(INPUT_EVENTS.POINTEROVER, () => panel.setFillStyle(0x31524b).setStrokeStyle(2 * u, 0xe2ba7e));
             panel.on(INPUT_EVENTS.POINTEROUT, () => panel.setFillStyle(0x152e30, 0.96).setStrokeStyle(u, 0x698079));

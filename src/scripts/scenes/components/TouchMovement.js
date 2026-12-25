@@ -44,12 +44,17 @@ export class TouchMovement {
             if (this.pointer || hitObjects.length || !canMove()) {
                 return;
             }
-            if (this.arrows ? !this._arrowAt(pointer) : (pointer.x / RENDER_SCALE) >= screenData.width / 2) {
+            const x = pointer.x / RENDER_SCALE;
+            const y = pointer.y / RENDER_SCALE;
+            if (this.arrows) {
+                const distance = Math.hypot(x - this.center.x, y - this.center.y);
+                if (distance > ARROW_SPACING + ARROW_RADIUS + 12) return;
+            } else if (x >= screenData.width / 2) {
                 return;
             }
             this.pointer = pointer;
-            this.base?.setPosition((pointer.x / RENDER_SCALE), (pointer.y / RENDER_SCALE)).setVisible(true);
-            this.thumb?.setPosition((pointer.x / RENDER_SCALE), (pointer.y / RENDER_SCALE)).setVisible(true);
+            this.base?.setPosition(x, y).setVisible(true);
+            this.thumb?.setPosition(x, y).setVisible(true);
         };
         const release = pointer => {
             if (this.pointer === pointer) {
@@ -72,14 +77,10 @@ export class TouchMovement {
 
     layout(x, y) {
         this.release();
+        this.center = { x, y };
         for (const arrow of this.arrows ?? []) {
             arrow.root.setPosition(x + arrow.x * ARROW_SPACING, y + arrow.y * ARROW_SPACING);
         }
-    }
-
-    _arrowAt(pointer) {
-        return this.arrows.find(({ root }) =>
-            Math.hypot((pointer.x / RENDER_SCALE) - root.x, (pointer.y / RENDER_SCALE) - root.y) <= ARROW_RADIUS);
     }
 
     movement() {
@@ -90,9 +91,17 @@ export class TouchMovement {
             return null;
         }
         if (this.arrows) {
-            const arrow = this._arrowAt(this.pointer);
-            this._highlight(arrow);
-            return arrow ? { x: arrow.x, y: arrow.y, force: 1 } : null;
+            const dx = this.pointer.x / RENDER_SCALE - this.center.x;
+            const dy = this.pointer.y / RENDER_SCALE - this.center.y;
+            if (Math.hypot(dx, dy) < 17) {
+                this._highlightDirection(0, 0);
+                return null;
+            }
+            const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4;
+            const x = Math.round(Math.cos(angle));
+            const y = Math.round(Math.sin(angle));
+            this._highlightDirection(x, y);
+            return { x, y, force: 1 };
         }
         const dx = (this.pointer.x / RENDER_SCALE) - this.base.x;
         const dy = (this.pointer.y / RENDER_SCALE) - this.base.y;
@@ -109,9 +118,10 @@ export class TouchMovement {
         return { x, y, force };
     }
 
-    _highlight(active) {
+    _highlightDirection(x, y) {
         for (const arrow of this.arrows) {
-            arrow.button.setFillStyle(arrow === active ? 0x527f74 : 0x142b31, 0.55);
+            const active = (x && arrow.x === x) || (y && arrow.y === y);
+            arrow.button.setFillStyle(active ? 0x527f74 : 0x142b31, 0.55);
         }
     }
 
