@@ -6,7 +6,7 @@ import { addBlackHawkRotors } from './AssaultWing';
 export const INFO_CATALOGS = {
     ALLIES: [
         { id: 'MI2', texture: TEXTURE_KEYS.VIP_HELICOPTER, rotors: addEscortRotors, widthRatio: 0.66, offset: 0.09 },
-        { id: 'F16', texture: TEXTURE_KEYS.ALLIED_F16 },
+        { id: 'F16', texture: TEXTURE_KEYS.ALLIED_F16, widthRatio: 0.84, offset: -0.07 },
         { id: 'BLACK_HAWK', texture: TEXTURE_KEYS.BLACK_HAWK, rotors: addBlackHawkRotors, widthRatio: 0.8, offset: 0.04 },
     ],
     ENEMIES: [

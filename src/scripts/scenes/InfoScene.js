@@ -1,13 +1,14 @@
 import { missilePreview } from '../prefabs/groundMissileArt';
 import { prepareBattleArt } from '../battleArt';
 import { AircraftEngines } from '../prefabs/AircraftEngines';
+import { drawF16Exhaust, updateF16Exhaust } from '../prefabs/f16Exhaust';
 import { HelicopterRotors } from '../prefabs/HelicopterRotors';
 import { FlightSway } from '../prefabs/FlightSway';
 import { desktop } from '../platform';
 import { RENDER_SCALE, onViewportResize } from '../viewport';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, TEXT_KEYS } from '../identifiers';
 import { CommonScene } from './CommonScene';
-import { CAMPAIGN_LEVELS, ENEMIES, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
+import { CAMPAIGN_LEVELS, ENEMIES, F16_SUPPORT, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
 import { screenData } from '../Utils';
 import { UI, uiText, createButton, createBackArrow } from '../ui';
 import { INFO_CATALOGS } from './components/infoCatalog';
@@ -186,6 +187,11 @@ export class InfoScene extends CommonScene {
             const scale = Math.min(artWidth * ratio / art.width, 76 / art.height);
             art.setScale(id === 'FPV' ? scale / 2 : scale);
             this._cards.add(card);
+            const exhaust = id === 'F16' ? this.add.graphics() : null;
+            if (exhaust) {
+                drawF16Exhaust(exhaust);
+                this._cards.add(exhaust);
+            }
             if (jet) this._cards.add(new AircraftEngines(this, art));
             this._cards.add([art, title, body]);
             if (id === 'TU95') this._cards.add(new AircraftEngines(this, art));
@@ -202,17 +208,18 @@ export class InfoScene extends CommonScene {
             const tempo = id === 'FPV' ? 1.5 : 0.85 + (this._flights.length * 7 % 13) / 40;
             const strength = missile ? 0.25 : 0.55;
             const pitch = section === 'ALLIES' ? -strength : strength;
-            this._flights.push({ art, sway, tempo, baseY: art.y, strength, pitch });
+            this._flights.push({ art, exhaust, sway, tempo, baseY: art.y, strength, pitch });
             y += height + 10;
         }
         this._contentHeight = y;
     }
 
     update(time, delta) {
-        for (const { art, sway, tempo, baseY, strength, pitch } of this._flights) {
+        for (const { art, exhaust, sway, tempo, baseY, strength, pitch } of this._flights) {
             sway.update(delta * tempo);
             art.y = baseY + sway.offset * strength;
             art.angle = sway.pitchDegrees * pitch;
+            if (exhaust) updateF16Exhaust(art, exhaust, time, 0.9, 0, art.displayWidth / F16_SUPPORT.width);
         }
     }
 

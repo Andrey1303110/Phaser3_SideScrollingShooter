@@ -1,3 +1,4 @@
+import { drawF16Exhaust, updateF16Exhaust, F16_REFERENCE_WIDTH } from '../../prefabs/f16Exhaust';
 import { ASSAULT, DEPTH_LAYERS, F16_SUPPORT } from '../../constants';
 import { TIMING } from '../../timing';
 import { TEXTURE_KEYS } from '../../identifiers';
@@ -6,9 +7,6 @@ import { battleBounds as screenData } from '../../viewport';
 import { EscortDamageSmoke } from './EscortDamageSmoke';
 
 const FLIGHT = TIMING.F16_SUPPORT;
-// Centre of the exhaust lip in the 460px sprite. HD is exactly twice as wide.
-const REFERENCE_WIDTH = 460;
-const NOZZLE = { x: 23, y: 110 };
 const NOSE = { x: 425, y: 109 }; // Exclude the pitot tube.
 const FLAG_CENTER = { x: 59.5, y: 49.5 };
 const BELLY = { x: 245, y: 132 };
@@ -28,9 +26,7 @@ export class BattleF16Support {
         jet.setScale((helicopter ? ASSAULT.helicopterWidth : F16_SUPPORT.width) / jet.width).setDepth(DEPTH_LAYERS.DEFAULT + 0.08);
         jet.body.setSize(jet.width * 0.76, jet.height * 0.6);
         const exhaust = scene.add.graphics().setDepth(jet.depth - 0.01);
-        if (!helicopter) exhaust.fillStyle(0x3498ff, 0.44).fillTriangle(0, -8, 0, 8, -54, 0)
-            .fillStyle(0x80e5ff, 0.82).fillTriangle(0, -4, 0, 4, -36, 0)
-            .fillStyle(0xfff5dd).fillTriangle(0, -2, 0, 2, -19, 0);
+        if (!helicopter) drawF16Exhaust(exhaust);
         const healthBar = scene.add.graphics().setDepth(jet.depth + 0.1);
         const pilot = { jet, helicopter, exhaust, healthBar, side, thrust: 0, readyAt: 0, target: null, attack: false, hits: 0 };
         jet.once('destroy', () => {
@@ -63,7 +59,7 @@ export class BattleF16Support {
     frontalContact(jet) {
         // WORLD_STEP precedes sprite synchronization. Use the current physics centre.
         const { center, velocity } = jet.body;
-        const scale = jet.displayWidth / REFERENCE_WIDTH;
+        const scale = jet.displayWidth / F16_REFERENCE_WIDTH;
         const dx = NOSE.x * scale - jet.displayWidth / 2;
         const dy = NOSE.y * scale - jet.displayHeight / 2;
         const cos = Math.cos(jet.rotation);
@@ -269,16 +265,7 @@ export class BattleF16Support {
             smoke?.update(time);
             return;
         }
-        const density = jet.width / REFERENCE_WIDTH;
-        const tail = (jet.displayOriginX - NOZZLE.x * density) * jet.scaleX;
-        const nozzleY = (NOZZLE.y * density - jet.displayOriginY) * jet.scaleY;
-        const cos = Math.cos(jet.rotation);
-        const sin = Math.sin(jet.rotation);
-        const length = thrust < 0 ? Math.max(0.025, 0.19 + thrust * 0.57) : 0.19 + thrust * 0.81;
-        const flicker = 0.92 + 0.08 * Math.sin(time / 28 + side);
-        exhaust.setPosition(jet.x - cos * tail - sin * nozzleY, jet.y - sin * tail + cos * nozzleY)
-            .setRotation(jet.rotation).setScale(length * flicker, 0.55 + length * 0.45)
-            .setAlpha(Math.min(1, 0.25 + length));
+        updateF16Exhaust(jet, exhaust, time, thrust, side);
         smoke?.update(time);
     }
 

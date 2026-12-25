@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.16.1
+
+- Add the missing animated three-blade tail rotor to the Mi-24 in combat and the field guide.
+- Show the F-16's animated exhaust in the field guide and adjust the preview to fit the plume.
+
 ## 2.16.0
 
 - Redesign the pause menu with bonus crystal objectives, progress and collected rewards. Slow the background action, zoom in on the dragon and ease back into combat on resume.

@@ -16,6 +16,7 @@ const ROTORS = {
     ],
     '4': [
         { x: 64, y: 8, radius: 64, depth: 3, blades: 5, speed: 42 },
+        { x: 170, y: 6, radius: 14, depth: 14, blades: 3, speed: -48, tail: true },
     ],
 };
 
