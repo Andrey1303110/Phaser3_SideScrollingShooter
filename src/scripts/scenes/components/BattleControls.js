@@ -2,7 +2,7 @@ import { safeInsets } from '../../viewport';
 import { DEPTH_LAYERS, JOYSTICK_GAP, JOYSTICK_RADIUS } from '../../constants';
 import { INPUT_EVENTS, PLUGIN_KEYS, TEXTURE_KEYS } from '../../identifiers';
 import { screenData } from '../../Utils';
-import { createJoystickArt, TouchMovement } from './TouchMovement';
+import { createJoystickArt, JOYSTICK_DEAD_ZONE, TouchMovement } from './TouchMovement';
 import { desktop, androidTV } from '../../platform';
 
 export class BattleControls {
@@ -105,7 +105,7 @@ export class BattleControls {
         const scene = this.scene;
         const { base, thumb } = createJoystickArt(scene);
         this.joystick = scene.plugins.get(PLUGIN_KEYS.REXVIRTUALJOYSTICKPLUGIN).add(scene, {
-            x, y, radius: JOYSTICK_RADIUS, base, thumb, dir: '8dir', fixed: false,
+            x, y, radius: JOYSTICK_RADIUS, forceMin: JOYSTICK_DEAD_ZONE, base, thumb, dir: '8dir', fixed: false,
         });
         this.touchKeys = this.joystick.createCursorKeys();
     }

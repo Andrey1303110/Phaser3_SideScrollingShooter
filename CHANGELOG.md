@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.19.1
+
+- Keep small movements proportional near the center of both fixed and floating touch joysticks.
+- Clear the directional arrow highlight correctly when a touch ends.
+
 ## 2.19.0
 
 - Support Android TV with localized launcher banners, remote and gamepad controls, and TV-specific help. Enable auto-fire by default on TV.

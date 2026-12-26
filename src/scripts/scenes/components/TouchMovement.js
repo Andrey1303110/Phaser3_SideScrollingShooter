@@ -1,6 +1,7 @@
 import { DEPTH_LAYERS, JOYSTICK_RADIUS } from '../../constants';
 import { RENDER_SCALE, screenData } from '../../viewport';
 
+export const JOYSTICK_DEAD_ZONE = 1; // Logical pixels, independent of render scale.
 const ARROW_RADIUS = 26;
 const ARROW_SPACING = 55;
 const ARROWS = [
@@ -107,7 +108,7 @@ export class TouchMovement {
         const dy = (this.pointer.y / RENDER_SCALE) - this.base.y;
         const distance = Math.hypot(dx, dy);
         const force = Math.min(1, distance / JOYSTICK_RADIUS);
-        if (distance < 8) {
+        if (distance < JOYSTICK_DEAD_ZONE) {
             this.thumb.setPosition(this.base.x, this.base.y);
             return null;
         }
@@ -130,7 +131,7 @@ export class TouchMovement {
         this.base?.setVisible(false);
         this.thumb?.setVisible(false);
         if (this.arrows) {
-            this._highlight();
+            this._highlightDirection(0, 0);
         }
     }
 }
