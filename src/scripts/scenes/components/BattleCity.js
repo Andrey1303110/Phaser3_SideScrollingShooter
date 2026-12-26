@@ -217,6 +217,17 @@ export class BattleCity {
         this.graphics = scene.add.graphics().setDepth(-2.9);
         this.parts = new BattleCityParts(scene, texture, this.details);
         this.texture = this.parts.texture;
+        if (this.details.kazanBridge) {
+            // Redraw just the front faces over passing traffic, including headlights.
+            const skyline = scene.textures.get(this.texture);
+            const base = skyline.firstFrame;
+            for (const x of this.details.kazanBridge.towers) {
+                skyline.add('pylon-' + x, 0, (x - 6) * RENDER_SCALE, 360 * RENDER_SCALE,
+                    12 * RENDER_SCALE, 10 * RENDER_SCALE);
+            }
+            skyline.firstFrame = base;
+            this.pylons = new DetailSprites(scene, -2.88, this.texture);
+        }
         this.smoke = [];
         if (this.details.smoke) {
             this.smokeKey = smokeTexture(scene, sky);
@@ -263,6 +274,7 @@ export class BattleCity {
     scroll(distance) {
         this.graphics.x -= distance;
         this.boats?.scroll(distance);
+        this.pylons?.scroll(distance);
         this.lights.scroll(distance);
         for (const puff of this.smoke) {
             for (const sprite of puff.sprites) if (sprite?.visible) sprite.x -= distance;
@@ -281,6 +293,7 @@ export class BattleCity {
         const boatSize = city.displayFrame.height / RENDER_SCALE / 576;
         const visibleWidth = city.width / scale;
         // Treat each effect as part of the city tile, including effects that spill over its edges.
+        const overlap = Math.max(140, (details.bridge?.at(-1)[0] ?? 0) - width + 10);
         const start = -city.tilePositionX / RENDER_SCALE - width;
         const copies = Math.ceil((visibleWidth + 140 - start) / width);
         graphics.clear().setScale(scale).setPosition(0, city.y);
@@ -288,7 +301,7 @@ export class BattleCity {
         this.parts.drawCranes(graphics, start, width, copies, scale, city.y, time, daylight);
         for (let copy = 0; copy < copies; copy++) {
             const offset = start + copy * width;
-            if (offset + width < -140 || offset > visibleWidth + 140) continue;
+            if (offset + width < -overlap || offset > visibleWidth + 140) continue;
             for (const [index, [x, y]] of details.windows.entries()) {
                 if (offset + x < -4 || offset + x > visibleWidth + 4) continue;
                 const energy = Math.sin(time * (0.57 + index % 4 * 0.22) + x * 0.26);
@@ -314,12 +327,18 @@ export class BattleCity {
                 drawFlag(graphics, offset, flag, time);
             }
             if (this.road) drawTraffic(graphics, offset, this.road, time, daylight, visibleWidth, Boolean(details.walkway));
+            if (this.pylons) {
+                for (const x of details.kazanBridge.towers) {
+                    this.pylons.put('pylon-' + x, (offset + x) * scale, city.y + 365 * scale, 12 * scale, 10 * scale, 1);
+                }
+            }
             details.boats?.forEach((route, index) =>
                 drawBoat(this.boats, offset, route, this.boatTravel, time, index, visibleWidth, boatSize, scale, city.y));
             if (details.birds) drawBirds(graphics, offset, width, city.displayFrame.height / RENDER_SCALE, time, daylight);
             if (details.fountain) drawFountain(graphics, offset, details.fountain, time);
         }
         this.boats?.finish();
+        this.pylons?.finish();
         this.lights.finish();
     }
 }

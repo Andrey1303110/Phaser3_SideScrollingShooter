@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.18.1
+
+- Redraw bridge approaches in Perm, Irkutsk and Samara and align traffic with the riverside roads across repeating panorama tiles.
+- Improve the Kazan bridge approach and draw passing cars behind the bridge towers.
+- Clean up building and tree transitions in the Kaliningrad, Ryazan and Tomsk panoramas.
+
 ## 2.18.0
 
 - Give purchased F-16s missile evasion, quicker attacks and wider formation spacing. Show both jets in the workshop and animate their arrival on purchase.

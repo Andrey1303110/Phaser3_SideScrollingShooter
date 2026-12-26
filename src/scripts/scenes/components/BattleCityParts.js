@@ -1,4 +1,5 @@
 import { RENDER_SCALE as density } from '../../viewport';
+import { paintKazanBridge } from './kazanBridge';
 
 // Bake the lattice once, including the antenna, without copying its sky matte.
 function drawTvMast(ctx, { x, top, base }) {
@@ -129,17 +130,19 @@ function drawWaterTower(ctx, x) {
 
 // Lift the moving pieces out of the painted skyline so the sky shows through as they move.
 export class BattleCityParts {
-    constructor(scene, texture, { cranes = [], flags = [], waterTower, skyPatches, tower, tvMast, monument, skyCleanupHeight, featherSkyline }) {
+    constructor(scene, texture, { kazanBridge, cranes = [], flags = [], waterTower, skyPatches, tower, tvMast, monument, skyCleanupHeight, featherSkyline }) {
         this.scene = scene;
         this.cranes = [];
         this.texture = texture;
-        if (!cranes.length && !flags.length && !waterTower && !tower && !tvMast && !monument && !skyCleanupHeight && !featherSkyline) return;
+        if (!kazanBridge && !cranes.length && !flags.length && !waterTower && !tower && !tvMast && !monument && !skyCleanupHeight && !featherSkyline) return;
 
         const source = scene.textures.get(texture).getSourceImage();
         this.texture = texture + '-scenery';
-        const skyline = scene.textures.createCanvas(this.texture, source.width, source.height);
+        const width = kazanBridge ? kazanBridge.width * density : source.width;
+        const skyline = scene.textures.createCanvas(this.texture, width, source.height);
         const context = skyline.getContext();
         context.drawImage(source, 0, 0);
+        if (kazanBridge) paintKazanBridge(context, source, density);
         if (featherSkyline) {
             // Fade the bright matte just inside the roofline, preserving thin spires.
             const strip = context.getImageData(0, Math.floor(230 * density), source.width, Math.ceil(140 * density));

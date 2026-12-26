@@ -1,3 +1,15 @@
+import { kazanBridge } from './kazanBridge';
+
+// The riverside roads continue past the 2020px tile boundary.
+function waterfrontExit(deck, street, turn) {
+    const points = [[1720, deck], [1740, deck]];
+    for (let i = 1; i <= 6; i++) {
+        const t = i / 6;
+        points.push([1740 + 218 * t, deck + (street - deck) * t * t * (3 - 2 * t)]);
+    }
+    return [...points, [2020, street], [turn, street]];
+}
+
 // Positions and sizes are measured in the original city tiles.
 // Smoke entries specify the mouth of the stack, its width, and the height of the plume.
 // The optional fifth value places smoke in front of hills behind the chimney.
@@ -115,12 +127,13 @@ export const CITY_LIFE = {
     },
     kazan: {
         windows: [[110, 366], [135, 383], [308, 359], [350, 383], [516, 364], [559, 366], [811, 306], [917, 318], [983, 314], [1146, 313], [1443, 369], [1461, 382]],
-        bridge: [[1545, 377], [1600, 375], [1660, 372], [1715, 370]],
+        kazanBridge,
+        bridge: kazanBridge.road,
         boats: [[110, 1480, 431]],
     },
     samara: {
         windows: [[99, 330], [177, 319], [257, 337], [362, 332], [472, 335], [566, 328], [662, 334], [708, 350], [983, 333], [1040, 336], [1142, 323], [1253, 337]],
-        bridge: [[1220, 348], [1370, 347], [1500, 346], [1610, 345], [1710, 345]],
+        bridge: [[1220, 348], [1370, 347], [1500, 346], [1610, 345], [1680, 347], ...waterfrontExit(345, 374, 2201)],
         boats: [[80, 895, 411], [910, 1660, 430, 'open']],
         birds: true,
     },
@@ -131,7 +144,7 @@ export const CITY_LIFE = {
     },
     perm: {
         windows: [[82, 406], [307, 388], [355, 407], [461, 387], [522, 412], [589, 385], [649, 411], [798, 380], [846, 406], [894, 384], [975, 365], [1039, 365], [1124, 309], [1342, 364], [1493, 360], [1598, 357]],
-        bridge: [[1080, 413], [1180, 404], [1300, 398], [1440, 395], [1580, 393], [1715, 392]],
+        bridge: [[1080, 413], [1180, 404], [1300, 398], [1440, 395], [1580, 393], [1680, 394], ...waterfrontExit(392, 419, 2199)],
         boats: [[110, 1050, 451]],
     },
     tomsk: {
@@ -159,7 +172,7 @@ export const CITY_LIFE = {
     },
     irkutsk: {
         windows: [[107, 366], [267, 390], [360, 381], [390, 412], [448, 384], [494, 395], [571, 407], [639, 389], [704, 366], [822, 314], [895, 367], [1048, 385], [1209, 380]],
-        bridge: [[1120, 403], [1230, 397], [1350, 389], [1480, 382], [1600, 376], [1710, 373]],
+        bridge: [[1120, 403], [1230, 397], [1350, 389], [1480, 382], [1600, 376], [1680, 375], ...waterfrontExit(373, 417, 2152)],
         boats: [[130, 1090, 451]],
     },
     kirov: {
