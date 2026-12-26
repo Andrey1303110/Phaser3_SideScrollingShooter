@@ -1,6 +1,6 @@
 import { FPS_LIMITS } from '../frameRate';
 import { StorageService } from '../StorageService';
-import { desktop } from '../platform';
+import { desktop, androidTV } from '../platform';
 import languageCatalog from '../../assets/texts/languages.json';
 import { refreshDragonAppearance } from '../dragonAppearance';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, TEXT_KEYS } from '../identifiers';
@@ -79,7 +79,7 @@ export class SettingsScene extends CommonScene {
         this._controlHeight = controlHeight;
         this._renderControlSettings(columnX[1], columnWidth, rowY);
         const effects = this._getText('EFFECTS');
-        const keys = desktop || typeof navigator.vibrate !== 'function' ? ['shake', 'damageFx'] : ['shake', 'vibration', 'damageFx'];
+        const keys = desktop || androidTV || typeof navigator.vibrate !== 'function' ? ['shake', 'damageFx'] : ['shake', 'vibration', 'damageFx'];
         const slot = (width - 44) / keys.length;
         keys.forEach((key, i) => {
             const active = this.model[key];
@@ -150,8 +150,8 @@ export class SettingsScene extends CommonScene {
             this._status = this._saveStatus();
             this._render();
         });
-        if (desktop) {
-            const bindings = this._getText('PC_BINDINGS');
+        if (desktop || androidTV) {
+            const bindings = this._getText(androidTV ? 'TV_BINDINGS' : 'PC_BINDINGS');
             bindings.forEach(([action, shortcut], index) => {
                 const y = rowY(index + 1);
                 this.add.text(left, y, action, uiText(22)).setOrigin(0, 0.5);

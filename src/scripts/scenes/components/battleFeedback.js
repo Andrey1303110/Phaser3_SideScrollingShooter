@@ -1,6 +1,6 @@
 import { getSceneTexts } from '../../Utils';
 import { StorageService } from '../../StorageService';
-import { desktop } from '../../platform';
+import { desktop, androidTV } from '../../platform';
 import { screenData } from '../../viewport';
 import { createButton, uiText } from '../../ui';
 import { DEPTH_LAYERS, JOYSTICK_RADIUS } from '../../constants';
@@ -8,7 +8,7 @@ import { DEPTH_LAYERS, JOYSTICK_RADIUS } from '../../constants';
 export function damageFeedback(scene, fraction, aircraft = false) {
     const { player, model, time } = scene;
     if (fraction && model.shake) scene.cameras.main.shake(80 + Math.min(1, fraction) * 100, Math.min(0.008, fraction * 0.02));
-    if (!desktop && model.vibration && time.now - scene._lastBuzz > 240) {
+    if (!desktop && !androidTV && model.vibration && time.now - scene._lastBuzz > 240) {
         scene._lastBuzz = time.now;
         navigator.vibrate?.(fraction ? (aircraft ? 70 : 30) : [20, 45, 20]);
     }
@@ -32,9 +32,9 @@ export class Tutorial {
         this.fired = false;
         scene._enemies.timer.paused = true;
         const words = getSceneTexts(scene, 'Tutorial');
-        this.floating = !desktop && scene.model.movementControl === 'floating';
-        const move = desktop ? words.desktopMove : this.floating ? words.floatingMove : words.move;
-        const fire = scene.model.autoFireEnabled ? words.autoFire : desktop ? words.desktopFire : words.fire;
+        this.floating = !desktop && !androidTV && scene.model.movementControl === 'floating';
+        const move = androidTV ? words.tvMove : desktop ? words.desktopMove : this.floating ? words.floatingMove : words.move;
+        const fire = scene.model.autoFireEnabled ? words.autoFire : androidTV ? words.tvFire : desktop ? words.desktopFire : words.fire;
         this.hints = [move, fire, words.firstEnemy, words.goals];
         this.root = scene.add.container().setDepth(DEPTH_LAYERS.UI + 1);
         this.halo = scene.add.circle(0, 0, JOYSTICK_RADIUS + 8).setStrokeStyle(4, 0xffd682);
@@ -63,7 +63,7 @@ export class Tutorial {
         const center = this.step ? ring : moveCenter;
         this.root.setPosition(width / 2, top + 123);
         this.halo.setPosition((center?.x ?? 0) - this.root.x, (center?.y ?? 0) - this.root.y)
-            .setVisible(!desktop && this.step < 2 && !(this.step === 0 && this.gestureDismissed));
+            .setVisible(!desktop && !androidTV && this.step < 2 && !(this.step === 0 && this.gestureDismissed));
         if (this.finger?.active && this.step === 0) {
             this.gestureRoot.setPosition(this.halo.x, this.halo.y);
         }

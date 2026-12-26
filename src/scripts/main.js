@@ -2,7 +2,8 @@ import { StorageService } from './StorageService';
 import { installFrameLimit } from './frameRate';
 import { GameModel } from './GameModel';
 import * as Phaser from 'phaser';
-import { desktop } from './platform';
+import { installTvInput } from './tvInput';
+import { desktop, androidTV } from './platform';
 import { startupText } from './startupLanguage';
 import languageCatalog from '../assets/texts/languages.json';
 import { BootScene } from './scenes/BootScene';
@@ -72,6 +73,7 @@ const config = {
             instance.sound.pauseOnBlur = false;
             instance.renderer?.on(Phaser.Renderer.Events.LOSE_WEBGL, updatePageLifecycle);
             instance.renderer?.on(Phaser.Renderer.Events.RESTORE_WEBGL, updatePageLifecycle);
+            if (androidTV) installTvInput(instance);
             queueMicrotask(updatePageLifecycle);
         },
     },

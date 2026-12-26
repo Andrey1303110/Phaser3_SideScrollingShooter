@@ -14,6 +14,8 @@ gradle.beforeProject { p ->
                     signing.keyPassword = System.getenv('GAME_KEY_PASSWORD')
                     release.signingConfig = signing
                 }
+                // RenderProcessGoneDetail in the WebView host requires Android 8.
+                android.defaultConfig.minSdk = 26
                 android.defaultConfig.versionName = p.property('gameVersion')
                 if (p.hasProperty('gameCode')) {
                     android.defaultConfig.versionCode = p.property('gameCode').toInteger()

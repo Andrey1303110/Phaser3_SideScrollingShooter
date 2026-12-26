@@ -3,7 +3,7 @@ import { DEPTH_LAYERS, JOYSTICK_GAP, JOYSTICK_RADIUS } from '../../constants';
 import { INPUT_EVENTS, PLUGIN_KEYS, TEXTURE_KEYS } from '../../identifiers';
 import { screenData } from '../../Utils';
 import { createJoystickArt, TouchMovement } from './TouchMovement';
-import { desktop } from '../../platform';
+import { desktop, androidTV } from '../../platform';
 
 export class BattleControls {
     constructor(scene, { canFire, onFire, fireEnabled = true }) {
@@ -11,6 +11,10 @@ export class BattleControls {
         this.canFire = () => fireEnabled && canFire();
         this.keyboard = scene.input.keyboard.createCursorKeys();
         this.firePointer = null;
+        if (androidTV) {
+            this.tvShoot = () => { if (this.canFire()) onFire(); };
+            return;
+        }
         if (desktop) {
             this.wasd = scene.input.keyboard.addKeys('W,A,S,D');
             if (fireEnabled && !scene.model.autoFireEnabled) {
@@ -48,7 +52,7 @@ export class BattleControls {
     }
 
     get firing() {
-        return this.canFire() && (this.scene.model.autoFireEnabled || this.keyboard.space.isDown || this.firePointer !== null);
+        return this.canFire() && (this.scene.model.autoFireEnabled || this.tv?.fire || this.keyboard.space.isDown || this.firePointer !== null);
     }
 
     _positions() {
@@ -71,6 +75,7 @@ export class BattleControls {
     }
 
     movement() {
+        if (this.tv) return this.tv;
         if (this.wasd) {
             const { W, A, S, D } = this.wasd;
             const { left, right, up, down } = this.keyboard;
@@ -149,6 +154,7 @@ export class BattleControls {
     }
 
     resetInput() {
+        this.tv = null;
         this.releaseFire();
         this.touchMovement?.release();
         const pointer = this.joystick?.pointer;

@@ -4,7 +4,7 @@ import { AircraftEngines } from '../prefabs/AircraftEngines';
 import { drawF16Exhaust, updateF16Exhaust } from '../prefabs/f16Exhaust';
 import { HelicopterRotors } from '../prefabs/HelicopterRotors';
 import { FlightSway } from '../prefabs/FlightSway';
-import { desktop } from '../platform';
+import { desktop, androidTV } from '../platform';
 import { RENDER_SCALE, onViewportResize } from '../viewport';
 import { INPUT_EVENTS, LIFECYCLE_EVENTS, TEXT_KEYS } from '../identifiers';
 import { CommonScene } from './CommonScene';
@@ -123,7 +123,7 @@ export class InfoScene extends CommonScene {
         this._pageLabel = this.add.text(left + width / 2, footerY - 13, '', {
             ...uiText(), fontSize: 16, color: COLORS.ink,
         }).setOrigin(0.5);
-        this.add.text(left + width / 2, footerY + 13, desktop ? this._getText('PC_FOOTER') : this._getText(TEXT_KEYS.FOOTER), {
+        this.add.text(left + width / 2, footerY + 13, androidTV ? this._getText('TV_FOOTER') : desktop ? this._getText('PC_FOOTER') : this._getText(TEXT_KEYS.FOOTER), {
             ...uiText(), fontSize: UI.type.caption, color: COLORS.muted, align: 'center',
             wordWrap: { width: width - padding * 2 - 152 },
         }).setOrigin(0.5);
@@ -143,7 +143,7 @@ export class InfoScene extends CommonScene {
         const key = SECTIONS[index];
         this._heading.setText(this._getText(`${key}_TITLE`));
         this._body.setY(this._heading.height + 14);
-        const body = this._getText(desktop && key === TEXT_KEYS.CONTROLS ? 'PC_CONTROLS_BODY' : `${key}_BODY`)
+        const body = this._getText((desktop || androidTV) && key === TEXT_KEYS.CONTROLS ? (androidTV ? 'TV_CONTROLS_BODY' : 'PC_CONTROLS_BODY') : `${key}_BODY`)
             .replace('{levels}', CAMPAIGN_LEVELS.length)
             .replace('{percent}', UPGRADE_MULTIPLIER * 100);
         this._body.setText(['MISSILES', 'ENEMIES'].includes(key) ? body + '\n' + this._getText('DAMAGE_NOTE') : body);

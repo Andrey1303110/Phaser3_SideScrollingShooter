@@ -1,5 +1,6 @@
 {
     "eng": {
+        "TVPress": "PRESS OK OR A TO CONTINUE",
         "Disclaimer": "INVADERS MUST DIE is a fictional game set in an alternate reality of the 21st century. All characters, organizations, locations, and events depicted in the game are works of fiction or adaptations thereof.\n\nThe story and content of the game are in no way intended to justify or glorify Russian military aggression against Ukraine, its ideology, actions, or supporters. The game does not justify or support war crimes, terror, occupation, violations of sovereignty, or human rights abuses.\n\nAny similarities to real people, organizations, or events may be coincidental or artistically reinterpreted.",
         "DisclaimerPress": "I HAVE READ AND UNDERSTOOD THE DISCLAIMER",
         "PageTitle": "INVADERS MUST DIE!",
@@ -22,6 +23,7 @@
         }
     },
     "ukr": {
+        "TVPress": "НАТИСНИ OK АБО A, ЩОБ ПРОДОВЖИТИ",
         "Disclaimer": "INVADERS MUST DIE — вигадана гра в альтернативній реальності XXI століття. Усі персонажі, організації, місця та події є вигаданими або художньо переосмисленими.\n\nІсторія та зміст гри не виправдовують і не прославляють російську військову агресію проти України, її ідеологію, дії чи прихильників. Гра не виправдовує воєнні злочини, терор, окупацію, порушення суверенітету чи прав людини.\n\nБудь-які подібності до реальних людей, організацій чи подій можуть бути випадковими або художньо переосмисленими.",
         "DisclaimerPress": "Я ПРОЧИТАВ І ЗРОЗУМІВ ПОПЕРЕДЖЕННЯ",
         "PageTitle": "INVADERS MUST DIE!",

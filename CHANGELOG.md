@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.19.0
+
+- Support Android TV with localized launcher banners, remote and gamepad controls, and TV-specific help. Enable auto-fire by default on TV.
+- Support Android 8 and newer in the Android build.
+
 ## 2.18.1
 
 - Redraw bridge approaches in Perm, Irkutsk and Samara and align traffic with the riverside roads across repeating panorama tiles.

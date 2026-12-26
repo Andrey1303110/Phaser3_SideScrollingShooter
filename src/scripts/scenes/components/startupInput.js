@@ -1,4 +1,4 @@
-import { desktop, playGamesPC } from '../../platform';
+import { desktop, androidTV, playGamesPC } from '../../platform';
 import { LIFECYCLE_EVENTS } from '../../identifiers';
 
 export function bindContinueKeys(scene, proceed) {
@@ -14,7 +14,7 @@ export function bindContinueKeys(scene, proceed) {
 }
 
 export async function requestGameFullscreen(scale) {
-    if (playGamesPC || scale.isFullscreen || document.fullscreenElement || document.webkitFullscreenElement) {
+    if (androidTV || playGamesPC || scale.isFullscreen || document.fullscreenElement || document.webkitFullscreenElement) {
         return;
     }
     // Request directly inside the native gesture so browser activation is still available.

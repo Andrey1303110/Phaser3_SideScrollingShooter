@@ -185,6 +185,11 @@
         "GRAPHICS_HIGH": "1080p",
         "AUTO_FIRE": "Auto-fire",
         "MOVEMENT_CONTROL": "Movement controls",
+        "TV_BINDINGS": [
+            ["Move", "Arrows or left stick"],
+            ["Fire", "OK / A"],
+            ["Pause / resume", "Back / B / Start"]
+        ],
         "PC_BINDINGS": [
             [
                 "Move",
@@ -371,6 +376,8 @@
         "UPGRADES_TAB": "Progress",
         "UPGRADES_TITLE": "Turn points into upgrades",
         "UPGRADES_BODY": "Destroy aircraft and missiles to score points. In every game mode, points also grant experience: each new player level gives one crystal. Earn three more per campaign mission by winning and completing two mission objectives. Check both goals on pause. Each requires a win and can be completed on a separate attempt. Each reward can be earned once.\n\nSpend crystals in Upgrades to increase health, fireball speed or dragon defense, or to shorten reload time. Each upgrade changes its stat by {percent}%. The dragon starts by taking 100% of incoming damage. The first defense upgrade lowers that to 98%. Your dragon matures as you upgrade all four stats and takes its final form after 29 upgrades to each stat.\n\nProgress, upgrades and records are saved locally on this device. Clearing the app data removes the save.",
+        "TV_FOOTER": "Use the on-screen arrows to change sections",
+        "TV_CONTROLS_BODY": "Move the menu cursor with the arrows or left stick. Press OK or A to select. Use Up and Down to scroll.\n\nIn battle, use the same directions to fly. Auto-fire is on by default. For manual fire, turn it off in Settings and hold OK or A. Press Back, B or Start to pause or resume.",
         "PC_FOOTER": "Use arrow keys to change section",
         "DAMAGE_NOTE": "Actual damage depends on mission conditions and shield.",
         "BASE_DAMAGE": "Base damage: {base} HP · With your defense: {adjusted} HP",
@@ -637,6 +644,8 @@
         "fire": "Tap the fire button",
         "firstEnemy": "Destroy the first helicopter",
         "goals": "Keep 50% health and down all 5 helicopters",
+        "tvMove": "Fly with the arrows or left stick",
+        "tvFire": "Hold OK or A to fire",
         "desktopMove": "Move with WASD or the arrow keys",
         "desktopFire": "Fire with Space or the left mouse button",
         "autoFire": "Auto-fire is on. Aim and dodge.",

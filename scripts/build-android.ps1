@@ -41,6 +41,7 @@ if (!$SkipWeb) {
 foreach ($file in 'index.html','main.js','phaser.js','assets') {
     if (!(Test-Path "dist\$file")) { throw "Missing dist\$file" }
 }
+& "$PSScriptRoot\android-tv\install.ps1" -App $app
 # AndroidManifest.xml uses @drawable/logo for both icon and roundIcon.
 Copy-Item -LiteralPath 'dist\assets\icons\google-play-512.png' -Destination "$app\src\main\res\drawable\logo.png"
 if (Get-ChildItem -LiteralPath dist -Filter '*.map' -File -Recurse) {

@@ -1,6 +1,7 @@
 // The Android host adds this token only for Google Play Games on PC.
 // A mouse or keyboard connected to a phone must never hide touch controls.
 const isPlayGamesPC = ua => ua.includes('InvadersPC/1');
+export const androidTV = navigator.userAgent.includes('InvadersTV/1');
 export const playGamesPC = isPlayGamesPC(navigator.userAgent);
 
 export function detectDesktop(ua, platform, touches, url, finePointer) {

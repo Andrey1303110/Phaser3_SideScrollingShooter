@@ -1,3 +1,4 @@
+import { androidTV } from './platform';
 import { FPS_LIMITS } from './frameRate';
 import { countRewards } from './missionRewards';
 import { daybreak } from './daybreakStore';
@@ -121,7 +122,7 @@ export class GameModel {
         this.fpsLimit = FPS_LIMITS.includes(limit) ? limit : 60;
         this.showFPS = StorageService.get(STORAGE_KEYS.SHOW_FPS, false, value => value === 'true');
         this.highGraphics = StorageService.get(STORAGE_KEYS.GRAPHICS_QUALITY, 'high') !== 'standard';
-        this.autoFireEnabled = StorageService.get(STORAGE_KEYS.AUTO_FIRE_ENABLED, false, value => value === 'true');
+        this.autoFireEnabled = StorageService.get(STORAGE_KEYS.AUTO_FIRE_ENABLED, androidTV, value => value === 'true');
         const movementControl = StorageService.get(STORAGE_KEYS.MOVEMENT_CONTROL, '');
         this.movementControl = MOVEMENT_CONTROL_MODES.includes(movementControl) ? movementControl : MOVEMENT_CONTROL_MODES[0];
         this.joystickOpacity = clampOpacity(StorageService.get(STORAGE_KEYS.JOYSTICK_OPACITY, 0.75, Number));

@@ -1,6 +1,6 @@
 import { startupLanguage, startupText } from '../startupLanguage';
 import { bindContinueKeys, requestGameFullscreen } from './components/startupInput';
-import { desktop } from '../platform';
+import { desktop, androidTV } from '../platform';
 import { SPRITES, onViewportResize, resizeOverlay } from '../viewport';
 import { TIMING } from '../timing';
 import { INPUT_EVENTS, SOUND_KEYS, TEXTURE_KEYS } from '../identifiers';
@@ -77,7 +77,7 @@ export class BootScene extends CommonScene {
             ...uiText(44, undefined, startupLanguage()), align: 'center', wordWrap: { width: screenData.width * 0.85 },
         };
         
-        const text = startupText(desktop ? 'DesktopPress' : 'Press');
+        const text = startupText(androidTV ? 'TVPress' : desktop ? 'DesktopPress' : 'Press');
         const label = this.add.text(0, 0, text, textStyle).setOrigin(0.5, 1).setAlpha(0);
         const clickArea = this.add.rectangle();
         const layout = () => {
