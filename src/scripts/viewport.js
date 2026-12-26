@@ -70,6 +70,10 @@ export function safeInsets(scene) {
     const style = getComputedStyle(document.documentElement);
     const rect = scene.game.canvas.getBoundingClientRect();
     const scale = rect.height / VIEW_HEIGHT || 1;
-    const read = side => Math.max(0, parseFloat(style.getPropertyValue('--safe-' + side)) || 0) / scale;
-    return { left: read('left'), right: read('right'), top: read('top'), bottom: read('bottom') };
+    // Ignore safe areas already covered by the margins around the canvas.
+    const read = (side, margin) => Math.max(0, (parseFloat(style.getPropertyValue('--safe-' + side)) || 0) - margin) / scale;
+    return {
+        left: read('left', rect.left), right: read('right', window.innerWidth - rect.right),
+        top: read('top', rect.top), bottom: read('bottom', window.innerHeight - rect.bottom),
+    };
 }

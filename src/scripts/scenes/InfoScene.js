@@ -10,7 +10,7 @@ import { INPUT_EVENTS, LIFECYCLE_EVENTS, TEXT_KEYS } from '../identifiers';
 import { CommonScene } from './CommonScene';
 import { CAMPAIGN_LEVELS, ENEMIES, F16_SUPPORT, SCENE_NAMES, UPGRADE_MULTIPLIER } from '../constants';
 import { screenData } from '../Utils';
-import { UI, uiText, createButton, createBackArrow } from '../ui';
+import { UI, uiText, createButton, createPageArrow, createBackArrow } from '../ui';
 import { INFO_CATALOGS } from './components/infoCatalog';
 
 const SECTIONS = [TEXT_KEYS.ABOUT, TEXT_KEYS.CONTROLS, TEXT_KEYS.MODES, TEXT_KEYS.UPGRADES, 'ENEMIES', 'MISSILES', 'ALLIES'];
@@ -113,10 +113,13 @@ export class InfoScene extends CommonScene {
     }
 
     _createSectionFooter({ left, width, padding, footerY, buttonHeight }) {
-        this._createTouchButton(left + padding + buttonHeight / 2, footerY, buttonHeight, buttonHeight,
-            '←', () => this._selectSection((this._selectedSection + SECTIONS.length - 1) % SECTIONS.length));
-        this._createTouchButton(left + width - padding - buttonHeight / 2, footerY, buttonHeight, buttonHeight,
-            '→', () => this._selectSection((this._selectedSection + 1) % SECTIONS.length));
+        for (const direction of [-1, 1]) {
+            createPageArrow(this, direction, {
+                x: left + width / 2 + direction * (width / 2 - padding - buttonHeight / 2),
+                y: footerY, width: buttonHeight, height: buttonHeight,
+                onPress: () => this._selectSection((this._selectedSection + direction + SECTIONS.length) % SECTIONS.length),
+            });
+        }
         this._pageLabel = this.add.text(left + width / 2, footerY - 13, '', {
             ...uiText(), fontSize: 16, color: COLORS.ink,
         }).setOrigin(0.5);

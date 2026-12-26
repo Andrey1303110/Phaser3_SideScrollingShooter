@@ -33,19 +33,17 @@ export class BattleControls {
             }
             return;
         }
-        const edge = JOYSTICK_RADIUS + JOYSTICK_GAP;
-        const inset = safeInsets(this.scene);
-        const y = screenData.bottom - edge - inset.bottom;
+        const { x, y, fireX } = this._positions();
         const mode = scene.model.movementControl;
         if (mode === 'fixed') {
-            this._createJoystick(screenData.left + edge + inset.left, y);
+            this._createJoystick(x, y);
         }
         else {
             this.touchMovement = new TouchMovement(scene, mode, canFire);
-            this.touchMovement.layout(screenData.left + edge + inset.left, y);
+            this.touchMovement.layout(x, y);
         }
         if (fireEnabled && !scene.model.autoFireEnabled) {
-            this._createFireButton(screenData.right - edge - inset.right, y, canFire, onFire);
+            this._createFireButton(fireX, y, canFire, onFire);
         }
     }
 
@@ -53,16 +51,22 @@ export class BattleControls {
         return this.canFire() && (this.scene.model.autoFireEnabled || this.keyboard.space.isDown || this.firePointer !== null);
     }
 
-    layout() {
+    _positions() {
         const edge = JOYSTICK_RADIUS + JOYSTICK_GAP;
         const inset = safeInsets(this.scene);
+        const x = screenData.left + edge + inset.left;
         const y = screenData.bottom - edge - inset.bottom;
-        this.joystick?.setPosition(screenData.left + edge + inset.left, y);
-        this.touchMovement?.layout(screenData.left + edge + inset.left, y);
-        const x = screenData.right - edge - inset.right;
-        this.ring?.setPosition(x, y);
-        this.icon?.setPosition(x, y);
-        this.fireTarget?.setPosition(x, y);
+        this.moveCenter = { x, y };
+        return { x, y, fireX: screenData.right - edge - inset.right };
+    }
+
+    layout() {
+        const { x, y, fireX } = this._positions();
+        this.joystick?.setPosition(x, y);
+        this.touchMovement?.layout(x, y);
+        this.ring?.setPosition(fireX, y);
+        this.icon?.setPosition(fireX, y);
+        this.fireTarget?.setPosition(fireX, y);
         this.releaseFire();
     }
 

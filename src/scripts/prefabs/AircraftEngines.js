@@ -6,7 +6,7 @@ import { ACTOR_ART_DENSITY } from '../actorArt';
 // Nozzle positions in logical atlas pixels, measured from each frame's upper left.
 const EXHAUSTS = {
     [TEXTURE_KEYS.JET]: {
-        '1': [208, 43], '2': [207, 43], '3': [217, 43], '4': [202, 39],
+        '1': [208, 43], '2': [207, 43], '3': [169, 56], '4': [202, 39],
         su47: [198, 34.5], su57: [199, 35],
     },
     [TEXTURE_KEYS.STRATEGIC_JET]: { '1': [184, 42], '3': [278, 43], '4': [244, 43] },

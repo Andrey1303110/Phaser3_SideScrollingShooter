@@ -3,7 +3,7 @@ import { StorageService } from '../../StorageService';
 import { desktop } from '../../platform';
 import { screenData } from '../../viewport';
 import { createButton, uiText } from '../../ui';
-import { DEPTH_LAYERS, JOYSTICK_RADIUS, JOYSTICK_GAP } from '../../constants';
+import { DEPTH_LAYERS, JOYSTICK_RADIUS } from '../../constants';
 
 export function damageFeedback(scene, fraction, aircraft = false) {
     const { player, model, time } = scene;
@@ -58,10 +58,11 @@ export class Tutorial {
     }
 
     layout() {
-        const { width, top, left, right, bottom } = screenData;
-        const edge = JOYSTICK_RADIUS + JOYSTICK_GAP;
+        const { width, top } = screenData;
+        const { moveCenter, ring } = this.scene.controls;
+        const center = this.step ? ring : moveCenter;
         this.root.setPosition(width / 2, top + 123);
-        this.halo.setPosition((this.step ? right - edge : left + edge) - width / 2, bottom - edge - this.root.y)
+        this.halo.setPosition((center?.x ?? 0) - this.root.x, (center?.y ?? 0) - this.root.y)
             .setVisible(!desktop && this.step < 2 && !(this.step === 0 && this.gestureDismissed));
         if (this.finger?.active && this.step === 0) {
             this.gestureRoot.setPosition(this.halo.x, this.halo.y);

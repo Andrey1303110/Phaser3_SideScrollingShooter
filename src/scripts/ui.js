@@ -1,4 +1,3 @@
-import { safeInsets } from './viewport';
 import { RENDER_SCALE } from './viewport';
 import { INPUT_EVENTS, TEXTURE_KEYS } from './identifiers';
 import { getFontName, screenData } from './Utils';
@@ -126,12 +125,19 @@ function fitButtonLabel(label, { width, height, fontSize, minFontSize, textInset
     label.setScale(Math.min(1, availableWidth / Math.max(1, label.width), availableHeight / Math.max(1, label.height)));
 }
 
+export function createPageArrow(scene, direction, options) {
+    const button = createButton(scene, { ...options, text: '' });
+    const icon = scene.add.graphics().fillStyle(0xffefd1, options.enabled === false ? 0.35 : 1);
+    icon.fillRect(-16, -3, 32, 6).fillTriangle(direction * 20, 0, direction * 3, -15, direction * 3, 15);
+    button.root.add(icon);
+    return button;
+}
+
 export function createBackArrow(scene, { parent, canPress, x, y, size } = {}) {
     const { backArrow } = getUiLayout('shared', scene.model?.lang);
     const width = size ?? Math.max(backArrow.size, 64);
-    const inset = safeInsets(scene);
     const button = createButton(scene, {
-        x: Math.max(x ?? screenData.left + backArrow.x, inset.left + width / 2 + 4), y: Math.max(y ?? screenData.top + backArrow.y, inset.top + width / 2 + 4),
+        x: x ?? screenData.left + backArrow.x, y: y ?? screenData.top + backArrow.y,
         width, height: width, text: '', round: true, parent, canPress,
         onPress: () => scene._onReturnButtonClick(),
     });

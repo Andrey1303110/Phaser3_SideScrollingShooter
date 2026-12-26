@@ -71,6 +71,27 @@ function drawLighthouse(graphics, offset, [x, y, range], time, daylight) {
     glow(graphics, origin, y, 6.5, LAMP, behind ? 0.34 : 0.65 + 0.30 * Math.sin(angle));
 }
 
+function drawCityBanner(g, x, time) {
+    const wave = u => 114 + u * (2 + 3 * Math.sin(time * 5 - u * 7));
+    for (let i = 0; i < 8; i++) {
+        const left = x + i * 4;
+        const y = wave(i / 8), end = wave((i + 1) / 8);
+        g.fillStyle(end < y ? 0xe42e40 : 0xb91e38).fillPoints([
+            { x: left, y }, { x: left + 4, y: end },
+            { x: left + 4, y: end + 21 }, { x: left, y: y + 21 },
+        ], true);
+        g.fillStyle(0xffedda).fillTriangle(left, y, left + 4, end, left + 2, y + 2)
+            .fillTriangle(left, y + 21, left + 4, end + 21, left + 2, y + 19);
+    }
+    const edge = wave(1);
+    for (let i = 0; i < 20; i += 4) g.fillTriangle(x + 32, edge + i, x + 32, edge + i + 4, x + 30, edge + i + 2);
+    const cx = x + 16, cy = wave(0.5) + 10;
+    g.lineStyle(1.4, 0xffffff).lineBetween(cx, cy - 6, cx, cy)
+        .lineBetween(cx - 3, cy - 4, cx + 3, cy - 4)
+        .lineBetween(cx - 4, cy - 2, cx + 4, cy + 6)
+        .lineBetween(cx + 4, cy - 2, cx - 4, cy + 6);
+}
+
 function drawFlag(graphics, offset, [x, y, length, height, upper, lower], time) {
     let leftX = offset + x;
     let leftY = y;
@@ -288,6 +309,7 @@ export class BattleCity {
             for (const lighthouse of details.lighthouses ?? []) {
                 drawLighthouse(graphics, offset, lighthouse, time, daylight);
             }
+            if (details.waterTower) drawCityBanner(graphics, offset + details.waterTower, time);
             for (const flag of details.flags ?? []) {
                 drawFlag(graphics, offset, flag, time);
             }

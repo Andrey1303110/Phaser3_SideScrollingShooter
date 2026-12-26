@@ -5,7 +5,7 @@ import { CAMPAIGN_SKILL_BRANCHES } from '../campaignSkills';
 import { DLC_LEVELS, SCENE_NAMES } from '../constants';
 import { LIFECYCLE_EVENTS, SOUND_KEYS } from '../identifiers';
 import { getSceneTexts, screenData } from '../Utils';
-import { UI, createButton, uiText } from '../ui';
+import { UI, createButton, createPageArrow, uiText } from '../ui';
 import { CommonScene } from './CommonScene';
 import { drawAchievementArt } from './components/achievementArt';
 import { onViewportResize } from '../viewport';
@@ -32,7 +32,7 @@ export class AchievementsScene extends CommonScene {
         this._createBg();
         const { top, left, width, height } = screenData;
         this.add.rectangle(left, top, width, height, 0x0e2423, 0.79).setOrigin(0);
-        this._createReturnButton();
+        this._createReturnButton({ size: 66, y: top + 44 });
         const boardWidth = Math.min(1020, width - 36);
         const boardLeft = left + (width - boardWidth) / 2;
         this._drawBookHeader(boardLeft, boardWidth);
@@ -144,8 +144,8 @@ export class AchievementsScene extends CommonScene {
             const candidates = direction < 0 ? entries.slice(0, this.page * perPage) : entries.slice(next * perPage);
             const unclaimed = candidates.some(({ id }) =>
                 this.model.achievements.unlocked.has(id) && !this.model.claimedAchievements.has(id));
-            const button = createButton(this, { x: center + direction * 90, y: bottom - 46,
-                width: 76, height: 72, text: direction < 0 ? '‹' : '›', fontSize: 24,
+            const button = createPageArrow(this, direction, { x: center + direction * 90, y: bottom - 46,
+                width: 76, height: 72,
                 enabled: next >= 0 && next < pages, variant: unclaimed ? 'primary' : 'secondary',
                 onPress: () => this.navigate(this.group, next) });
             if (unclaimed) {

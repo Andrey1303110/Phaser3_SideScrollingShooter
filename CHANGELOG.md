@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.18.0
+
+- Give purchased F-16s missile evasion, quicker attacks and wider formation spacing. Show both jets in the workshop and animate their arrival on purchase.
+- Increase enemy pressure in missions 1–6, limit random survival maps to completed missions and hold vampirism at 4/5 while health is full.
+- Align tutorial rings, navigation buttons and achievement counters on tablets. Move FPS beside pause and show the mission and city in the pause menu.
+- Keep the dragon still during pause, reposition the Su-25 exhaust and clean up skyline artifacts in Lviv, Mariupol, Zaporizhzhia and Kakhovka.
+- Redraw the Vinnytsia water tower with an animated city flag.
+- Add English and Ukrainian Android TV store artwork and replace the previous promotional video with an English short.
+
 ## 2.17.0
 
 - Improve mobile controls with eight-direction arrow movement, persistent touch firing, minimum control opacity and clearer tutorials.

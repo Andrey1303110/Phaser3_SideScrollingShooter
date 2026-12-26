@@ -154,14 +154,13 @@ export class BattleSkills {
         if (!aircraft || this.survivalTier < 2) {
             return;
         }
-        if (++this._vampirismKills < SKILLS.vampirismKills) {
-            return;
-        }
-        this._vampirismKills = 0;
         const player = this.player;
-        if (player.currentHealth >= player.maxHealth) {
+        if (this._vampirismKills < SKILLS.vampirismKills - 1) {
+            this._vampirismKills++;
             return;
         }
+        if (player.currentHealth >= player.maxHealth) return;
+        this._vampirismKills = 0;
         player.currentHealth = Math.min(player.maxHealth, player.currentHealth + player.maxHealth * SKILLS.vampirismHealFraction);
         this.healthBar.updateHealthBar(true);
         this.scene.sound.play(SOUND_KEYS.VAMPIRISM_HEAL, { volume: 0.28 });

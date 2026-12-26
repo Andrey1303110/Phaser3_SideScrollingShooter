@@ -24,7 +24,7 @@ import { getFontName } from './Utils';
 import { RENDER_SCALE, restartStandard, screenData, STARTUP_VIEWPORT_READY, VIEW_HEIGHT } from './viewport';
 
 const renderHeight = VIEW_HEIGHT * RENDER_SCALE;
-const renderWidth = (width, height) => Math.round(renderHeight * (desktop ? 16 / 9 : width / height));
+const renderWidth = (width, height) => Math.round(renderHeight * (desktop ? 16 / 9 : Math.max(1.5, width / height)));
 document.documentElement.classList.toggle('desktop', desktop);
 const config = {
     type: Phaser.AUTO,

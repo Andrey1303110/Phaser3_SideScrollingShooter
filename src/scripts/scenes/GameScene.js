@@ -248,7 +248,7 @@ export class GameScene extends CommonScene {
         this._layoutRemaining();
         this._layoutBottomHud();
         this._experienceHud?.layout();
-        this.debugFPSText?.setX(width / 2);
+        this.debugFPSText?.setPosition(this._pauseButton.root.x + 58, this._pauseButton.root.y);
         if (this._blackBG) {
             resizeOverlay(this._blackBG);
             this._layoutResult();
@@ -315,10 +315,10 @@ export class GameScene extends CommonScene {
     }
 
     _createFPSDebugText() {
-        this.debugFPSText = this.add.text(screenData.width / 2, screenData.top + 73, '', {
+        this.debugFPSText = this.add.text(0, 0, '', {
             ...uiText(UI.type.caption), backgroundColor: '#203a38',
             padding: { x: 8, y: 4 },
-        }).setOrigin(0.5, 0).setDepth(DEPTH_LAYERS.UI + 0.01);
+        }).setOrigin(0, 0.5).setDepth(DEPTH_LAYERS.UI + 0.01);
     }
 
     _createPlayer() {

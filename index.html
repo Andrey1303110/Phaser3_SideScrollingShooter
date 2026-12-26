@@ -45,6 +45,10 @@
             overflow: hidden;
         }
         #gameDiv canvas { touch-action: none; }
+        html:not(.desktop) #gameDiv {
+            inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+            height: auto;
+        }
 
         @font-face {
             font-family: 'DishOut';

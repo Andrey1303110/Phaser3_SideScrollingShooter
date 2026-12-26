@@ -1,10 +1,10 @@
 import { RENDER_SCALE as density } from '../../viewport';
 
-// Bake the lattice once, keeping the painted antenna tip and the hill beneath it.
-function drawTvMast(ctx, source, { x, top, base }) {
+// Bake the lattice once, including the antenna, without copying its sky matte.
+function drawTvMast(ctx, { x, top, base }) {
     ctx.save();
     ctx.translate(x, base);
-    ctx.clearRect(-8, -49, 16, 47);
+    ctx.clearRect(-10, -49, 20, 48);
     const height = base - top - 39;
     const span = y => 3 + 9 * (1 - y / height) ** 2;
     const beam = (a, b, c, d, width, color) => {
@@ -33,18 +33,107 @@ function drawTvMast(ctx, source, { x, top, base }) {
         beam(-w, y, w, y, 4, '#623232');
         beam(-w, y + 2, w, y + 2, 1.3, '#ffbd66');
     }
-    ctx.drawImage(source, (x - 8) * density, 255 * density, 16 * density, 39 * density,
-        -8, top - base, 16, 39);
+    beam(0, height, 0, height + 39, 1.6, '#673137');
+    beam(0, height + 2, 0, height + 17, 4, '#b86a36');
+    beam(0, height + 18, 0, height + 29, 2.5, '#ffc369');
+    ctx.restore();
+}
+
+// Vinnytsia water tower, in the panorama's 576px design coordinates.
+function drawWaterTower(ctx, x) {
+    ctx.save();
+    ctx.translate(x, 0);
+    ctx.clearRect(-40, 172, 80, 151);
+    const rect = (color, x, y, w, h) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+    };
+    const disc = (color, x, y, radius) => {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+    };
+    const arch = (x, y, r, h) => {
+        for (const [size, color] of [[r + 1.7, '#f3b671'], [r + 0.8, '#773f31'], [r, '#264759']]) {
+            disc(color, x, y, size);
+            rect(color, x - size, y, size * 2, h);
+        }
+        rect('#96bec1', x - r + 1, y, 1.4, h - 1);
+    };
+    const brick = ctx.createLinearGradient(-35, 0, 35, 0);
+    for (const [stop, color] of [[0, '#91472e'], [0.26, '#e18c4d'], [0.27, '#ffb969'],
+        [0.7, '#ce703d'], [0.71, '#9c4f36'], [1, '#633634']]) brick.addColorStop(stop, color);
+    rect('#604035', -1, 113, 2, 49);
+    rect('#ffdc97', 0, 113, 1, 47);
+    disc('#36545b', 0, 168, 12);
+    disc('#efae64', 0, 160, 5);
+    disc('#59362f', 0, 160, 2);
+    rect(brick, -12, 166, 24, 32);
+    rect('#f6b770', -14, 166, 28, 2);
+    arch(0, 175, 4, 13);
+    for (const side of [-1, 1]) rect('#ffdfab', side * 6 - 1, 171, 2, 18);
+    const dome = ctx.createLinearGradient(-28, 0, 28, 0);
+    dome.addColorStop(0, '#739994');
+    dome.addColorStop(0.35, '#506f73');
+    dome.addColorStop(1, '#183e4e');
+    disc(dome, 0, 222, 28);
+    for (const side of [-1, 1]) {
+        ctx.strokeStyle = '#233d4899';
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(side * 6, 195);
+        ctx.quadraticCurveTo(side * 14, 201, side * 15, 222);
+        ctx.stroke();
+    }
+    arch(0, 209, 3, 7);
+    rect(brick, -35, 222, 70, 160);
+    for (let y = 226; y < 380; y += 3) {
+        rect('#6c2b201b', -34, y, 68, 0.6);
+        for (let x = -32 + y % 2 * 3; x < 34; x += 7) rect('#ffdb952e', x, y, 0.7, 2);
+    }
+    for (const y of [222, 288, 319, 377]) {
+        rect('#71372d', -36, y, 72, 4);
+        rect('#ffca80', -36, y, 72, 1.6);
+        for (let x = -31; x <= 31; x += 5) rect('#8a452e', x, y + 4, 2, 3);
+    }
+    for (const x of [-25, 25]) {
+        disc('#753e2e', x, 273, 6);
+        disc('#ca7741', x, 275, 5);
+        rect('#ae6036', x - 5, 275, 10, 13);
+        rect('#753e2e', x - 6, 274, 1, 14);
+    }
+    for (const x of [-25, 0, 25]) arch(x, 304, 4, 12);
+    for (const x of [-17, 16]) {
+        rect('#743c2d', x, 297, 3, 80);
+        rect('#e6a463', x - 1, 297, 2, 80);
+    }
+    for (const y of [335, 359]) arch(0, y, 3, 11);
+    disc('#f5af63', 0, 278, 7);
+    disc('#324551', 0, 278, 5);
+    disc('#783f31', 1, 250, 14);
+    disc('#ffdd8c', 0, 249, 13);
+    disc('#894936', 0, 249, 11);
+    for (let i = 0; i < 12; i++) disc('#ffe7ae', 9 * Math.cos(i * Math.PI / 6), 249 + 9 * Math.sin(i * Math.PI / 6), 0.85);
+    ctx.strokeStyle = '#fff0be';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-5, 245);
+    ctx.lineTo(0, 249);
+    ctx.lineTo(6, 243);
+    ctx.stroke();
+    rect('#eac09a', -24, 381, 48, 13);
+    arch(0, 386, 4, 8);
     ctx.restore();
 }
 
 // Lift the moving pieces out of the painted skyline so the sky shows through as they move.
 export class BattleCityParts {
-    constructor(scene, texture, { cranes = [], flags = [], tower, tvMast, monument, skyCleanupHeight, featherSkyline }) {
+    constructor(scene, texture, { cranes = [], flags = [], waterTower, skyPatches, tower, tvMast, monument, skyCleanupHeight, featherSkyline }) {
         this.scene = scene;
         this.cranes = [];
         this.texture = texture;
-        if (!cranes.length && !flags.length && !tower && !tvMast && !monument && !skyCleanupHeight && !featherSkyline) return;
+        if (!cranes.length && !flags.length && !waterTower && !tower && !tvMast && !monument && !skyCleanupHeight && !featherSkyline) return;
 
         const source = scene.textures.get(texture).getSourceImage();
         this.texture = texture + '-scenery';
@@ -86,8 +175,25 @@ export class BattleCityParts {
             }
             context.putImageData(sky, 0, 0);
         }
+        // Some cutouts contain opaque pixels from the original painted sky.
+        // Restrict color removal to the gaps, so similarly colored roofs survive.
+        for (const [x, y, w, h, tint] of skyPatches ?? []) {
+            const left = Math.round(x * density);
+            const top = Math.round(y * density);
+            const patch = context.getImageData(left, top, Math.round(w * density), Math.round(h * density));
+            const pixels = patch.data;
+            for (let i = 0; i < pixels.length; i += 4) {
+                const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+                const sky = tint === 'sunset' ? r > 197 && g < 155 && b > 118
+                    : tint === 'blue' ? b > 198 && g > 166 && b > r + 38
+                    : b >= 202 && g >= 196 && b >= r - 4;
+                if (sky) pixels[i + 3] = 0;
+            }
+            context.putImageData(patch, left, top);
+        }
         context.scale(density, density);
-        if (tvMast) drawTvMast(context, source, tvMast);
+        if (waterTower) drawWaterTower(context, waterTower);
+        if (tvMast) drawTvMast(context, tvMast);
         if (monument) {
             const { center, top, base, width, scaleX, scaleY } = monument;
             const height = base - top;

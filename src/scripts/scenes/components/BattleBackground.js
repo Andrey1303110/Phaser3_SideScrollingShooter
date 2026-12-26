@@ -46,8 +46,8 @@ function findLowSunPosition(source, { width, height }) {
 export function selectBattleBackground(scene) {
     const { index, isDlc, isUnlim, difficultyLevel = index } = scene.info;
     if (isUnlim) {
-        const campaignCount = CAMPAIGN_LEVELS.length;
-        const voicesCount = scene.model.canFlyVoices(1) ? VOICES_CITIES.length : 0;
+        const campaignCount = Math.min(scene.model.currentLevelScene - 1, CAMPAIGN_LEVELS.length);
+        const voicesCount = scene.model.canFlyVoices(1) ? Math.min(scene.model.voices.mission - 1, VOICES_CITIES.length) : 0;
         const pick = Phaser.Math.Between(1, campaignCount + voicesCount);
         if (pick > campaignCount) {
             const level = pick - campaignCount;

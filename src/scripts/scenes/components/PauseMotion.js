@@ -40,7 +40,7 @@ export class PauseMotion {
         const elapsed = delta * speed;
         this.battle._background.update(elapsed);
         for (const actor of this.actors) {
-            if (!actor.active) continue;
+            if (!actor.active || actor === this.battle.player) continue;
             actor.rotors?.update(time, elapsed);
             if (actor.anims?.repeat === -1) actor.anims.update(time, elapsed);
         }

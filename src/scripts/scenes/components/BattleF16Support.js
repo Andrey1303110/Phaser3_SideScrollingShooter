@@ -104,8 +104,33 @@ export class BattleF16Support {
                 pilot.target = null;
             }
             if (time >= pilot.readyAt) this._act(pilot, time);
+            this._evade(pilot, time);
             const delay = FLIGHT.formationDelayMs + (pilot.side > 0 ? FLIGHT.wingmanDelayMs : 0);
             this._flyToStation(pilot, this._formationAnchor(time - delay), delta);
+        }
+    }
+
+    _evade(pilot, time) {
+        if (time < pilot.evadeUntil) return;
+        const { jet, side } = pilot;
+        let soonest = 0.6;
+        for (const missile of this.enemies.fires.getChildren()) {
+            if (!missile.active || !missile.visible || !missile.body?.enable || missile.groundFlight?.misses) continue;
+            const { center, velocity } = missile.body;
+            const vx = velocity.x - jet.body.velocity.x;
+            if (Math.abs(vx) < 1) continue;
+            const eta = (jet.x - center.x) / vx;
+            if (eta <= 0 || eta >= soonest) continue;
+            const impactY = center.y + velocity.y * eta;
+            if (Math.abs(impactY - jet.y - jet.body.velocity.y * eta) > jet.displayHeight + 16) continue;
+            soonest = eta;
+            const margin = jet.displayHeight / 2;
+            const direction = jet.y < impactY ? -1 : jet.y > impactY ? 1 : side;
+            const offset = direction * F16_SUPPORT.verticalGap;
+            const goal = impactY + offset;
+            pilot.evadeY = goal < screenData.top + margin || goal > screenData.bottom - margin
+                ? impactY - offset : goal;
+            pilot.evadeUntil = time + eta * 1000 + 120;
         }
     }
 
@@ -123,7 +148,7 @@ export class BattleF16Support {
             const { x, y } = missile.body.velocity;
             return (player.x - missile.x) * x + (player.y - missile.y) * y > 0
                 && Math.abs(player.y - missile.y) < F16_SUPPORT.verticalGap * 2;
-        }, F16_SUPPORT.width * 1.7);
+        }, F16_SUPPORT.width * 2.2);
         if (threat) {
             pilot.target = threat;
             this._fire(pilot, time, FLIGHT.interceptReloadMs);
@@ -133,7 +158,7 @@ export class BattleF16Support {
         // During an attack run the other jet stays in formation and watches for missiles.
         if (!partner?.attack) {
             const enemy = this._nearest(pilot.jet, this.enemies.getChildren(), reserved,
-                aircraft => aircraft.hasEnteredScreen && aircraft.x > player.x, F16_SUPPORT.width * 3);
+                aircraft => aircraft.hasEnteredScreen && aircraft.x > player.x, F16_SUPPORT.width * 3.6);
             if (enemy) {
                 pilot.target = enemy;
                 pilot.attack = true;
@@ -242,7 +267,8 @@ export class BattleF16Support {
 
     _flyToStation(pilot, anchor, delta) {
         const { jet } = pilot;
-        const { x, y } = this._station(pilot, anchor);
+        const { x, y: stationY } = this._station(pilot, anchor);
+        const y = this.elapsed < pilot.evadeUntil ? pilot.evadeY : stationY;
         const { velocity } = jet.body;
         const { maxSpeed, followGain, acceleration, braking, maxPitch } = F16_SUPPORT;
         const seconds = Math.min(delta, 50) / 1000;

@@ -75,7 +75,7 @@ export class UpgradeScene extends CommonScene {
         }
         this.add.rectangle(screenData.width / 2, screenData.height / 2,
             screenData.width, screenData.height, 0x0a1c20, this._showSkills ? 0.53 : 0.88);
-        const u = 1.5;
+        const u = Math.min(1.5, screenData.width / 800);
         this._interfaceScale = u;
         this._unit = u;
         this._style = workshopStyle(this, u, this._interfaceScale);
@@ -175,8 +175,18 @@ export class UpgradeScene extends CommonScene {
         this.add.graphics().fillStyle(UI.colors.panel).lineStyle(u, 0x78cde7, 0.8)
             .fillRoundedRect(left, y, width, height, UI.radius * u)
             .strokeRoundedRect(left, y, width, height, UI.radius * u);
-        const icon = this.add.image((left + textX) / 2, y + height / 2, TEXTURE_KEYS.ALLIED_F16);
-        icon.setScale(Math.min((textX - left - 16 * u) / icon.width, height * 0.55 / icon.height));
+        for (const side of [-1, 1]) {
+            const x = (left + textX) / 2 - side * (textX - left) * 0.08;
+            const targetY = y + height * (0.5 + side * 0.19);
+            const jet = this.add.image(x, targetY, TEXTURE_KEYS.ALLIED_F16);
+            jet.setScale(Math.min((textX - left) * 0.74 / jet.width, height * 0.36 / jet.height));
+            if (this._launchPair) {
+                jet.setPosition(left - jet.displayWidth, targetY + side * height * 0.2).setAlpha(0);
+                this.tweens.add({ targets: jet, x, y: targetY, alpha: 1,
+                    delay: side > 0 ? 140 : 0, duration: 580, ease: 'Cubic.Out' });
+            }
+        }
+        this._launchPair = false;
         const textWidth = left + width - buttonWidth - 18 * u - textX;
         const title = this.add.text(textX, y + height * 0.27, this._getText('F16_TITLE'),
             this._style.text(UI.type.body)).setOrigin(0, 0.5);
@@ -196,6 +206,7 @@ export class UpgradeScene extends CommonScene {
             text: owned ? this._getText('F16_OWNED') : String(F16_SUPPORT.price),
             onPress: () => {
                 if (this.model.buyF16Support()) {
+                    this._launchPair = true;
                     this.sounds.upgrade.play({ volume: 0.10 });
                     this._render();
                 }

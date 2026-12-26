@@ -3,7 +3,7 @@ import { PauseMotion } from './components/PauseMotion';
 import { createCrystal } from './components/crystal';
 import { TIMING } from '../timing';
 import { LIFECYCLE_EVENTS, TEXTURE_KEYS, TEXT_KEYS, UI_ACTIONS } from '../identifiers';
-import { SCENE_NAMES } from '../constants';
+import { CAMPAIGN_LEVELS, SCENE_NAMES } from '../constants';
 import { CommonScene } from './CommonScene';
 import { getSceneTexts, screenData, tweenPromise } from '../Utils';
 import { missionGoals } from '../missionRewards';
@@ -72,7 +72,7 @@ export class PauseScene extends CommonScene {
         const { width, height } = screenData;
         const campaign = this._battle.isCampaign;
         const w = campaign ? 780 : 680;
-        const h = campaign ? 492 : 340;
+        const h = campaign ? 530 : 340;
         const left = -w / 2;
         const top = -h / 2;
         this._fit = Math.min(1, (width - 32) / w, (height - 64) / h);
@@ -92,7 +92,11 @@ export class PauseScene extends CommonScene {
         }
         this._label(0, titleY, this._getText(TEXT_KEYS.TITLE), 42, UI.colors.text, 216);
         if (campaign) {
-            this._goals(g, top + 92);
+            const words = getSceneTexts(this, SCENE_NAMES.CAMPAIGN);
+            const index = this._info.index;
+            const mission = words.MISSION_NUMBER.replace('{level}', index).replace('{total}', CAMPAIGN_LEVELS.length);
+            this._label(0, top + 94, mission + ' · ' + words['LEVEL_' + index + '_NAME'], 25, UI.colors.accent, w - 48);
+            this._goals(g, top + 130);
         } else {
             this._label(0, top + 105, this._getPauseContext(), 24, UI.colors.accent, w - 48);
         }
@@ -141,7 +145,12 @@ export class PauseScene extends CommonScene {
     }
 
     _getPauseContext() {
-        if (this._info.isUnlim) return this._getText(TEXT_KEYS.SURVIVAL);
+        if (this._info.isUnlim) {
+            const { level, city } = this._battle._backgroundSelection;
+            const location = city ? getSceneTexts(this, 'Voices').MISSIONS[level - 1].city
+                : getSceneTexts(this, SCENE_NAMES.CAMPAIGN)['LEVEL_' + level + '_NAME'];
+            return this._getText(TEXT_KEYS.SURVIVAL) + ' · ' + level + ' · ' + location;
+        }
         const voices = getSceneTexts(this, 'Voices');
         const city = voices.MISSIONS[this._info.index - 1].city;
         return this._getText('DLC_CONTEXT').replace('{operation}', voices.TITLE)
